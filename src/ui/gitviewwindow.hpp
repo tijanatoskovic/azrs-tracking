@@ -2,6 +2,7 @@
 #define GITVIEWWINDOW_HPP
 
 #include <QMainWindow>
+#include <QGraphicsScene>
 
 namespace Ui {
 class GitViewWindow;
@@ -17,6 +18,7 @@ public:
 
 private:
     Ui::GitViewWindow *ui;
+    QGraphicsScene *_gitTreeScene;
 };
 
 #endif // GITVIEWWINDOW_HPP

@@ -6,4 +6,7 @@ target_sources(GitMosaic PRIVATE
         gitviewwindow.hpp
         gitviewwindow.cpp
         gitviewwindow.ui
+
+        gittreeview.cpp
+        gittreeview.hpp
 )
