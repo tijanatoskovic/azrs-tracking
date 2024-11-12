@@ -6,7 +6,17 @@
     <message>
         <location filename="../src/ui/gitviewwindow/gitviewwindow.ui" line="20"/>
         <source>GitMosaic</source>
-        <translation type="unfinished">Наслов</translation>
+        <translation>GitMosaic</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/gitviewwindow/gitviewwindow.ui" line="43"/>
+        <source>Window</source>
+        <translation>Прозор</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/gitviewwindow/gitviewwindow.ui" line="51"/>
+        <source>Back</source>
+        <translation>Назад</translation>
     </message>
 </context>
 <context>

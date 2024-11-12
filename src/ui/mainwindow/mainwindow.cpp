@@ -6,7 +6,8 @@
 
 MainWindow::MainWindow(QWidget *parent):
     QMainWindow(parent),
-    ui(new Ui::MainWindow)
+    ui(new Ui::MainWindow),
+    _gitViewWindow(nullptr)
 {
     ui->setupUi(this);
 
@@ -16,11 +17,12 @@ MainWindow::MainWindow(QWidget *parent):
 MainWindow::~MainWindow()
 {
     delete ui;
-    delete w;
+    delete _gitViewWindow;
 }
 
 void MainWindow::openNewWindow(){
-    w->show();
-    this->close();
+    _gitViewWindow = new GitViewWindow();
+    _gitViewWindow->show();
+    close();
 }
 

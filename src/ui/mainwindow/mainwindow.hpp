@@ -11,6 +11,9 @@ class MainWindow;
 }
 QT_END_NAMESPACE
 
+
+class GitViewWindow;
+
 class MainWindow : public QMainWindow {
     Q_OBJECT
 
@@ -23,6 +26,6 @@ private slots:
 
 private:
     Ui::MainWindow *ui;
-    GitViewWindow *w = new GitViewWindow();
+    GitViewWindow *_gitViewWindow;
 };
 #endif // MAINWINDOW_HPP
