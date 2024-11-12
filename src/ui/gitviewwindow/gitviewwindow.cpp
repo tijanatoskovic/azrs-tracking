@@ -1,11 +1,11 @@
 #include "gitviewwindow.hpp"
 #include "ui_gitviewwindow.h"
-#include "gittreeview.hpp"
+#include "../gittreescene/gittreescene.hpp"
 
 GitViewWindow::GitViewWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::GitViewWindow)
-    , _gitTreeScene(new GitTreeView(parent))
+    , _gitTreeScene(new GitTreeScene(parent))
 {
     ui->setupUi(this);
 

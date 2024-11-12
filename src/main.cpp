@@ -1,6 +1,6 @@
 #include <QApplication>
 
-#include "ui/mainwindow.hpp"
+#include "ui/mainwindow/mainwindow.hpp"
 #include "git/git.hpp"
 
 int main(int argc, char *argv[]) {

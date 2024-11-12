@@ -3,7 +3,7 @@
 
 #include <QMainWindow>
 
-#include "gitviewwindow.hpp"
+#include "../gitviewwindow/gitviewwindow.hpp"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {

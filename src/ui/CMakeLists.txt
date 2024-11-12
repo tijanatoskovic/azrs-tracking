@@ -1,12 +1,12 @@
 target_sources(GitMosaic PRIVATE
-        mainwindow.cpp
-        mainwindow.hpp
-        mainwindow.ui
+        mainwindow/mainwindow.cpp
+        mainwindow/mainwindow.hpp
+        mainwindow/mainwindow.ui
 
-        gitviewwindow.hpp
-        gitviewwindow.cpp
-        gitviewwindow.ui
+        gitviewwindow/gitviewwindow.hpp
+        gitviewwindow/gitviewwindow.cpp
+        gitviewwindow/gitviewwindow.ui
 
-        gittreeview.cpp
-        gittreeview.hpp
+        gittreescene/gittreescene.cpp
+        gittreescene/gittreescene.hpp
 )

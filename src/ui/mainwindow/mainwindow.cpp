@@ -1,8 +1,8 @@
-#include "mainwindow.hpp"
+#include "../mainwindow/mainwindow.hpp"
 
 #include "./ui_mainwindow.h"
 
-#include "gitviewwindow.hpp"
+#include "../gitviewwindow/gitviewwindow.hpp"
 
 MainWindow::MainWindow(QWidget *parent):
     QMainWindow(parent),
