@@ -13,5 +13,6 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets LinguistTools)
 find_package(PkgConfig)
 pkg_check_modules(LIBGIT2 REQUIRED libgit2)
 
+add_subdirectory(resources)
 add_subdirectory(src)
 add_subdirectory(i18n)
