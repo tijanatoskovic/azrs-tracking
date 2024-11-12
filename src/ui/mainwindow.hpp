@@ -3,6 +3,8 @@
 
 #include <QMainWindow>
 
+#include "gitviewwindow.hpp"
+
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class MainWindow;
@@ -16,7 +18,11 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+private slots:
+    void openNewWindow();
+
 private:
     Ui::MainWindow *ui;
+    GitViewWindow *w = new GitViewWindow();
 };
 #endif // MAINWINDOW_HPP
