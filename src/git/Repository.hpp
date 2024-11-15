@@ -12,12 +12,16 @@ namespace git {
     class Repository {
     public:
         Repository(const std::string &path);
-        ~Repository();
-        std::string getPath() const;
         Repository(const Repository&) = delete;
+
+        ~Repository();
+
         Repository &operator=(const Repository&) = delete;
 
+        std::string getPath() const;
         Directory get_all_files();
+
+        static std::string cloneRepository(const std::string &url, const std::string &path);
     private:
         git_repository *_repo;
         Repository(git_repository *repo);
