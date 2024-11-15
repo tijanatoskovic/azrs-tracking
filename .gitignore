@@ -1,5 +1,6 @@
 .idea/
 .code/
+.vscode/
 CMakeLists.txt.user
 
 *build*/

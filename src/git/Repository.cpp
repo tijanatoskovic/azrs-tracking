@@ -1,9 +1,7 @@
 #include "Repository.hpp"
-#include "File.hpp"
-#include "Directory.hpp"
-
 #include <stdexcept>
-#include <vector>
+#include <memory>
+#include <iostream>
 
 git::Repository::Repository(const std::string &path) {
     if (git_repository_open(&_repo, path.c_str()) != 0) {
@@ -12,23 +10,32 @@ git::Repository::Repository(const std::string &path) {
 }
 
 git::Repository::~Repository() {
-    if (_repo) {
-        git_repository_free(_repo);
-    }
+    git_repository_free(_repo);
 }
 
 std::string git::Repository::getPath() const {
-    if (!_repo) {
-        throw std::runtime_error("Error! Repository is not initialized.");
-    }
-
     const char *path = git_repository_path(_repo);
 
     if (path == nullptr) {
         throw std::runtime_error("Error! Failed to retrieve repository path.");
     }
 
-    return std::string(path);
+    std::string p(path);
+    std::size_t found = p.find(".git/");
+
+    return p.substr(0, found);
+}
+
+std::string git::Repository::cloneRepository(const std::string &url, const std::string &path) {
+    git_repository *repo = nullptr;
+
+    if (git_clone(&repo, url.c_str(), path.c_str(), nullptr) != 0) {
+        throw std::runtime_error("Error! Failed to clone a repository from URL: " + url);
+    }
+
+    git_repository_free(repo);
+
+    return path;
 }
 
 git::Repository::Repository(git_repository *repo) : _repo(repo) {
@@ -36,12 +43,3 @@ git::Repository::Repository(git_repository *repo) : _repo(repo) {
         throw std::invalid_argument("Error! Repository pointer cannot be null.");
     }
 }
-
-
-Directory git::Repository::get_all_files() {
-    std::string repo_path = this->getPath();
-    Directory newDir(repo_path);
-    return newDir;
-}
-
-
