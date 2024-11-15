@@ -12,6 +12,8 @@ Directory::Directory(const std::string& dirPath) : File(dirPath) {
     try {
         for (const auto& entry : std::filesystem::directory_iterator(dirPath)) {
             if (entry.is_directory()) {
+                if(entry.path().filename().string() == ".git")
+                    continue;
                 Directory newDir (entry.path().string());
                 _files.push_back(newDir);
             } else if (entry.is_regular_file()) {
