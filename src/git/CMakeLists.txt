@@ -5,4 +5,8 @@ target_sources(GitMosaic PRIVATE
         Repository.cpp
         Commit.hpp
         Commit.cpp
+        File.hpp
+        File.cpp
+        Directory.hpp
+        Directory.cpp
 )
