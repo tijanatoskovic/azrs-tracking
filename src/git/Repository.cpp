@@ -1,5 +1,9 @@
 #include "Repository.hpp"
+#include "File.hpp"
+#include "Directory.hpp"
+
 #include <stdexcept>
+#include <vector>
 
 git::Repository::Repository(const std::string &path) {
     if (git_repository_open(&_repo, path.c_str()) != 0) {
@@ -32,3 +36,12 @@ git::Repository::Repository(git_repository *repo) : _repo(repo) {
         throw std::invalid_argument("Error! Repository pointer cannot be null.");
     }
 }
+
+
+Directory git::Repository::get_all_files() {
+    std::string repo_path = this->getPath();
+    Directory newDir(repo_path);
+    return newDir;
+}
+
+
