@@ -5,6 +5,7 @@
 #include <QGraphicsScene>
 
 #include "../mainwindow/mainwindow.hpp"
+#include "../../git/Repository.hpp"
 
 namespace Ui {
 class GitViewWindow;
@@ -17,13 +18,14 @@ class GitViewWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    explicit GitViewWindow(QWidget *parent = nullptr);
+    explicit GitViewWindow(const std::string &repoPath, QWidget *parent = nullptr);
     ~GitViewWindow();
 
 private slots:
     void backToMainWindow();
 
 private:
+    git::Repository _repo;
     Ui::GitViewWindow *ui;
     QGraphicsScene *_gitTreeScene;
     MainWindow *_mainWindow;

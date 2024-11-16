@@ -22,7 +22,9 @@ public:
     ~MainWindow();
 
 private slots:
-    void openNewWindow();
+    void openNewWindow(const std::string &path);
+    void open();
+    void clone();
 
 private:
     Ui::MainWindow *ui;

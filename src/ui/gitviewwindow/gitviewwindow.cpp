@@ -1,12 +1,14 @@
 #include "gitviewwindow.hpp"
 #include "ui_gitviewwindow.h"
 #include "../gittreescene/gittreescene.hpp"
+#include "/home/asuka/disk/GitMosaic/src/git/Repository.hpp"
 
-GitViewWindow::GitViewWindow(QWidget *parent)
+GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::GitViewWindow)
     , _gitTreeScene(new GitTreeScene(parent))
     , _mainWindow(nullptr)
+    , _repo(repoPath)
 {
     ui->setupUi(this);
 
