@@ -22,6 +22,8 @@ namespace git {
         Directory get_all_files();
 
         static std::string cloneRepository(const std::string &url, const std::string &path);
+        static std::string newRepository(const std::string &path);
+
     private:
         git_repository *_repo;
         Repository(git_repository *repo);

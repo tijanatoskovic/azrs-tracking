@@ -38,6 +38,18 @@ std::string git::Repository::cloneRepository(const std::string &url, const std::
     return path;
 }
 
+std::string git::Repository::newRepository(const std::string &path) {
+    git_repository *repo = nullptr;
+
+    if (git_repository_init(&repo, path.c_str(), 0) != 0) {
+        throw std::runtime_error("Error! Failed to initialize a repository on path: " + path);
+    }
+
+    git_repository_free(repo);
+
+    return path;
+}
+
 git::Repository::Repository(git_repository *repo) : _repo(repo) {
     if (!_repo) {
         throw std::invalid_argument("Error! Repository pointer cannot be null.");
