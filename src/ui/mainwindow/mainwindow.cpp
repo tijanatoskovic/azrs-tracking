@@ -1,62 +1,45 @@
 #include "../mainwindow/mainwindow.hpp"
 
-#include "ui_mainwindow.h"
-
 #include <QFileDialog>
-#include <iostream>
 #include <QInputDialog>
+#include <iostream>
 
-MainWindow::MainWindow(QWidget *parent):
-    QMainWindow(parent),
-    ui(new Ui::MainWindow),
-    _gitViewWindow(nullptr)
-{
-    ui->setupUi(this);
+MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), _gitViewWindow(nullptr) {
+    ui.setupUi(this);
 
-    connect(ui->open_button, &QPushButton::clicked, this, &MainWindow::open);
-    connect(ui->clone_button, &QPushButton::clicked, this, &MainWindow::clone);
+    connect(ui.open_button, &QPushButton::clicked, this, &MainWindow::open);
+    connect(ui.clone_button, &QPushButton::clicked, this, &MainWindow::clone);
 }
 
-MainWindow::~MainWindow()
-{
-    delete ui;
-    delete _gitViewWindow;
-}
-
-void MainWindow::openNewWindow(const std::string &path){
-    _gitViewWindow = new GitViewWindow(path);
+void MainWindow::openNewWindow(const std::string &path) {
+    _gitViewWindow = std::make_unique<GitViewWindow>(path);
     _gitViewWindow->show();
     close();
 }
 
-void MainWindow::open(){
-
-    QString repoPath = QFileDialog::getExistingDirectory(this,
-                                                             tr("Open Repository..."),
-                                                                QDir::homePath(),
-                                                                QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
-    if(repoPath == nullptr){
+void MainWindow::open() {
+    QString repoPath = QFileDialog::getExistingDirectory(
+        this, tr("Open Repository..."), QDir::homePath(),
+        QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
+    if (repoPath == nullptr) {
         return;
     }
 
     openNewWindow(repoPath.toStdString());
 }
 
-void MainWindow::clone(){
-
+void MainWindow::clone() {
     bool ok;
-    QString url = QInputDialog::getText(this, tr("Clone"),
-                                         tr("URL to clone:"), QLineEdit::Normal,
+    QString url = QInputDialog::getText(this, tr("Clone"), tr("URL to clone:"), QLineEdit::Normal,
                                         nullptr, &ok);
     if (!ok || url.isEmpty()) {
         return;
     }
 
-    QString repoPath = QFileDialog::getExistingDirectory(this,
-                                                         tr("Clone to..."),
-                                                            QDir::homePath(),
-                                                            QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
-    if(repoPath == nullptr){
+    QString repoPath = QFileDialog::getExistingDirectory(
+        this, tr("Clone to..."), QDir::homePath(),
+        QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
+    if (repoPath == nullptr) {
         return;
     }
 

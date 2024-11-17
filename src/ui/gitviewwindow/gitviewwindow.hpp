@@ -12,10 +12,7 @@
 #include "git/Repository/Repository.hpp"
 #include "git/File/File.hpp"
 #include "git/Directory/Directory.hpp"
-
-namespace Ui {
-class GitViewWindow;
-}
+#include "ui_gitviewwindow.h"
 
 class MainWindow;
 
@@ -25,19 +22,18 @@ class GitViewWindow : public QMainWindow
 
 public:
     explicit GitViewWindow(const std::string &repoPath, QWidget *parent = nullptr);
-    ~GitViewWindow();
-    void loadDirectory(const std::string& dirPath);
+
     void populateTree(QStandardItem *parentItem, const git::Directory &directory);
 
 private slots:
     void backToMainWindow();
 
 private:
+    Ui::GitViewWindow ui;
     git::Repository _repo;
-    Ui::GitViewWindow *ui;
-    QGraphicsScene *_gitTreeScene;
-    MainWindow *_mainWindow;
     QStandardItemModel _model;
+    QGraphicsScene _gitTreeScene;
+    std::unique_ptr<MainWindow> _mainWindow;
 };
 
 #endif // GITVIEWWINDOW_HPP

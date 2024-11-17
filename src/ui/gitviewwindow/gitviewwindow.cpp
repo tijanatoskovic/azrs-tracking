@@ -4,65 +4,39 @@
 #include <QTreeView>
 
 #include "ui/gittreescene/gittreescene.hpp"
-#include "ui_gitviewwindow.h"
 
 GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
-    : QMainWindow(parent)
-    , ui(new Ui::GitViewWindow)
-    , _gitTreeScene(new GitTreeScene(parent))
-    , _mainWindow(nullptr)
-    , _repo(repoPath)
-    , _model(this)
-{
-    ui->setupUi(this);
+    : QMainWindow(parent),
+      _gitTreeScene(this),
+      _mainWindow(nullptr),
+      _repo(repoPath),
+      _model(this) {
+    ui.setupUi(this);
 
-    _gitTreeScene->setSceneRect(ui->gitGraphicsView->rect());
-    ui->gitGraphicsView->setScene(_gitTreeScene);
-    connect(ui->actionBack, &QAction::triggered, this, &GitViewWindow::backToMainWindow);
+    _gitTreeScene.setSceneRect(ui.gitGraphicsView->rect());
+    ui.gitGraphicsView->setScene(&_gitTreeScene);
+    ui.gitFilesView->setModel(&_model);
 
-    git::Directory _currentDirectory= _repo.getDirectory();
-
-    _model.setHorizontalHeaderLabels({ QString::fromStdString(_currentDirectory.getName()) });
-
+    git::Directory _currentDirectory = _repo.getDirectory();
+    _model.setHorizontalHeaderLabels({QString::fromStdString(_currentDirectory.getName())});
     populateTree(_model.invisibleRootItem(), _currentDirectory);
 
-    ui->gitFilesView->setModel(&_model);
-    ui->gitFilesView->setAnimated(true);
-    ui->gitFilesView->setEditTriggers(QAbstractItemView::NoEditTriggers);
-
-}
-
-GitViewWindow::~GitViewWindow()
-{
-    delete _gitTreeScene;
-    delete ui;
-    delete _mainWindow;
+    connect(ui.actionBack, &QAction::triggered, this, &GitViewWindow::backToMainWindow);
 }
 
 void GitViewWindow::backToMainWindow() {
-    _mainWindow = new MainWindow();
+    _mainWindow = std::make_unique<MainWindow>();
     _mainWindow->show();
     close();
 }
 
-void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory &directory)
-{
+void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory &directory) {
     for (const auto &file : directory.getFiles()) {
         QStandardItem *nameItem = new QStandardItem(QString::fromStdString(file->getName()));
-
-        if(const git::Directory *dir = dynamic_cast<const git::Directory *>(file.get())) {
-            parentItem->appendRow(nameItem);
-            populateTree(nameItem, *dir);
-        }
-        else {
         parentItem->appendRow(nameItem);
+
+        if (const git::Directory *dir = dynamic_cast<const git::Directory *>(file.get())) {
+            populateTree(nameItem, *dir);
         }
     }
 }
-
-// TODO:
-/*
-    It is possible to give the view hints about the data it is handling in order to improve its performance
- when displaying large numbers of items. One approach that can be taken for views that are intended to display
-items with equal heights is to set the uniformRowHeights property to true.
-*/

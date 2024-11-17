@@ -4,13 +4,7 @@
 #include <QMainWindow>
 
 #include "ui/gitviewwindow/gitviewwindow.hpp"
-
-QT_BEGIN_NAMESPACE
-namespace Ui {
-class MainWindow;
-}
-QT_END_NAMESPACE
-
+#include "ui_mainwindow.h"
 
 class GitViewWindow;
 
@@ -19,15 +13,15 @@ class MainWindow : public QMainWindow {
 
 public:
     MainWindow(QWidget *parent = nullptr);
-    ~MainWindow();
+
+    void openNewWindow(const std::string &path);
 
 private slots:
-    void openNewWindow(const std::string &path);
     void open();
     void clone();
 
 private:
-    Ui::MainWindow *ui;
-    GitViewWindow *_gitViewWindow;
+    Ui::MainWindow ui;
+    std::unique_ptr<GitViewWindow> _gitViewWindow;
 };
 #endif // MAINWINDOW_HPP
