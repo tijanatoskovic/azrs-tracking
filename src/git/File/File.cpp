@@ -8,11 +8,11 @@ const std::string git::File::getPath() const {
 }
 
 const std::string git::File::getName() const {
-    return _path.filename().string();
+    return _path.filename();
 }
 
 const std::string git::File::getParent() const {
-    return _path.parent_path().string();
+    return _path.parent_path();
 }
 
 bool git::File::operator<(const File& other) const {

@@ -1,10 +1,8 @@
 #include "Directory.hpp"
-#include "../File/File.hpp"
 
 #include <vector>
 #include <iostream>
 #include <algorithm>
-#include <sys/stat.h>
 #include <filesystem>
 
 git::Directory::Directory(const std::string& dirPath) : File(dirPath) {
@@ -12,11 +10,10 @@ git::Directory::Directory(const std::string& dirPath) : File(dirPath) {
         if (entry.is_directory()) {
             if(entry.path().filename().string() == ".git")
                 continue;
-            auto newDir = std::make_shared<Directory>(entry.path().string());
-             _files.push_back(newDir);
+
+             _files.push_back(std::make_shared<Directory>(entry.path()));
         } else if (entry.is_regular_file()) {
-            auto newFile = std::make_shared<File>(entry.path().string());
-            _files.push_back(newFile);
+            _files.push_back(std::make_shared<File>(entry.path()));
         }
     }
 

@@ -16,6 +16,7 @@ target_link_libraries(GitMosaic PRIVATE
 target_include_directories(GitMosaic PRIVATE
         ${LIBGIT2_INCLUDE_DIRS}
         ${LIBSSH2_INCLUDE_DIRS}
+        ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
 include(GNUInstallDirs)

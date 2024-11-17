@@ -1,8 +1,9 @@
 #include "Branch.hpp"
+
 #include <stdexcept>
 
 git::Branch::Branch(git_reference* branch)
-    : _branch(branch) { }
+    : _branch(branch) {}
 
 git::Branch::Branch(const Branch& other)
     : _branch(nullptr) {
@@ -12,11 +13,11 @@ git::Branch::Branch(const Branch& other)
         }
     }
 }
+
 git::Branch::~Branch() {
-    if (_branch) {
-        git_reference_free(_branch);
-    }
+    git_reference_free(_branch);
 }
+
 std::vector<git::Branch> git::Branch::getAllBranches(const git::Repository &repo) {
     std::vector<git::Branch> branches;
 

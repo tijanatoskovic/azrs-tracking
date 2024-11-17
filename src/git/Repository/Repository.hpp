@@ -1,15 +1,16 @@
 #ifndef REPOSITORY_HPP
 #define REPOSITORY_HPP
 
-#include "../File/File.hpp"
-#include "../Directory/Directory.hpp"
-#include "../Branch/Branch.hpp"
-#include "../Commit/Commit.hpp"
-
 #include <git2.h>
 #include <string>
 #include <vector>
 #include <unordered_map>
+
+#include "git/File/File.hpp"
+#include "git/Directory/Directory.hpp"
+#include "git/Branch/Branch.hpp"
+#include "git/Commit/Commit.hpp"
+
 namespace git {
     class Commit;
     class Repository {
@@ -21,9 +22,6 @@ namespace git {
 
         Repository &operator=(const Repository&) = delete;
 
-        std::string getPath() const;
-        Directory get_all_files();
-
         static std::string cloneRepository(const std::string &url, const std::string &path);
         static std::string newRepository(const std::string &path);
 
@@ -31,7 +29,6 @@ namespace git {
         friend class Branch;
     private:
         git_repository *_repo;
-        Repository(git_repository *repo);
         Directory _dir;
         /*        
         std::unordered_map<std::string, std::shared_ptr<Commit>> _commits;

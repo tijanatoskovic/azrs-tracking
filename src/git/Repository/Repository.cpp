@@ -1,7 +1,6 @@
 #include "Repository.hpp"
+
 #include <stdexcept>
-#include <memory>
-#include <iostream>
 
 git::Repository::Repository(const std::string &path) : _dir(path) {
     if (git_repository_open(&_repo, path.c_str()) != 0) {
@@ -12,19 +11,6 @@ git::Repository::Repository(const std::string &path) : _dir(path) {
 
 git::Repository::~Repository() {
     git_repository_free(_repo);
-}
-
-std::string git::Repository::getPath() const {
-    const char *path = git_repository_path(_repo);
-
-    if (path == nullptr) {
-        throw std::runtime_error("Error! Failed to retrieve repository path.");
-    }
-
-    std::string p(path);
-    std::size_t found = p.find(".git/");
-
-    return p.substr(0, found);
 }
 
 std::string git::Repository::cloneRepository(const std::string &url, const std::string &path) {
