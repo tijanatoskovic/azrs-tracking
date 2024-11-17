@@ -3,12 +3,15 @@
 
 #include "../File/File.hpp"
 #include "../Directory/Directory.hpp"
+#include "../Branch/Branch.hpp"
+#include "../Commit/Commit.hpp"
 
 #include <git2.h>
 #include <string>
 #include <vector>
-
+#include <unordered_map>
 namespace git {
+    class Commit;
     class Repository {
     public:
         Repository(const std::string &path);
@@ -25,10 +28,17 @@ namespace git {
         static std::string newRepository(const std::string &path);
 
         Directory getDirectory();
+        friend class Branch;
     private:
         git_repository *_repo;
         Repository(git_repository *repo);
         Directory _dir;
+        /*        
+        std::unordered_map<std::string, std::shared_ptr<Commit>> _commits;
+        std::shared_ptr<Commit> _initialCommit;
+        std::string getCommitHash(const git_oid* oid) const;
+        void traverseTree();
+        */
     };
 }
 

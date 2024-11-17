@@ -10,6 +10,7 @@ namespace git {
     class Commit {
     public:
         Commit(const std::string &message);
+        Commit(git_commit *commit);
         Commit(const Commit&) = delete;
 
         ~Commit();
@@ -18,7 +19,6 @@ namespace git {
         void addParent(const std::shared_ptr<Commit> &parent);
         
         Commit &operator=(const Commit&) = delete;
-
     private:
         std::string _message;
         std::vector<std::shared_ptr<Commit>> _parents;
@@ -26,7 +26,6 @@ namespace git {
 
         git_commit *_commit;
 
-        Commit(git_commit *commit);
     };
 }
 

@@ -9,4 +9,6 @@ target_sources(GitMosaic PRIVATE
         File/File.cpp
         Directory/Directory.hpp
         Directory/Directory.cpp
+        Branch/Branch.hpp
+        Branch/Branch.cpp
 )
