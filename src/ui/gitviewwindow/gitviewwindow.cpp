@@ -1,0 +1,42 @@
+#include "gitviewwindow.hpp"
+
+#include <QStandardItemModel>
+#include <QTreeView>
+
+#include "ui/gittreescene/gittreescene.hpp"
+
+GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
+    : QMainWindow(parent),
+      _gitTreeScene(this),
+      _mainWindow(nullptr),
+      _repo(repoPath),
+      _model(this) {
+    ui.setupUi(this);
+
+    _gitTreeScene.setSceneRect(ui.gitGraphicsView->rect());
+    ui.gitGraphicsView->setScene(&_gitTreeScene);
+    ui.gitFilesView->setModel(&_model);
+
+    git::Directory _currentDirectory = _repo.getDirectory();
+    _model.setHorizontalHeaderLabels({QString::fromStdString(_currentDirectory.getName())});
+    populateTree(_model.invisibleRootItem(), _currentDirectory);
+
+    connect(ui.actionBack, &QAction::triggered, this, &GitViewWindow::backToMainWindow);
+}
+
+void GitViewWindow::backToMainWindow() {
+    _mainWindow = std::make_unique<MainWindow>();
+    _mainWindow->show();
+    close();
+}
+
+void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory &directory) {
+    for (const auto &file : directory.getFiles()) {
+        QStandardItem *nameItem = new QStandardItem(QString::fromStdString(file->getName()));
+        parentItem->appendRow(nameItem);
+
+        if (const git::Directory *dir = dynamic_cast<const git::Directory *>(file.get())) {
+            populateTree(nameItem, *dir);
+        }
+    }
+}

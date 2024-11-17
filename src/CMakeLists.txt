@@ -11,6 +11,7 @@ target_link_libraries(GitMosaic PRIVATE
         Qt6::Widgets
         ${LIBGIT2_LIBRARIES}
         ${LIBSSH2_LIBRARIES}
+        breeze
 )
 
 target_include_directories(GitMosaic PRIVATE

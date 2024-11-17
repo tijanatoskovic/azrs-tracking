@@ -1,15 +1,37 @@
 #include <QApplication>
+#include <QTranslator>
+#include <QFile>
+#include <QStyleHints>
 
-#include "ui/mainwindow.hpp"
+#include "ui/mainwindow/mainwindow.hpp"
 #include "git/git.hpp"
 
 int main(int argc, char *argv[]) {
     git::init();
-    QApplication a(argc, argv);
+    QApplication app(argc, argv);
 
-    MainWindow w;
-    w.show();
-    auto status = a.exec();
+    Q_INIT_RESOURCE(breeze);
+    auto set_theme = [&app]() {
+        auto scheme = QGuiApplication::styleHints()->colorScheme();
+        QString theme = (scheme == Qt::ColorScheme::Dark)? "dark" : "light";
+        QFile file(":/" + theme + "/stylesheet.qss");
+        file.open(QFile::ReadOnly | QFile::Text);
+        QTextStream stream(&file);
+        app.setStyleSheet(stream.readAll());
+    };
+
+    set_theme();
+    QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, set_theme);
+
+    QTranslator translator;
+    if (translator.load(QLocale(), "GitMosaic", "_", ":/i18n")) {
+        app.installTranslator(&translator);
+    }
+
+    MainWindow window;
+    window.show();
+
+    auto status = app.exec();
 
     git::shutdown();
     return status;
