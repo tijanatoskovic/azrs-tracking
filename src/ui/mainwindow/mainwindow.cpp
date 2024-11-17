@@ -1,8 +1,7 @@
 #include "../mainwindow/mainwindow.hpp"
 
-#include "./ui_mainwindow.h"
+#include "ui_mainwindow.h"
 
-#include "../gitviewwindow/gitviewwindow.hpp"
 #include <QFileDialog>
 #include <iostream>
 #include <QInputDialog>

@@ -7,10 +7,10 @@
 
 #include <filesystem>
 
-#include "../mainwindow/mainwindow.hpp"
-#include "../../git/Repository.hpp"
-#include "../../git/File.hpp"
-#include "../../git/Directory.hpp"
+#include "ui/mainwindow/mainwindow.hpp"
+#include "git/Repository.hpp"
+#include "git/File.hpp"
+#include "git/Directory.hpp"
 
 namespace Ui {
 class GitViewWindow;
