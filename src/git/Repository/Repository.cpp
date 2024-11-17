@@ -6,7 +6,8 @@ git::Repository::Repository(const std::string &path) : _dir(path) {
     if (git_repository_open(&_repo, path.c_str()) != 0) {
         throw std::runtime_error("Error! Failed to open a repository on path: " + path);
     }
-    //traverseTree();
+
+    _branches = git::Branch::getAllBranches(*this);
 }
 
 git::Repository::~Repository() {
@@ -37,53 +38,6 @@ std::string git::Repository::newRepository(const std::string &path) {
     return path;
 }
 
-git::Directory git::Repository::getDirectory() {
-    return this->_dir;
-}
-/*
-std::string git::Repository::getCommitHash(const git_oid* oid) const {
-    char oidStr[GIT_OID_HEXSZ + 1];
-    git_oid_tostr(oidStr, sizeof(oidStr), oid);
-    return std::string(oidStr);
-}
-void git::Repository::traverseTree() {
-    std::vector<git::Branch> branches = git::Branch::getAllBranches(*this);
-
-    for (const auto& branch : branches) {
-        git_commit* commit = branch.getLastCommit();
-        if (!commit) {
-            continue;
-        }
-        while (commit) {
-            std::string hash = getCommitHash(git_commit_id(commit));
-
-            if (_commits.find(hash) != _commits.end()) {
-                break;
-            }
-            _commits[hash] = std::make_shared<git::Commit>(commit);
-            size_t parentCount = git_commit_parentcount(commit);
-            if (parentCount > 0) {
-                for(size_t i = 0; i < parentCount; ++i) {
-                    git_commit* parent = nullptr;
-                    if (git_commit_parent(&parent, commit, i) != 0) {
-                        throw std::runtime_error("Failed to get parent commit");
-                    }
-                    _commits[hash]->addParent(_commits[getCommitHash(git_commit_id(parent))]);
-                    _commits[getCommitHash(git_commit_id(parent))]->addChild(_commits[hash]);
-
-                    git_commit_free(parent);
-                }
-                if (git_commit_parent(&commit, commit, 0) != 0) {
-                    break;
-                } 
-            } else {
-                _initialCommit = _commits[hash];
-                break;
-            }
-
-        }
-        git_commit_free(commit);   
-    }
-
-}
-*/
+const git::Directory &git::Repository::getDirectory() const { return this->_dir; }
+const std::vector<std::shared_ptr<git::Branch>> &git::Repository::getBranches() const { return _branches; }
+const std::shared_ptr<git::Commit> &git::Repository::getInitialCommit() const { return _initialCommit; }

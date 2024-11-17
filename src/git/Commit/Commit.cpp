@@ -1,20 +1,58 @@
 #include "Commit.hpp"
+
+#include <algorithm>
 #include <stdexcept>
 
 git::Commit::Commit(git_commit *commit) : _commit(commit) {
     if (!_commit) {
         throw std::invalid_argument("Error! Commit pointer cannot be null.");
     }
+
+    _message = std::string(git_commit_message(commit));
 }
 
-git::Commit::~Commit() {
-    git_commit_free(_commit);
+git::Commit::~Commit() { git_commit_free(_commit); }
+
+std::string git::Commit::getHash() const { return getHash(_commit); }
+
+namespace {
+    struct ConstructedCommit : git::Commit {
+        ConstructedCommit(git_commit *commit) : git::Commit(commit) {}
+    };
+}  // namespace
+
+std::shared_ptr<git::Commit> git::Commit::create(git_commit *commit, git::Repository &repo) {
+    std::string _hash = getHash(commit);
+    if (repo._allCommits.find(_hash) != repo._allCommits.end()) {
+        git_commit_free(commit);
+        return repo._allCommits[_hash];
+    }
+
+    auto newCommit          = std::make_shared<ConstructedCommit>(commit);
+    repo._allCommits[_hash] = newCommit;
+
+    size_t parentCount = git_commit_parentcount(commit);
+    for (size_t i = 0; i < parentCount; ++i) {
+        git_commit *parent = nullptr;
+        if (git_commit_parent(&parent, commit, i) != 0) {
+            throw std::runtime_error("Failed to get parent commit");
+        }
+
+        auto parentCommit = create(parent, repo);
+        newCommit->_parents.push_back(parentCommit);
+        parentCommit->_children.push_back(newCommit);
+    }
+
+    if (parentCount == 0) {
+        repo._initialCommit = newCommit;
+    }
+
+    return newCommit;
 }
 
-void git::Commit::addChild(const std::shared_ptr<Commit> &child) {
-    _children.push_back(child);
-}
+std::string git::Commit::getHash(git_commit *commit) {
+    char oidStr[GIT_OID_HEXSZ + 1];
+    git_oid_tostr(oidStr, sizeof(oidStr), git_commit_id(commit));
 
-void git::Commit::addParent(const std::shared_ptr<Commit> &parent) {
-    _parents.push_back(parent);
+    return std::string(oidStr);
 }
