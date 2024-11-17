@@ -4,13 +4,14 @@
 #include <QMainWindow>
 #include <QGraphicsScene>
 #include <QStandardItem>
+#include <QStandardItemModel>
 
 #include <filesystem>
 
 #include "ui/mainwindow/mainwindow.hpp"
-#include "git/Repository.hpp"
-#include "git/File.hpp"
-#include "git/Directory.hpp"
+#include "git/Repository/Repository.hpp"
+#include "git/File/File.hpp"
+#include "git/Directory/Directory.hpp"
 
 namespace Ui {
 class GitViewWindow;
@@ -26,7 +27,7 @@ public:
     explicit GitViewWindow(const std::string &repoPath, QWidget *parent = nullptr);
     ~GitViewWindow();
     void loadDirectory(const std::string& dirPath);
-    void populateTree(QStandardItem *parentItem, const Directory &directory);
+    void populateTree(QStandardItem *parentItem, const git::Directory &directory);
 
 private slots:
     void backToMainWindow();
@@ -36,7 +37,7 @@ private:
     Ui::GitViewWindow *ui;
     QGraphicsScene *_gitTreeScene;
     MainWindow *_mainWindow;
-    Directory *_currentDirectory;
+    QStandardItemModel _model;
 };
 
 #endif // GITVIEWWINDOW_HPP

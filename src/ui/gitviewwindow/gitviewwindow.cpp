@@ -12,7 +12,7 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     , _gitTreeScene(new GitTreeScene(parent))
     , _mainWindow(nullptr)
     , _repo(repoPath)
-    , _currentDirectory(nullptr)
+    , _model(this)
 {
     ui->setupUi(this);
 
@@ -20,7 +20,16 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     ui->gitGraphicsView->setScene(_gitTreeScene);
     connect(ui->actionBack, &QAction::triggered, this, &GitViewWindow::backToMainWindow);
 
-    loadDirectory(repoPath);
+    git::Directory _currentDirectory= _repo.getDirectory();
+
+    _model.setHorizontalHeaderLabels({ QString::fromStdString(_currentDirectory.getName()) });
+
+    populateTree(_model.invisibleRootItem(), _currentDirectory);
+
+    ui->gitFilesView->setModel(&_model);
+    ui->gitFilesView->setAnimated(true);
+    ui->gitFilesView->setEditTriggers(QAbstractItemView::NoEditTriggers);
+
 }
 
 GitViewWindow::~GitViewWindow()
@@ -28,7 +37,6 @@ GitViewWindow::~GitViewWindow()
     delete _gitTreeScene;
     delete ui;
     delete _mainWindow;
-    delete _currentDirectory;
 }
 
 void GitViewWindow::backToMainWindow() {
@@ -37,41 +45,17 @@ void GitViewWindow::backToMainWindow() {
     close();
 }
 
-void GitViewWindow::loadDirectory(const std::string &dirPath)
+void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory &directory)
 {
-    if (_currentDirectory) {
-        delete _currentDirectory;
-    }
+    for (const auto &file : directory.getFiles()) {
+        QStandardItem *nameItem = new QStandardItem(QString::fromStdString(file->getName()));
 
-    _currentDirectory = new Directory(dirPath);
-
-    QStandardItemModel *model = new QStandardItemModel(this);
-    model->setHorizontalHeaderLabels({ "Name" });
-
-    QStandardItem *rootItem = new QStandardItem(QString::fromStdString(_currentDirectory->getName()));
-    rootItem->setData(QString::fromStdString(dirPath));
-    model->appendRow({ rootItem });
-
-    populateTree(rootItem, *_currentDirectory);
-
-    ui->gitFilesView->setModel(model);
-    ui->gitFilesView->setAnimated(true);
-    ui->gitFilesView->setEditTriggers(QAbstractItemView::NoEditTriggers);
-}
-
-void GitViewWindow::populateTree(QStandardItem *parentItem, const Directory &directory)
-{
-    for (const File &file : directory.getFiles()) {
-        QStandardItem *nameItem = new QStandardItem(QString::fromStdString(file.getName()));
-
-        if (std::filesystem::is_directory(file.getPath())) {
+        if(const git::Directory *dir = dynamic_cast<const git::Directory *>(file.get())) {
             parentItem->appendRow(nameItem);
-
-            Directory subDir(file.getPath());
-            populateTree(nameItem, subDir);
-
-        } else {
-            parentItem->appendRow(nameItem);
+            populateTree(nameItem, *dir);
+        }
+        else {
+        parentItem->appendRow(nameItem);
         }
     }
 }
