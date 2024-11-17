@@ -3,7 +3,7 @@
 #include <memory>
 #include <iostream>
 
-git::Repository::Repository(const std::string &path) {
+git::Repository::Repository(const std::string &path) : _dir(path) {
     if (git_repository_open(&_repo, path.c_str()) != 0) {
         throw std::runtime_error("Error! Failed to open a repository on path: " + path);
     }
@@ -50,8 +50,6 @@ std::string git::Repository::newRepository(const std::string &path) {
     return path;
 }
 
-git::Repository::Repository(git_repository *repo) : _repo(repo) {
-    if (!_repo) {
-        throw std::invalid_argument("Error! Repository pointer cannot be null.");
-    }
+git::Directory git::Repository::getDirectory() {
+    return this->_dir;
 }

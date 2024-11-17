@@ -1,8 +1,8 @@
 #ifndef REPOSITORY_HPP
 #define REPOSITORY_HPP
 
-#include "File.hpp"
-#include "Directory.hpp"
+#include "../File/File.hpp"
+#include "../Directory/Directory.hpp"
 
 #include <git2.h>
 #include <string>
@@ -24,9 +24,11 @@ namespace git {
         static std::string cloneRepository(const std::string &url, const std::string &path);
         static std::string newRepository(const std::string &path);
 
+        Directory getDirectory();
     private:
         git_repository *_repo;
         Repository(git_repository *repo);
+        Directory _dir;
     };
 }
 
