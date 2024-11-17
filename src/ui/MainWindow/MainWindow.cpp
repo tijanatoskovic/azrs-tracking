@@ -1,4 +1,4 @@
-#include "../mainwindow/mainwindow.hpp"
+#include "MainWindow.hpp"
 
 #include <QFileDialog>
 #include <QInputDialog>

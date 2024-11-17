@@ -3,7 +3,7 @@
 #include <QFile>
 #include <QStyleHints>
 
-#include "ui/mainwindow/mainwindow.hpp"
+#include "ui/MainWindow/MainWindow.hpp"
 #include "git/git.hpp"
 
 int main(int argc, char *argv[]) {

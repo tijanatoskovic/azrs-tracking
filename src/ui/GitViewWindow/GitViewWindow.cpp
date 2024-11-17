@@ -1,9 +1,9 @@
-#include "gitviewwindow.hpp"
+#include "GitViewWindow.hpp"
 
 #include <QStandardItemModel>
 #include <QTreeView>
 
-#include "ui/gittreescene/gittreescene.hpp"
+#include "ui/GitTreeScene/GitTreeScene.hpp"
 
 GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     : QMainWindow(parent),

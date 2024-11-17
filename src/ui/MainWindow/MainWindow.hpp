@@ -3,8 +3,8 @@
 
 #include <QMainWindow>
 
-#include "ui/gitviewwindow/gitviewwindow.hpp"
-#include "ui_mainwindow.h"
+#include "ui/GitViewWindow/GitViewWindow.hpp"
+#include "ui_MainWindow.h"
 
 class GitViewWindow;
 

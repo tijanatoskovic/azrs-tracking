@@ -8,11 +8,11 @@
 
 #include <filesystem>
 
-#include "ui/mainwindow/mainwindow.hpp"
+#include "ui/MainWindow/MainWindow.hpp"
 #include "git/Repository/Repository.hpp"
 #include "git/File/File.hpp"
 #include "git/Directory/Directory.hpp"
-#include "ui_gitviewwindow.h"
+#include "ui_GitViewWindow.h"
 
 class MainWindow;
 
