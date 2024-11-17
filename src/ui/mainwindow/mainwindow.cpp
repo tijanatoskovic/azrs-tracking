@@ -32,9 +32,9 @@ void MainWindow::openNewWindow(const std::string &path){
 void MainWindow::open(){
 
     QString repoPath = QFileDialog::getExistingDirectory(this,
-                                                             tr("Open Repository...",
-                                                                "/home",
-                                                                QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks));
+                                                             tr("Open Repository..."),
+                                                                QDir::homePath(),
+                                                                QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
     if(repoPath == nullptr){
         return;
     }
@@ -53,9 +53,9 @@ void MainWindow::clone(){
     }
 
     QString repoPath = QFileDialog::getExistingDirectory(this,
-                                                         tr("Clone to...",
-                                                            "/home",
-                                                            QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks));
+                                                         tr("Clone to..."),
+                                                            QDir::homePath(),
+                                                            QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
     if(repoPath == nullptr){
         return;
     }
