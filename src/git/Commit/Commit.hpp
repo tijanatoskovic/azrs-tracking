@@ -18,19 +18,18 @@ namespace git {
         friend class Branch;
 
     public:
-        // TODO: Rule of 5
-        Commit(const Commit &)  = delete;
-        Commit(const Commit &&) = delete;
+        Commit(const Commit &other);
+        Commit(const Commit &&other);
+
         ~Commit();
 
-        Commit &operator=(const Commit &)  = delete;
-        Commit &operator=(const Commit &&) = delete;
+        Commit &operator=(const Commit &other);
+        Commit &operator=(const Commit &&other);
 
         std::string getHash() const;
 
     private:
         git_commit *_commit;
-        std::string _message;
 
         std::vector<std::weak_ptr<Commit>> _parents;
         std::vector<std::weak_ptr<Commit>> _children;

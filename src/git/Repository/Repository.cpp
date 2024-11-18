@@ -10,8 +10,51 @@ git::Repository::Repository(const std::string &path) : _dir(path) {
     _branches = git::Branch::getAllBranches(*this);
 }
 
-git::Repository::~Repository() {
-    git_repository_free(_repo);
+git::Repository::Repository(const git::Repository &other)
+    : _repo(nullptr),
+      _initialCommit(other._initialCommit),
+      _branches(other._branches),
+      _dir(other._dir),
+      _allCommits(other._allCommits) {
+    if (git_repository_open(&_repo, other._dir.getPath().c_str()) != 0) {
+        throw std::runtime_error("Error! Failed to open a repository on path: " +
+                                 other._dir.getPath());
+    }
+}
+
+git::Repository::Repository(const git::Repository &&other)
+    : _repo(std::move(other._repo)),
+      _initialCommit(std::move(other._initialCommit)),
+      _branches(std::move(other._branches)),
+      _dir(std::move(other._dir)),
+      _allCommits(std::move(other._allCommits)) {}
+
+git::Repository::~Repository() { git_repository_free(_repo); }
+
+git::Repository &git::Repository::operator=(const git::Repository &other) {
+    if (this == &other) { return *this; }
+
+    Repository temp(other);
+    std::swap(_repo, temp._repo);
+    std::swap(_initialCommit, temp._initialCommit);
+    std::swap(_branches, temp._branches);
+    std::swap(_dir, temp._dir);
+    std::swap(_allCommits, temp._allCommits);
+
+    return *this;
+}
+
+git::Repository &git::Repository::operator=(const git::Repository &&other) {
+    if (this == &other) { return *this; }
+
+    Repository temp(std::move(other));
+    std::swap(_repo, temp._repo);
+    std::swap(_initialCommit, temp._initialCommit);
+    std::swap(_branches, temp._branches);
+    std::swap(_dir, temp._dir);
+    std::swap(_allCommits, temp._allCommits);
+
+    return *this;
 }
 
 std::string git::Repository::cloneRepository(const std::string &url, const std::string &path) {

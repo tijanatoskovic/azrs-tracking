@@ -17,13 +17,13 @@ namespace git {
     class Repository {
     public:
         Repository(const std::string &path);
-        Repository(const Repository &)  = delete;
-        Repository(const Repository &&) = delete;
+        Repository(const Repository &other);
+        Repository(const Repository &&other);
 
         ~Repository();
 
-        Repository &operator=(const Repository &)  = delete;
-        Repository &operator=(const Repository &&) = delete;
+        Repository &operator=(const Repository &other);
+        Repository &operator=(const Repository &&other);
 
         static std::string cloneRepository(const std::string &url, const std::string &path);
         static std::string newRepository(const std::string &path);

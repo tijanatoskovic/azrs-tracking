@@ -16,13 +16,12 @@ namespace git {
         friend class Repository;
 
        public:
-        // TODO: Rule of 5
         Branch(const Branch &other);
-        Branch(const Branch &&other) = delete;
+        Branch(const Branch &&other);
         ~Branch();
 
-        Branch &operator=(const Branch &)  = delete;
-        Branch &operator=(const Branch &&) = delete;
+        Branch &operator=(const Branch &other);
+        Branch &operator=(const Branch &&other);
 
         std::shared_ptr<git::Commit> getLastCommit() const;
 
