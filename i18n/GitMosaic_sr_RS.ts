@@ -9,12 +9,12 @@
         <translation>GitMosaic</translation>
     </message>
     <message>
-        <location filename="../src/ui/GitViewWindow/GitViewWindow.ui" line="53"/>
+        <location filename="../src/ui/GitViewWindow/GitViewWindow.ui" line="87"/>
         <source>Window</source>
         <translation>Прозор</translation>
     </message>
     <message>
-        <location filename="../src/ui/GitViewWindow/GitViewWindow.ui" line="61"/>
+        <location filename="../src/ui/GitViewWindow/GitViewWindow.ui" line="95"/>
         <source>Back</source>
         <translation>Назад</translation>
     </message>
