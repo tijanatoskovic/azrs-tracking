@@ -9,6 +9,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), _gitViewWindow(nu
 
     connect(ui.open_button, &QPushButton::clicked, this, &MainWindow::open);
     connect(ui.clone_button, &QPushButton::clicked, this, &MainWindow::clone);
+    connect(ui.new_button, &QPushButton::clicked, this, &MainWindow::newRepo);
 }
 
 void MainWindow::openNewWindow(const std::string &path) {
@@ -44,5 +45,18 @@ void MainWindow::clone() {
     }
 
     auto path = git::Repository::cloneRepository(url.toStdString(), repoPath.toStdString());
+    openNewWindow(path);
+}
+
+void MainWindow::newRepo() {
+
+    QString repoPath = QFileDialog::getExistingDirectory(
+            this, tr("New Repository..."), QDir::homePath(),
+            QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
+    if (repoPath == nullptr) {
+        return;
+    }
+
+    auto path = git::Repository::newRepository(repoPath.toStdString());
     openNewWindow(path);
 }
