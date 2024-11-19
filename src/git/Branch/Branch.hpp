@@ -17,7 +17,10 @@ namespace git {
 
        public:
         Branch(const Branch &other);
+        Branch(const Branch &other, Repository &repo);
         Branch(const Branch &&other);
+        Branch(const Branch &&other, Repository &repo);
+
         ~Branch();
 
         Branch &operator=(const Branch &other);
@@ -32,10 +35,10 @@ namespace git {
         Repository &_repo;
         std::shared_ptr<Commit> _lastCommit;
 
-        static std::shared_ptr<Branch> create(git_reference *branch, Repository &repo);
-
-       protected:
         Branch(git_reference *branch, Repository &repo);
+
+        static std::shared_ptr<Branch> create(git_reference *branch, Repository &repo);
     };
 }  // namespace git
+
 #endif

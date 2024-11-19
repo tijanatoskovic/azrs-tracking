@@ -18,13 +18,13 @@ namespace git {
         friend class Branch;
 
     public:
-        Commit(const Commit &other);
-        Commit(const Commit &&other);
+        Commit(const Commit &other) = delete;
+        Commit(const Commit &&other) = delete;
 
         ~Commit();
 
-        Commit &operator=(const Commit &other);
-        Commit &operator=(const Commit &&other);
+        Commit &operator=(const Commit &other) = delete;
+        Commit &operator=(const Commit &&other) = delete;
 
         std::string getHash() const;
 
@@ -34,11 +34,10 @@ namespace git {
         std::vector<std::weak_ptr<Commit>> _parents;
         std::vector<std::weak_ptr<Commit>> _children;
 
+        Commit(git_commit *commit);
+
         static std::shared_ptr<Commit> create(git_commit *commit, git::Repository &repo);
         static std::string getHash(git_commit *commit);
-
-    protected:
-        Commit(git_commit *commit);
     };
 }  // namespace git
 

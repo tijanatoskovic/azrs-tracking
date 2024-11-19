@@ -9,49 +9,9 @@ git::Commit::Commit(git_commit *commit) : _commit(commit) {
     }
 }
 
-git::Commit::Commit(const git::Commit &other)
-    : _commit(nullptr), _parents(other._parents), _children(other._children) {
-    if (git_commit_dup(&_commit, other._commit)) {
-        throw std::invalid_argument("Error! Commit pointer cannot be null.");
-    }
-}
-
-git::Commit::Commit(const git::Commit &&other)
-    : _commit(std::move(other._commit)),
-      _parents(std::move(other._parents)),
-      _children(other._children) {}
-
 git::Commit::~Commit() { git_commit_free(_commit); }
 
-git::Commit &git::Commit::operator=(const git::Commit &other) {
-    if (this == &other) { return *this; }
-
-    Commit temp(other);
-    std::swap(_commit, temp._commit);
-    std::swap(_parents, temp._parents);
-    std::swap(_children, temp._children);
-
-    return *this;
-}
-
-git::Commit &git::Commit::operator=(const git::Commit &&other) {
-    if (this == &other) { return *this; }
-
-    Commit temp(std::move(other));
-    std::swap(_commit, temp._commit);
-    std::swap(_parents, temp._parents);
-    std::swap(_children, temp._children);
-
-    return *this;
-}
-
 std::string git::Commit::getHash() const { return getHash(_commit); }
-
-namespace {
-    struct ConstructedCommit : git::Commit {
-        ConstructedCommit(git_commit *commit) : git::Commit(commit) {}
-    };
-}  // namespace
 
 std::shared_ptr<git::Commit> git::Commit::create(git_commit *commit, git::Repository &repo) {
     std::string _hash = getHash(commit);
@@ -60,7 +20,7 @@ std::shared_ptr<git::Commit> git::Commit::create(git_commit *commit, git::Reposi
         return repo._allCommits[_hash];
     }
 
-    auto newCommit          = std::make_shared<ConstructedCommit>(commit);
+    auto newCommit          = std::shared_ptr<Commit>(new Commit(commit));
     repo._allCommits[_hash] = newCommit;
 
     size_t parentCount = git_commit_parentcount(commit);

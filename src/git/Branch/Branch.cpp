@@ -23,6 +23,12 @@ git::Branch::Branch(const git::Branch&& other)
       _repo((Repository&)std::move(other._repo)),
       _lastCommit(std::move(other._lastCommit)) {}
 
+git::Branch::Branch(const git::Branch& other, git::Repository& repo)
+    : _branch(other._branch), _repo(repo), _lastCommit(other._lastCommit) {}
+
+git::Branch::Branch(const git::Branch&& other, git::Repository& repo)
+    : _branch(std::move(other._branch)), _repo(repo), _lastCommit(std::move(other._lastCommit)) {}
+
 git::Branch::~Branch() { git_reference_free(_branch); }
 
 git::Branch& git::Branch::operator=(const git::Branch& other) {
@@ -70,9 +76,5 @@ std::vector<std::shared_ptr<git::Branch>> git::Branch::getAllBranches(git::Repos
 std::shared_ptr<git::Commit> git::Branch::getLastCommit() const { return _lastCommit; }
 
 std::shared_ptr<git::Branch> git::Branch::create(git_reference* branch, Repository& repo) {
-    struct ConstructedBranch : git::Branch {
-        ConstructedBranch(git_reference* branch, Repository& repo) : git::Branch(branch, repo) {}
-    };
-
-    return std::make_shared<ConstructedBranch>(branch, repo);
+    return std::shared_ptr<Branch>(new Branch(branch, repo));
 }

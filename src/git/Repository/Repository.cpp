@@ -13,12 +13,15 @@ git::Repository::Repository(const std::string &path) : _dir(path) {
 git::Repository::Repository(const git::Repository &other)
     : _repo(nullptr),
       _initialCommit(other._initialCommit),
-      _branches(other._branches),
       _dir(other._dir),
       _allCommits(other._allCommits) {
     if (git_repository_open(&_repo, other._dir.getPath().c_str()) != 0) {
         throw std::runtime_error("Error! Failed to open a repository on path: " +
                                  other._dir.getPath());
+    }
+
+    for (auto branch: other._branches) {
+        _branches.push_back(Branch::create(branch->_branch, *this));
     }
 }
 
