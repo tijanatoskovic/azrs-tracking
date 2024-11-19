@@ -19,6 +19,7 @@ public:
 private slots:
     void open();
     void clone();
+    void newRepo();
 
 private:
     Ui::MainWindow ui;
