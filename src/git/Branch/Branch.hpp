@@ -1,27 +1,44 @@
 #ifndef BRANCH_HPP
 #define BRANCH_HPP
 
-#include <string>
 #include <git2.h>
+
+#include <string>
 #include <vector>
 
 #include "git/Commit/Commit.hpp"
 #include "git/Repository/Repository.hpp"
 
 namespace git {
-class Repository;
-class Branch {
-    public:
-        Branch(const Branch& other);
-        ~Branch();
-        Branch &operator=(const Branch&) = delete;
-        static std::vector<Branch> getAllBranches(const Repository &repo);
+    class Commit;
+    class Repository;
+    class Branch {
         friend class Repository;
 
-    private:
-        git_reference* _branch;  
-        Branch(git_reference* branch);
-        git_commit* getLastCommit() const;
+       public:
+        Branch(const Branch &other);
+        Branch(const Branch &other, Repository &repo);
+        Branch(const Branch &&other);
+        Branch(const Branch &&other, Repository &repo);
+
+        ~Branch();
+
+        Branch &operator=(const Branch &other);
+        Branch &operator=(const Branch &&other);
+
+        std::shared_ptr<git::Commit> getLastCommit() const;
+
+        static std::vector<std::shared_ptr<Branch>> getAllBranches(Repository &repo);
+
+       private:
+        git_reference *_branch;
+        Repository &_repo;
+        std::shared_ptr<Commit> _lastCommit;
+
+        Branch(git_reference *branch, Repository &repo);
+
+        static std::shared_ptr<Branch> create(git_reference *branch, Repository &repo);
     };
-}
+}  // namespace git
+
 #endif

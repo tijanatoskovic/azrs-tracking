@@ -2,28 +2,43 @@
 #define COMMIT_HPP
 
 #include <git2.h>
-#include <string>
-#include <vector>
+
 #include <memory>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "git/Branch/Branch.hpp"
+#include "git/Repository/Repository.hpp"
 
 namespace git {
+    class Branch;
+    class Repository;
     class Commit {
+        friend class Branch;
+
     public:
-        Commit(git_commit *commit);
-        Commit(const Commit&) = delete;
+        Commit(const Commit &other) = delete;
+        Commit(const Commit &&other) = delete;
 
         ~Commit();
 
-        void addChild(const std::shared_ptr<Commit> &child);
-        void addParent(const std::shared_ptr<Commit> &parent);
-        
-        Commit &operator=(const Commit&) = delete;
-    private:
-        std::vector<std::shared_ptr<Commit>> _parents;
-        std::vector<std::shared_ptr<Commit>> _children;
+        Commit &operator=(const Commit &other) = delete;
+        Commit &operator=(const Commit &&other) = delete;
 
+        std::string getHash() const;
+
+    private:
         git_commit *_commit;
+
+        std::vector<std::weak_ptr<Commit>> _parents;
+        std::vector<std::weak_ptr<Commit>> _children;
+
+        Commit(git_commit *commit);
+
+        static std::shared_ptr<Commit> create(git_commit *commit, git::Repository &repo);
+        static std::string getHash(git_commit *commit);
     };
-}
+}  // namespace git
 
 #endif
