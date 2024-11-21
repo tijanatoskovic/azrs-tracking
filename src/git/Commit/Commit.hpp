@@ -10,6 +10,8 @@
 #include "git/Repository/Repository.hpp"
 #include <memory>
 #include <chrono>
+#include "git/Author/Author.hpp"
+
 
 namespace git {
     class Branch;
@@ -31,6 +33,7 @@ namespace git {
         std::vector<std::weak_ptr<Commit>> getChildren() const;
         std::vector<std::weak_ptr<Commit>> getParents() const;
         std::chrono::system_clock::time_point getTimestamp() const;
+        git::Author getAuthor() const;
 
     private:
         git_commit *_commit;

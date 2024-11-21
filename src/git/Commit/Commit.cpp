@@ -62,3 +62,8 @@ std::chrono::system_clock::time_point git::Commit::getTimestamp() const {
     git_time_t time = git_commit_time(_commit);
     return std::chrono::system_clock::from_time_t(static_cast<std::time_t>(time));
 }
+
+git::Author git::Commit::getAuthor() const{
+    const git_signature *author = git_commit_author(_commit);
+    return git::Author(author->name, author->email);
+}
