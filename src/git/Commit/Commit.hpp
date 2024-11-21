@@ -32,8 +32,6 @@ namespace git {
         std::vector<std::weak_ptr<Commit>> getParents() const;
         std::chrono::system_clock::time_point getTimestamp() const;
 
-        Commit &operator=(const Commit&) = delete;
-
     private:
         git_commit *_commit;
 
