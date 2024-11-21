@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <chrono>
 
 git::Commit::Commit(git_commit *commit) : _commit(commit) {
     if (!_commit) {
@@ -49,3 +50,15 @@ std::string git::Commit::getHash(git_commit *commit) {
     return std::string(oidStr);
 }
 
+std::vector<std::weak_ptr<git::Commit>> git::Commit::getChildren() const {
+    return _children;
+}
+
+std::vector<std::weak_ptr<git::Commit>> git::Commit::getParents() const {
+    return _parents;
+}
+
+std::chrono::system_clock::time_point git::Commit::getTimestamp() const {
+    git_time_t time = git_commit_time(_commit);
+    return std::chrono::system_clock::from_time_t(static_cast<std::time_t>(time));
+}

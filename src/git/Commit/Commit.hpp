@@ -2,14 +2,14 @@
 #define COMMIT_HPP
 
 #include <git2.h>
-
 #include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
-
 #include "git/Branch/Branch.hpp"
 #include "git/Repository/Repository.hpp"
+#include <memory>
+#include <chrono>
 
 namespace git {
     class Branch;
@@ -27,6 +27,12 @@ namespace git {
         Commit &operator=(const Commit &&other) = delete;
 
         std::string getHash() const;
+
+        std::vector<std::weak_ptr<Commit>> getChildren() const;
+        std::vector<std::weak_ptr<Commit>> getParents() const;
+        std::chrono::system_clock::time_point getTimestamp() const;
+
+        Commit &operator=(const Commit&) = delete;
 
     private:
         git_commit *_commit;
