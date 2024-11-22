@@ -27,13 +27,14 @@ namespace git {
 
         Commit &operator=(const Commit &other) = delete;
         Commit &operator=(const Commit &&other) = delete;
+        bool operator<(const Commit &other) const;
 
         std::string getHash() const;
-
         std::vector<std::weak_ptr<Commit>> getChildren() const;
         std::vector<std::weak_ptr<Commit>> getParents() const;
         std::chrono::system_clock::time_point getTimestamp() const;
         git::Author getAuthor() const;
+        std::string getMessage() const;
 
     private:
         git_commit *_commit;
