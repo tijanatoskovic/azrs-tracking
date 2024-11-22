@@ -21,18 +21,25 @@ git::Branch::Branch(const Branch& other)
 git::Branch::Branch(const git::Branch&& other)
     : _branch(std::move(other._branch)),
       _repo((Repository&)std::move(other._repo)),
-      _lastCommit(std::move(other._lastCommit)) {}
+      _lastCommit(std::move(other._lastCommit)) {
+}
 
 git::Branch::Branch(const git::Branch& other, git::Repository& repo)
-    : _branch(other._branch), _repo(repo), _lastCommit(other._lastCommit) {}
+    : _branch(other._branch), _repo(repo), _lastCommit(other._lastCommit) {
+}
 
 git::Branch::Branch(const git::Branch&& other, git::Repository& repo)
-    : _branch(std::move(other._branch)), _repo(repo), _lastCommit(std::move(other._lastCommit)) {}
+    : _branch(std::move(other._branch)), _repo(repo), _lastCommit(std::move(other._lastCommit)) {
+}
 
-git::Branch::~Branch() { git_reference_free(_branch); }
+git::Branch::~Branch() {
+    git_reference_free(_branch);
+}
 
 git::Branch& git::Branch::operator=(const git::Branch& other) {
-    if (this == &other) { return *this; }
+    if (this == &other) {
+        return *this;
+    }
 
     Branch temp(other);
     std::swap(_branch, temp._branch);
@@ -43,7 +50,9 @@ git::Branch& git::Branch::operator=(const git::Branch& other) {
 }
 
 git::Branch& git::Branch::operator=(const git::Branch&& other) {
-    if (this == &other) { return *this; }
+    if (this == &other) {
+        return *this;
+    }
 
     Branch temp(std::move(other));
     std::swap(_branch, temp._branch);
@@ -73,7 +82,9 @@ std::vector<std::shared_ptr<git::Branch>> git::Branch::getAllBranches(git::Repos
     return branches;
 }
 
-std::shared_ptr<git::Commit> git::Branch::getLastCommit() const { return _lastCommit; }
+std::shared_ptr<git::Commit> git::Branch::getLastCommit() const {
+    return _lastCommit;
+}
 
 std::shared_ptr<git::Branch> git::Branch::create(git_reference* branch, Repository& repo) {
     return std::shared_ptr<Branch>(new Branch(branch, repo));

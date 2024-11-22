@@ -11,18 +11,18 @@ class GitViewWindow;
 class MainWindow : public QMainWindow {
     Q_OBJECT
 
-public:
+   public:
     MainWindow(QWidget *parent = nullptr);
 
     void openNewWindow(const std::string &path);
 
-private slots:
+   private slots:
     void open();
     void clone();
     void newRepo();
 
-private:
+   private:
     Ui::MainWindow ui;
     std::unique_ptr<GitViewWindow> _gitViewWindow;
 };
-#endif // MAINWINDOW_HPP
+#endif  // MAINWINDOW_HPP

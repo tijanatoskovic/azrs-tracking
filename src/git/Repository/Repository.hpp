@@ -2,20 +2,21 @@
 #define REPOSITORY_HPP
 
 #include <git2.h>
-#include <string>
-#include <vector>
-#include <unordered_map>
 
-#include "git/Directory/Directory.hpp"
+#include <string>
+#include <unordered_map>
+#include <vector>
+
 #include "git/Branch/Branch.hpp"
 #include "git/Commit/Commit.hpp"
+#include "git/Directory/Directory.hpp"
 
 namespace git {
     class Commit;
     class Branch;
     class File;
     class Repository {
-    public:
+       public:
         Repository(const std::string &path);
         Repository(const Repository &other);
         Repository(const Repository &&other);
@@ -34,7 +35,7 @@ namespace git {
 
         friend class Branch;
 
-    private:
+       private:
         git_repository *_repo;
         Directory _dir;
         std::vector<std::shared_ptr<git::Branch>> _branches;

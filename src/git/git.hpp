@@ -1,8 +1,7 @@
 #ifndef GIT_HPP
 #define GIT_HPP
 
-namespace git
-{
+namespace git {
     void init();
     void shutdown();
 }  // namespace git

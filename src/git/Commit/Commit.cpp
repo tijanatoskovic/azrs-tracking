@@ -1,8 +1,8 @@
 #include "Commit.hpp"
 
 #include <algorithm>
-#include <stdexcept>
 #include <chrono>
+#include <stdexcept>
 
 git::Commit::Commit(git_commit *commit) : _commit(commit) {
     if (!_commit) {
@@ -10,9 +10,13 @@ git::Commit::Commit(git_commit *commit) : _commit(commit) {
     }
 }
 
-git::Commit::~Commit() { git_commit_free(_commit); }
+git::Commit::~Commit() {
+    git_commit_free(_commit);
+}
 
-std::string git::Commit::getHash() const { return getHash(_commit); }
+std::string git::Commit::getHash() const {
+    return getHash(_commit);
+}
 
 std::shared_ptr<git::Commit> git::Commit::create(git_commit *commit, git::Repository &repo) {
     std::string _hash = getHash(commit);
@@ -63,7 +67,7 @@ std::chrono::system_clock::time_point git::Commit::getTimestamp() const {
     return std::chrono::system_clock::from_time_t(static_cast<std::time_t>(time));
 }
 
-git::Author git::Commit::getAuthor() const{
+git::Author git::Commit::getAuthor() const {
     const git_signature *author = git_commit_author(_commit);
     return git::Author(author->name, author->email);
 }

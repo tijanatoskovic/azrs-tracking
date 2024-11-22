@@ -1,3 +1,4 @@
 #include "GitTreeScene.hpp"
 
-GitTreeScene::GitTreeScene(QObject *parent) : QGraphicsScene(parent) {}
+GitTreeScene::GitTreeScene(QObject *parent) : QGraphicsScene(parent) {
+}
