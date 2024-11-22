@@ -6,7 +6,6 @@
 #include <vector>
 #include <unordered_map>
 
-#include "git/File/File.hpp"
 #include "git/Directory/Directory.hpp"
 #include "git/Branch/Branch.hpp"
 #include "git/Commit/Commit.hpp"
@@ -14,6 +13,7 @@
 namespace git {
     class Commit;
     class Branch;
+    class File;
     class Repository {
     public:
         Repository(const std::string &path);
@@ -42,6 +42,7 @@ namespace git {
         std::unordered_map<std::string, std::shared_ptr<Commit>> _allCommits;
 
         friend class Commit;
+        friend class File;
     };
 }  // namespace git
 

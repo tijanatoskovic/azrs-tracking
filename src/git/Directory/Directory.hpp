@@ -8,10 +8,14 @@
 #include "git/File/File.hpp"
 
 namespace git {
+    class Repository;
     class Directory : public File {
     public:
-        Directory(const std::string& dirPath);
+        Directory(const std::string& dirPath, Repository *repo);
         const std::vector<std::shared_ptr<File>>& getFiles() const;
+
+
+        Status getStatus() const override;
 
     private:
         int priority() const override {

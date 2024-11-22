@@ -2,7 +2,7 @@
 
 #include <stdexcept>
 
-git::Repository::Repository(const std::string &path) : _dir(path) {
+git::Repository::Repository(const std::string &path) : _dir(path, this) {
     if (git_repository_open(&_repo, path.c_str()) != 0) {
         throw std::runtime_error("Error! Failed to open a repository on path: " + path);
     }
