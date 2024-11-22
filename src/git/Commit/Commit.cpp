@@ -9,6 +9,16 @@ git::Commit::Commit(git_commit *commit) : _commit(commit) {
         throw std::invalid_argument("Error! Commit pointer cannot be null.");
     }
 }
+bool git::Commit::operator<(const git::Commit &other) const {
+    std::chrono::system_clock::time_point timestamp = getTimestamp();
+    std::chrono::system_clock::time_point otherTimestamp = other.getTimestamp();
+
+    if (timestamp != otherTimestamp) {
+        return timestamp < otherTimestamp;
+    }
+
+    return getHash() < getHash(other._commit);
+}
 
 git::Commit::~Commit() { git_commit_free(_commit); }
 
@@ -66,4 +76,10 @@ std::chrono::system_clock::time_point git::Commit::getTimestamp() const {
 git::Author git::Commit::getAuthor() const{
     const git_signature *author = git_commit_author(_commit);
     return git::Author(author->name, author->email);
+}
+
+std::string git::Commit::getMessage() const {
+    const char *message = git_commit_message(_commit);
+
+    return std::string(message); 
 }
