@@ -2,16 +2,16 @@
 #define COMMIT_HPP
 
 #include <git2.h>
+
+#include <chrono>
 #include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
+
+#include "git/Author/Author.hpp"
 #include "git/Branch/Branch.hpp"
 #include "git/Repository/Repository.hpp"
-#include <memory>
-#include <chrono>
-#include "git/Author/Author.hpp"
-
 
 namespace git {
     class Branch;
@@ -19,13 +19,13 @@ namespace git {
     class Commit {
         friend class Branch;
 
-    public:
-        Commit(const Commit &other) = delete;
+       public:
+        Commit(const Commit &other)  = delete;
         Commit(const Commit &&other) = delete;
 
         ~Commit();
 
-        Commit &operator=(const Commit &other) = delete;
+        Commit &operator=(const Commit &other)  = delete;
         Commit &operator=(const Commit &&other) = delete;
         bool operator<(const Commit &other) const;
 
@@ -36,7 +36,7 @@ namespace git {
         git::Author getAuthor() const;
         std::string getMessage() const;
 
-    private:
+       private:
         git_commit *_commit;
 
         std::vector<std::weak_ptr<Commit>> _parents;

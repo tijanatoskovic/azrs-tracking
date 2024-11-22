@@ -1,10 +1,10 @@
 #include <QApplication>
-#include <QTranslator>
 #include <QFile>
 #include <QStyleHints>
+#include <QTranslator>
 
-#include "ui/MainWindow/MainWindow.hpp"
 #include "git/git.hpp"
+#include "ui/MainWindow/MainWindow.hpp"
 
 int main(int argc, char *argv[]) {
     git::init();
@@ -12,8 +12,8 @@ int main(int argc, char *argv[]) {
 
     Q_INIT_RESOURCE(breeze);
     auto set_theme = [&app]() {
-        auto scheme = QGuiApplication::styleHints()->colorScheme();
-        QString theme = (scheme == Qt::ColorScheme::Dark)? "dark" : "light";
+        auto scheme   = QGuiApplication::styleHints()->colorScheme();
+        QString theme = (scheme == Qt::ColorScheme::Dark) ? "dark" : "light";
         QFile file(":/" + theme + "/stylesheet.qss");
         file.open(QFile::ReadOnly | QFile::Text);
         QTextStream stream(&file);

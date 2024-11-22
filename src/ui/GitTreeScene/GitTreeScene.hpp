@@ -3,10 +3,9 @@
 
 #include <QGraphicsScene>
 
-class GitTreeScene : public QGraphicsScene
-{
-public:
+class GitTreeScene : public QGraphicsScene {
+   public:
     GitTreeScene(QObject *parent = nullptr);
 };
 
-#endif // GITTREESCENE_HPP
+#endif  // GITTREESCENE_HPP

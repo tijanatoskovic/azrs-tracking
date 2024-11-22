@@ -1,11 +1,11 @@
 #include "MainWindow.hpp"
 
-#include <QFileDialog>
-#include <QInputDialog>
-#include <iostream>
-#include <QLabel>
-#include <QFormLayout>
 #include <QDialogButtonBox>
+#include <QFileDialog>
+#include <QFormLayout>
+#include <QInputDialog>
+#include <QLabel>
+#include <iostream>
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), _gitViewWindow(nullptr) {
     ui.setupUi(this);
@@ -59,8 +59,8 @@ void MainWindow::clone() {
     connect(&btns, &QDialogButtonBox::rejected, &openDialog, &QDialog::reject);
     connect(&pbOpen, &QPushButton::clicked, [this, &lePath]() {
         QString repoPath = QFileDialog::getExistingDirectory(
-                this, tr("New Repository..."), QDir::homePath(),
-                QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
+            this, tr("New Repository..."), QDir::homePath(),
+            QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
         if (repoPath == nullptr) {
             return;
         }
@@ -75,15 +75,15 @@ void MainWindow::clone() {
         return;
     }
 
-    auto path = git::Repository::cloneRepository(leUrl.text().toStdString(), lePath.text().toStdString());
+    auto path =
+        git::Repository::cloneRepository(leUrl.text().toStdString(), lePath.text().toStdString());
     openNewWindow(path);
 }
 
 void MainWindow::newRepo() {
-
     QString repoPath = QFileDialog::getExistingDirectory(
-            this, tr("New Repository..."), QDir::homePath(),
-            QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
+        this, tr("New Repository..."), QDir::homePath(),
+        QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
     if (repoPath == nullptr) {
         return;
     }

@@ -3,16 +3,15 @@
 #include <QStandardItemModel>
 #include <QTreeView>
 
-#include "ui/GitTreeScene/GitTreeScene.hpp"
-
 #include "git/File/File.hpp"
+#include "ui/GitTreeScene/GitTreeScene.hpp"
 
 GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     : QMainWindow(parent),
       _gitTreeScene(this),
       _mainWindow(nullptr),
       _repo(repoPath),
-      _model(this){
+      _model(this) {
     ui.setupUi(this);
 
     _gitTreeScene.setSceneRect(ui.gitGraphicsView->rect());
@@ -25,7 +24,6 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     populateTree(_model.invisibleRootItem(), _currentDirectory);
 
     connect(ui.actionBack, &QAction::triggered, this, &GitViewWindow::backToMainWindow);
-
 }
 
 void GitViewWindow::backToMainWindow() {
@@ -41,17 +39,17 @@ void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory
         QString statusText;
 
         switch (status) {
-        case git::File::Status::ADDED:
-            statusText = "[A] ";
-            break;
-        case git::File::Status::MODIFIED:
-            statusText = "[M] ";
-            break;
-        case git::File::Status::IGNORED:
-            statusText = "[I] ";
-            break;
-        default:
-            statusText = "";
+            case git::File::Status::ADDED:
+                statusText = "[A] ";
+                break;
+            case git::File::Status::MODIFIED:
+                statusText = "[M] ";
+                break;
+            case git::File::Status::IGNORED:
+                statusText = "[I] ";
+                break;
+            default:
+                statusText = "";
         }
 
         QString displayText = statusText + QString::fromStdString(file->getName());
@@ -59,10 +57,8 @@ void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory
         QStandardItem *nameItem = new QStandardItem(displayText);
         parentItem->appendRow(nameItem);
 
-
         if (const git::Directory *dir = dynamic_cast<const git::Directory *>(file.get())) {
             populateTree(nameItem, *dir);
         }
     }
 }
-

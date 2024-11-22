@@ -1,34 +1,32 @@
 #ifndef GITVIEWWINDOW_HPP
 #define GITVIEWWINDOW_HPP
 
-#include <QMainWindow>
 #include <QGraphicsScene>
+#include <QMainWindow>
 #include <QStandardItem>
 #include <QStandardItemModel>
-
 #include <filesystem>
 
-#include "ui/MainWindow/MainWindow.hpp"
-#include "git/Repository/Repository.hpp"
-#include "git/File/File.hpp"
 #include "git/Directory/Directory.hpp"
+#include "git/File/File.hpp"
+#include "git/Repository/Repository.hpp"
+#include "ui/MainWindow/MainWindow.hpp"
 #include "ui_GitViewWindow.h"
 
 class MainWindow;
 
-class GitViewWindow : public QMainWindow
-{
+class GitViewWindow : public QMainWindow {
     Q_OBJECT
 
-public:
+   public:
     explicit GitViewWindow(const std::string &repoPath, QWidget *parent = nullptr);
 
     void populateTree(QStandardItem *parentItem, const git::Directory &directory);
 
-private slots:
+   private slots:
     void backToMainWindow();
 
-private:
+   private:
     Ui::GitViewWindow ui;
     git::Repository _repo;
     QStandardItemModel _model;
@@ -36,4 +34,4 @@ private:
     std::unique_ptr<MainWindow> _mainWindow;
 };
 
-#endif // GITVIEWWINDOW_HPP
+#endif  // GITVIEWWINDOW_HPP
