@@ -1,5 +1,9 @@
 # GitMosaic specifikacija projekta
 
+
+## Sadržaj
+[[_TOC_]]
+
 ## UML dijagram klasa
 
 ```mermaid
@@ -177,7 +181,7 @@ sequenceDiagram
 * **Akteri:** Korisnik
 * **Preduslov:** Repozitorijum je otvoren
 * **Postuslov:** Sva podešavanja su primenjena i korisnik se vraća na prikaz repozitorijuma
-* **Glavni tok:**
+* **Osnovni tok:**
   1. Korisnik otvara prozor za podešavanje repozitorijuma
   2. Promenom polja `korisničko ime` podešava se korisničko ime za buduće commitove
   3. Promenom polja `e-mail` podešava se e-mail za buduće commitove
@@ -195,6 +199,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
+    actor Korisnik
     Korisnik ->> RepoConfigWindow: Otvaranje prikaza za podešavanje repozitorijuma
 
     loop
