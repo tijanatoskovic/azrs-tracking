@@ -28,12 +28,12 @@
     </message>
     <message>
         <location filename="../src/ui/MainWindow/MainWindow.ui" line="46"/>
+        <location filename="../src/ui/MainWindow/MainWindow.cpp" line="45"/>
         <source>Open</source>
         <translation>Отвори</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow/MainWindow.ui" line="59"/>
-        <location filename="../src/ui/MainWindow/MainWindow.cpp" line="33"/>
         <source>Clone</source>
         <translation>Клонирај</translation>
     </message>
@@ -43,19 +43,32 @@
         <translation>Направи нови</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow/MainWindow.cpp" line="22"/>
+        <location filename="../src/ui/MainWindow/MainWindow.cpp" line="27"/>
         <source>Open Repository...</source>
         <translation>Отвори репозиторијум</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow/MainWindow.cpp" line="33"/>
-        <source>URL to clone:</source>
-        <translation>Линк за клонирање</translation>
+        <location filename="../src/ui/MainWindow/MainWindow.cpp" line="36"/>
+        <location filename="../src/ui/MainWindow/MainWindow.cpp" line="87"/>
+        <location filename="../src/ui/MainWindow/MainWindow.cpp" line="104"/>
+        <source>Error</source>
+        <translation>Грешка</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow/MainWindow.cpp" line="40"/>
-        <source>Clone to...</source>
-        <translation>Локација за клонирање</translation>
+        <location filename="../src/ui/MainWindow/MainWindow.cpp" line="52"/>
+        <source>URL:</source>
+        <translation>Линк:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow/MainWindow.cpp" line="54"/>
+        <source>Path:</source>
+        <translation>Путања:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow/MainWindow.cpp" line="67"/>
+        <location filename="../src/ui/MainWindow/MainWindow.cpp" line="94"/>
+        <source>New Repository...</source>
+        <translation>Нови Репозиторијум...</translation>
     </message>
 </context>
 </TS>
