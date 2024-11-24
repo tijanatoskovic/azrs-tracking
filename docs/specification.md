@@ -560,4 +560,59 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
+
+    actor Korisnik
+    participant GitViewWindow
+    participant gitTreeScene
+    participant gitFilesView
+    
+        
+    activate Korisnik
+    Korisnik ->> GitViewWindow: 1. Prikaz datog repozitorijuma
+    activate GitViewWindow
+
+    loop
+        opt Korisnik bira komandu
+            opt Korisnik bira komandu za granu
+                GitViewWindow ->> gitTreeScene: Komande za grane
+                activate gitTreeScene
+                alt Korisnik prevlači poslednji čvor
+                    opt 
+                        gitTreeScene ->> gitTreeScene: merge
+                    end
+                    opt
+                        gitTreeScene ->> gitTreeScene: rebase
+                    end
+                    opt
+                        gitTreeScene ->> gitTreeScene: cancel
+                    end
+                else Korisnik koristi checkout
+                gitTreeScene ->> gitTreeScene: checkout
+                end 
+            end 
+
+            opt Korisnik bira komandu za čvor
+                alt
+                    GitViewWindow ->> gitTreeScene: Klik na čvor
+                    opt 
+                        gitTreeScene ->> gitTreeScene: git-revert
+                    end
+                    opt
+                        gitTreeScene ->> gitTreeScene: git commit --amend
+                    end
+                    opt
+                        gitTreeScene ->> gitTreeScene: cancel
+                    end
+                else Prelazak preko čvora
+                end
+
+            end
+        end
+        
+    end
+    
+ 
+    gitTreeScene ->> Korisnik: 
+    deactivate gitTreeScene
+    deactivate Korisnik
 ```
