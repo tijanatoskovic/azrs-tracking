@@ -141,9 +141,52 @@ sequenceDiagram
 ```
 
 ### Otvaranje postojećeg repozitorijuma
+* **Kratak opis:** Korisnik bira dugme "Open" iz glavnog prozora što mu omugućava da otvori Git repozitorijum
+* **Akteri:** Korisnik
+* **Preduslovi:** Prikazan je glavni prozor i Git repozitorijum već postoji
+* **Postuslovi:** /
+* **Osnovni tok:** 
+    1. Korisnik bira dugme "Open" dostupno u glavnom prozoru
+    2. Otvara se fajl dijalog
+    3. Korisnik bira vec postojeći Git repozitorijum
+    4. Otvara se prozor za prikaz Git stabla
+
+* **Alternativni tokovi:**
+    * **A1:** Korisnik zatvara fajl dijalog, što ga vraća na glavni prozor 
+    * **A2:** Pokušaj otvaranja direktorijuma koji nije pod kontrolom verzije rezultuje pojavom poruke o neuspelom otvaranju
+
+* **Podtokovi:** /
+* **Specijalni zahtevi:** /
+* **Dodatne informacije:** /
 
 ```mermaid
-sequenceDiagram
+ sequenceDiagram
+    actor Korisnik
+    activate Korisnik
+    activate MainWindow
+    Korisnik ->> MainWindow: 1. Klik na dugme "Open"
+    activate QFileDialog
+    MainWindow ->> QFileDialog: 2. Otvara se fajl dijalog
+    alt Korisnika bira iz fajl dijaloga
+        alt 3. Korisnik bira vec postojeći Git repozitorijum
+            activate GitViewWindow
+            QFileDialog ->> GitViewWindow: 4. Otvara se prozor za prikaz Git stabla
+        else A2. Pokusaj otvaranja dir. koji nije pod kontrolom verzija
+            QFileDialog -->> Korisnik: Poruka o grešci
+        end
+        deactivate GitViewWindow
+    else A1. Korisnik zatvara fajl dijalog
+        QFileDialog -->> MainWindow: Povratak na MainWindow
+        deactivate QFileDialog
+    end
+    deactivate MainWindow
+    deactivate Korisnik 
+    
+    
+
+    
+
+
 ```
 
 ### Kloniranje repozitorijuma
@@ -183,6 +226,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
+    
 ```
 
 ### Kreiranje repozitorijuma
