@@ -528,23 +528,35 @@ sequenceDiagram
 * **Preduslovi:** Prikazan prozor sa iscrtanim Git stablom
 * **Postuslovi:** Efekat interaktivnog izvršavanja komandi je isti kao i kod klasičnih Git komandi
 * **Osnovni tok:**
-    - 1\. Izvršavanje Git komadni
-        - 1.1. Komande koje se odnose na grane
-            - 1.1.1. Prevlačenjem poslednjeg čvora sa grane A na poslednji čvor grane B korisnik dobija ponudjena tri
-              polja
-                - 1.1.1.1. merge - realizuje se merge sa grane A na granu B
-                - 1.1.1.2. rebase - realizuje se rebase grana A i B na B
-                - 1.1.1.3. cancel - korak 1.
-            - 1.1.3. checkout - kliklom na granu A, pozicioniramo se na A
-        - 1.2. Komande koje se odnose na komit
-        - 1.3.
+    - 1. Komande koje se odnose na grane
+        - 1.1. Prevlačenjem poslednjeg čvora sa grane A na poslednji čvor grane B korisniku se prikazuju 3 polja:
+            - 1.1.1. merge - realizuje se merge sa grane A na granu B
+            - 1.1.2. rebase - realizuje se rebase grana A i B na B
+            - 1.1.3. cancel - korak 1.
+        - 1.2. checkout - kliklom na granu A, pozicioniramo se na nju
+    - 2. Komande koje se odnose na čvorove koje predstavljaju commit
+        - 2.1. Klikom na čvor prikazuje se prozor sa 2 polja:
+            - 2.1.1. git-revert - izvršava se komanda git-revert
+            - 2.1.2. git commit --amend - izvršava se komanda git commit --amend
+            - 2.1.3. cancel - korak 1
+        - 2.2. Prelaskom kursora preko čvora, korisniku se prikazuju osnovne informacije o komitu
+    - 3. Komande vezane za fajlove
+        - 3.1. Klikom na fajl korisniku se prikazuju 2 polja:
+            - 3.1. git-add - dodavanje fajla u staging area-u
+            - 3.2. cancel - korak 1
+    - 4. Korisnik ima opciju da klikne na dugme "Commit" 
+        - 4.1. Ako je pritisnuto dugme, prikazuje se prozor sa mogućnostima za:
+            - 4.1.1. unos grane - korisnik unosi granu na kojoj želi taj komit
+            - 4.1.2. zadavanje poruke - korisnik unosi poruku o komitu
+            - 4.1.3. cancel - korak 1
 
 * **Alternativni tokovi:**
-    * **A1:**
+    * **A1:** Neočekivani izlazak iz programa: Ukoliko korisnik neočekivano izađe iz aplikacije, sve promene će biti
+      sačuvane i zatvoriće se svi prozori.
 
-* **Podtokovi:**
-* **Specijalni zahtevi:**
-* **Dodatne informacije:**
+* **Podtokovi:** /
+* **Specijalni zahtevi:** /
+* **Dodatne informacije:** /
 
 ```mermaid
 sequenceDiagram
