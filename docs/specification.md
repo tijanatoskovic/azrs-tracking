@@ -371,15 +371,91 @@ sequenceDiagram
     deactivate Korisnik
 ```
 ### Prikazivanje fajlova
+* **Kratak opis:** Pregled svih fajlova koji se nalaze u Git repozitorijumu u opadajućem redosledu, sa pregledom trenutnog statusa svakog fajla
+* **Akteri:** Korisnik
+* **Preduslov:** Repozitorijum je otvoren
+* **Postuslov:** Prikaz svih fajlova datog Git repozitorijuma
+* **Glavni tok:**
+    1. Korisnik otvara bilo koji direktorijum
+    2. Prikaz svih fajlova/poddirektorijuma 
+    3. Ako korisnik modifikuje fajl:
+        - 3.1. Promena boje fajla u odnosu na njegov status
+
+* **Alternativni tokovi:** /
+* **Podtokovi:** /
+* **Specijalni zahtevi:** /
+* **Dodatne informacije:** / 
 
 ```mermaid
 sequenceDiagram
+
+    actor Korisnik
+    participant GitViewWindow
+    participant gitFilesView
+        
+    activate Korisnik
+    Korisnik ->>+ GitViewWindow: 1. Prikaz datog repozitorijuma
+    activate GitViewWindow
+    GitViewWindow ->> gitFilesView: 2. Korisnik otvara direktorijum
+    activate gitFilesView
+    loop
+        opt Korisnik otvara poddirektorijum
+        gitFilesView ->> gitFilesView: Prikaz fajlova podidrektorijuma
+        end
+        
+    end
+
+    opt Korisnik modifikuje fajl
+        gitFilesView ->> gitFilesView: Promena boje fajla
+    end
+
+    gitFilesView ->> GitViewWindow: 
+    deactivate gitFilesView
+    GitViewWindow ->> Korisnik: 
+    deactivate GitViewWindow
+    deactivate Korisnik
 ```
 
 ### Prikazivanje Git stabla
+* **Kratak opis:** Vizualizacija Git stabla sa čvorovima koji predstavljaju commit-ove na svojim granama
+* **Akteri:** Korisnik
+* **Preduslov:** Repozitorijum je otvoren
+* **Postuslov:** Prikaz Git stabla datog Git repozitorijuma
+* **Glavni tok:**
+    1. Prikazuje se Git stablo sa čvorovima za svaki commit i granama koje ih povezuju
+    2. Ukoliko korisnik želi interakciju sa čvorovima:
+        - 2.1. Git stablo se ažurira u realnom vremenu
+
+* **Alternativni tokovi:** /
+* **Podtokovi:** /
+* **Specijalni zahtevi:** /
+* **Dodatne informacije:** / 
 
 ```mermaid
 sequenceDiagram
+
+actor Korisnik
+    participant GitViewWindow
+    participant gitTreeScene
+        
+    activate Korisnik
+    Korisnik ->> GitViewWindow: 1. Prikaz datog repozitorijuma
+    activate GitViewWindow
+    GitViewWindow ->> gitTreeScene: 2. Prikaz stabla repozitorijuma
+    activate gitTreeScene
+
+    loop
+        opt Korisnik interaktuje sa čvorom
+            gitTreeScene ->> gitTreeScene: Git stablo se ažurira
+        end
+    end
+    
+
+    gitTreeScene ->> GitViewWindow: 
+    deactivate gitTreeScene
+    GitViewWindow ->> Korisnik: 
+    deactivate GitViewWindow
+    deactivate Korisnik
 ```
 
 ### Podešavanje repozitorijuma
