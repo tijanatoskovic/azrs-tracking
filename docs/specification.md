@@ -198,7 +198,7 @@ sequenceDiagram
   1. Korisnik bira dugme "New Repository" na glavnom prozoru aplikacije.
   2. Glavni prozor prikazuje dijalog za biranje lokalnog direktorijuma koji će postati Git repozitorijum.
   3. Glavni prozor od korisnika, preko dijaloga, dobija putanju izabranog direktorijuma.
-  4. Glavni prozor uspešno inicijalizuje Git repozitorijum na odabranoj putanji.
+  4. Glavni prozor inicijalizuje Git repozitorijum na odabranoj putanji.
   5. Glavni prozor otvara prozor za prikaz Git stabla Git repozitorijuma koji je inicijalizovan.
 
 * **Alternativni tokovi:**
@@ -226,12 +226,15 @@ sequenceDiagram
     end
     deactivate QFileDialog
     create participant Repository
-    alt Inicijalizacija repo-a
-        MainWindow -->> Repository: 4. Uspešna inicijalizacija repo-a
-    else Neuspeh
+    MainWindow ->> Repository: 4. Inicijalizacija repo-a
+    alt Uspešno inicijalizovanje
+        Repository -->> MainWindow: Putanja do uspešno inicijalizovanog repo-a
+        activate Repository
+        MainWindow ->> GitViewWindow: 5. Otvaranje prozora za prikaz
+    else Neuspešno inicijalizovanje
         MainWindow -->> Korisnik: A2: Poruka o grešci
     end
-    MainWindow ->> GitViewWindow: 5. Otvaranje prozora za prikaz
+    deactivate Repository
     activate GitViewWindow
     deactivate GitViewWindow
     deactivate MainWindow
