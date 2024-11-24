@@ -400,13 +400,13 @@ sequenceDiagram
     activate gitFilesView
     loop
         opt Korisnik otvara poddirektorijum
-        gitFilesView ->> gitFilesView: Prikaz fajlova podidrektorijuma
+            gitFilesView ->> gitFilesView: Prikaz fajlova podidrektorijuma
+        end
+
+        opt Korisnik modifikuje fajl
+            gitFilesView ->> gitFilesView: Promena boje fajla
         end
         
-    end
-
-    opt Korisnik modifikuje fajl
-        gitFilesView ->> gitFilesView: Promena boje fajla
     end
 
     gitFilesView ->> GitViewWindow: 
