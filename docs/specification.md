@@ -364,7 +364,7 @@ sequenceDiagram
 
     end
 
-    GitViewWindow ->> MainWindow: 
+    GitViewWindow ->> MainWindow: 6. Povratak na MainWindow preko MenuBara
     deactivate GitViewWindow
     MainWindow ->> Korisnik: 
     deactivate MainWindow
