@@ -177,7 +177,7 @@ sequenceDiagram
         deactivate QFileDialog
     end
 
-    MainWindow ->> Korisnik: 
+    MainWindow ->> Korisnik: Povratak
     deactivate MainWindow
     deactivate Korisnik
 
@@ -262,7 +262,60 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
+    actor Korisnik
+    participant MainWindow
+    participant CloneDialog
+    participant QFileDialog
+    participant QMessageBox
 
+    activate Korisnik
+
+    Korisnik ->> MainWindow: 1. Klik na dugme "Clone"
+    activate MainWindow
+
+    MainWindow ->> CloneDialog: 2. Otvara se dijalog za unos URL-a i putanje
+    activate CloneDialog
+
+    loop Korisnik bira dugme
+        alt Dugme
+            
+            opt Dugme "Open"
+                activate QFileDialog
+                CloneDialog ->> QFileDialog: 3. Korisnik bira putanju
+                QFileDialog -->> CloneDialog: 4. Ispis izabrane putanje
+            end
+            deactivate QFileDialog
+            
+            opt Dugme "Cancel"
+                CloneDialog -->> MainWindow: 5. Povratak na glavni meni
+            end
+            
+            opt Dugme "OK"
+                alt Ispravni URL i putanja
+                    activate GitViewWindow
+                    CloneDialog ->> GitViewWindow: 6. Prikaz repozitorijuma
+                    deactivate GitViewWindow
+                else Neispravan URL ili putanja
+                    activate QMessageBox
+                    CloneDialog ->> QMessageBox: 7. Obaveštenje o pogrešnoj putanji
+                    
+                    opt Dugme "OK" u QMessageBox-u
+                        QMessageBox -->> CloneDialog: 8. Izlaz iz obaveštenja
+                        deactivate QMessageBox
+                    end
+                end
+            end
+            
+            else Korisnik zatvara CloneDialog
+            CloneDialog -->> MainWindow: Povratak na glavni meni
+        end
+    end
+    
+    MainWindow -->> Korisnik: Povratak
+    
+    deactivate CloneDialog
+    deactivate MainWindow
+    deactivate Korisnik
 ```
 
 ### Kreiranje repozitorijuma
@@ -366,7 +419,7 @@ sequenceDiagram
 
     GitViewWindow ->> MainWindow: 6. Povratak na MainWindow preko MenuBara
     deactivate GitViewWindow
-    MainWindow ->> Korisnik: 
+    MainWindow ->> Korisnik: Povratak
     deactivate MainWindow
     deactivate Korisnik
 ```
@@ -409,9 +462,9 @@ sequenceDiagram
         
     end
 
-    gitFilesView ->> GitViewWindow: 
+    gitFilesView ->> GitViewWindow: Povratak
     deactivate gitFilesView
-    GitViewWindow ->> Korisnik: 
+    GitViewWindow ->> Korisnik: Povratak
     deactivate GitViewWindow
     deactivate Korisnik
 ```
@@ -451,9 +504,9 @@ actor Korisnik
     end
     
 
-    gitTreeScene ->> GitViewWindow: 
+    gitTreeScene ->> GitViewWindow: Povratak
     deactivate gitTreeScene
-    GitViewWindow ->> Korisnik: 
+    GitViewWindow ->> Korisnik: Povratak
     deactivate GitViewWindow
     deactivate Korisnik
 ```
@@ -635,7 +688,7 @@ sequenceDiagram
         end
         
     end
-    gitViewWindow -->> Korisnik: 
+    GitViewWindow -->> Korisnik: Povratak
     deactivate GitViewWindow
     deactivate Korisnik
 ```
