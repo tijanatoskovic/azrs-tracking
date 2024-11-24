@@ -153,9 +153,56 @@ sequenceDiagram
 ```
 
 ### Kreiranje repozitorijuma
+* **Kratak opis:** Korisnik iz glavnog prozora aplikacije bira lokaciju novog Git repozitorijuma, čime se inicijalizuje novi Git repozitorijum i otvara prozor za iscrtavanje Git stabla.
+
+* **Akteri:** Korisnik
+
+* **Preduslovi:** Aplikacija je pokrenuta i prikazuje glavni prozor.
+
+* **Postuslovi** Inicijalizovan je novi repozitorijum u fajl sistemu korisnika.
+
+* **Osnovni tok:**
+  1. Korisnik bira dugme "New Repository" na glavnom prozoru aplikacije.
+  2. Glavni prozor prikazuje dijalog za biranje lokalnog direktorijuma koji će postati Git repozitorijum.
+  3. Glavni prozor od korisnika, preko dijaloga, dobija putanju izabranog direktorijuma.
+  4. Glavni prozor uspešno inicijalizuje Git repozitorijum na odabranoj putanji.
+  5. Glavni prozor otvara prozor za prikaz Git stabla Git repozitorijuma koji je inicijalizovan.
+
+* **Alternativni tokovi:**
+  * **A1:** Korisnik zatvara fajl dijalog, što ga vraća na početni prozor i Git repozitorijum se ne inicijalizuje.
+  * **A2:** Neuspešno inicijalizovanje Git repozitorijuma, o čemu se korisnik obaveštava putem message box-a.
+
+* **Podtokovi:** /
+
+* **Specijalni zahtevi:** /
+
+* **Dodatne informacije:** /
 
 ```mermaid
 sequenceDiagram
+    actor Korisnik
+    activate Korisnik
+    activate MainWindow
+    Korisnik ->> MainWindow: 1. Klik na dugme "New Repository"
+    MainWindow ->>+ QFileDialog:  2. Biranje direktorijuma
+    activate QFileDialog
+    alt Korisnik bira 
+        QFileDialog -->> MainWindow: 3. Odabran direktorijum
+    else Korisnik zatvara dijalog
+        QFileDialog -->> Korisnik: A1: Povratak na početak
+    end
+    deactivate QFileDialog
+    create participant Repository
+    alt Inicijalizacija repo-a
+        MainWindow -->> Repository: 4. Uspešna inicijalizacija repo-a
+    else Neuspeh
+        MainWindow -->> Korisnik: A2: Poruka o grešci
+    end
+    MainWindow ->> GitViewWindow: 5. Otvaranje prozora za prikaz
+    activate GitViewWindow
+    deactivate GitViewWindow
+    deactivate MainWindow
+    deactivate Korisnik
 ```
 
 ### Prikazivanje repozitorijuma
