@@ -177,6 +177,7 @@ sequenceDiagram
         deactivate QFileDialog
     end
 
+    MainWindow ->> Korisnik: 
     deactivate MainWindow
     deactivate Korisnik
 
@@ -348,7 +349,6 @@ sequenceDiagram
     activate MainWindow
     MainWindow ->> GitViewWindow: 2. Prikaz repozitorijuma
     activate GitViewWindow
-    deactivate MainWindow
 
     opt Korisnik želi da izvrši Git komandu
         loop Izvrsavanje Git komandi
@@ -363,7 +363,11 @@ sequenceDiagram
         deactivate RepoConfigWindow
 
     end
+
+    GitViewWindow ->> MainWindow: 
     deactivate GitViewWindow
+    MainWindow ->> Korisnik: 
+    deactivate MainWindow
     deactivate Korisnik
 ```
 ### Prikazivanje fajlova
