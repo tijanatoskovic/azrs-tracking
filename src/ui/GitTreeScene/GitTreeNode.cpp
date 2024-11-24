@@ -1,0 +1,45 @@
+#include "GitTreeNode.hpp"
+
+#include <QPainter>
+
+namespace {
+    constexpr int r = 10;
+}
+
+GitTreeNode::GitTreeNode(std::shared_ptr<git::Commit> commit, int x, int y, QGraphicsItem *parent)
+    : QGraphicsEllipseItem(x-(r/2), y-(r/2), r, r, parent), _commit(commit), _x(x), _y(y) {
+    setPen(Qt::NoPen);
+    setBrush(Qt::green);
+}
+
+GitTreeNode::GitTreeNode(GitTreeNode &other)
+    : QGraphicsEllipseItem(other._x, other._y, r, r, other.parentItem()),
+      _x(other._x),
+      _y(other._y) {
+    setPen(Qt::NoPen);
+    setBrush(Qt::green);
+}
+
+GitTreeNode::GitTreeNode(GitTreeNode &&other)
+    : QGraphicsEllipseItem(other._x, other._y, r, r, other.parentItem()),
+      _x(other._x),
+      _y(other._y) {
+    setPen(Qt::NoPen);
+    setBrush(Qt::green);
+}
+
+std::shared_ptr<git::Commit> GitTreeNode::getCommit() const {
+    return _commit;
+}
+
+int GitTreeNode::getX() const {
+    return _x;
+}
+
+int GitTreeNode::getY() const {
+    return _y;
+}
+void GitTreeNode::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
+                        QWidget *widget) {
+    QGraphicsEllipseItem::paint(painter, option, widget);
+}

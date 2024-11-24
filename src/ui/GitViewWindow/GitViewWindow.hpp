@@ -10,6 +10,7 @@
 #include "git/Directory/Directory.hpp"
 #include "git/File/File.hpp"
 #include "git/Repository/Repository.hpp"
+#include "ui/GitTreeScene/GitTreeScene.hpp"
 #include "ui/MainWindow/MainWindow.hpp"
 #include "ui_GitViewWindow.h"
 
@@ -30,7 +31,7 @@ class GitViewWindow : public QMainWindow {
     Ui::GitViewWindow ui;
     git::Repository _repo;
     QStandardItemModel _model;
-    QGraphicsScene _gitTreeScene;
+    GitTreeScene _gitTreeScene;
     std::unique_ptr<MainWindow> _mainWindow;
 };
 
