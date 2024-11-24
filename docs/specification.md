@@ -362,6 +362,27 @@ sequenceDiagram
 ```
 
 ### Izvršavanje Git komandi
+* **Kratak opis:** Interaktivno izvršavanje Git komandi
+* **Akteri:**  Korisnik ??
+* **Preduslovi:** Prikazan prozor sa iscrtanim Git stablom
+* **Postuslovi:** Efekat interaktivnog izvršavanja komandi je isti kao i kod klasičnih Git komandi
+* **Osnovni tok:** 
+    1. Izvršavanje Git komadni
+        - 1.1. Komande koje se odnose na grane
+            - 1.1.1. Prevlačenjem poslednjeg čvora sa grane A na poslednji čvor grane B korisnik dobija ponudjena tri polja
+                - 1.1.1.1. merge - realizuje se merge sa grane A na granu B
+                - 1.1.1.2. rebase - realizuje se rebase grana A i B na B
+                - 1.1.1.3. cancel - korak 1.
+            - 1.1.3. checkout -  kliklom na granu A, pozicioniramo se na A
+        - 1.2. Komande koje se odnose na komit
+        - 1.3. 
+
+* **Alternativni tokovi:**
+    * **A1:** 
+
+* **Podtokovi:** 
+* **Specijalni zahtevi:** 
+* **Dodatne informacije:** 
 
 ```mermaid
 sequenceDiagram
