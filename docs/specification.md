@@ -563,56 +563,79 @@ sequenceDiagram
 
     actor Korisnik
     participant GitViewWindow
-    participant gitTreeScene
-    participant gitFilesView
+    participant GitTreeScene
+    participant GitFilesView
     
-        
+    activate GitViewWindow
     activate Korisnik
     Korisnik ->> GitViewWindow: 1. Prikaz datog repozitorijuma
-    activate GitViewWindow
+    
 
     loop
+        activate GitTreeScene
         opt Korisnik bira komandu
             opt Korisnik bira komandu za granu
-                GitViewWindow ->> gitTreeScene: Komande za grane
-                activate gitTreeScene
+                GitViewWindow ->> GitTreeScene: Komande za grane
                 alt Korisnik prevlači poslednji čvor
                     opt 
-                        gitTreeScene ->> gitTreeScene: merge
+                        GitTreeScene ->> GitTreeScene: 1. merge
                     end
                     opt
-                        gitTreeScene ->> gitTreeScene: rebase
+                        GitTreeScene ->> GitTreeScene: 2. rebase
                     end
                     opt
-                        gitTreeScene ->> gitTreeScene: cancel
+                        GitTreeScene ->> GitTreeScene: 3. cancel
                     end
                 else Korisnik koristi checkout
-                gitTreeScene ->> gitTreeScene: checkout
+                GitTreeScene ->> GitTreeScene: 4. checkout
                 end 
             end 
 
             opt Korisnik bira komandu za čvor
                 alt
-                    GitViewWindow ->> gitTreeScene: Klik na čvor
+                    GitViewWindow ->> GitTreeScene: 5. Klik na čvor
                     opt 
-                        gitTreeScene ->> gitTreeScene: git-revert
+                        GitTreeScene ->> GitTreeScene: 6. git-revert
                     end
                     opt
-                        gitTreeScene ->> gitTreeScene: git commit --amend
+                        GitTreeScene ->> GitTreeScene: 7. git commit --amend
                     end
                     opt
-                        gitTreeScene ->> gitTreeScene: cancel
+                        GitTreeScene ->> GitTreeScene: 8. cancel
                     end
                 else Prelazak preko čvora
+                    GitTreeScene ->> GitTreeScene: 9. prikaz informacija o komitu
                 end
 
             end
+
+            opt Korisnik ima opciju da klikne na dugme "Commit"
+                opt pritisnuto je dugme 
+                    GitTreeScene ->> GitTreeScene: dodata je grana na kojoj želimo taj komit i njegova poruka
+                end
+            end
+
+            deactivate GitTreeScene
+
+            opt Komande vezane za fajlove
+                activate GitFilesView
+                opt Klik na fajl
+                    opt klik na polje za dodavanje
+                        GitFilesView ->> GitFilesView: 10. git-add - dodavanje fajla u staging area-u
+                    end
+                    opt klik na cancel
+                        GitFilesView -->> GitViewWindow: 11. klik na cancel
+                    end
+                end
+                deactivate GitFilesView
+            end
+
+
+            
         end
         
     end
-    
- 
-    gitTreeScene ->> Korisnik: 
-    deactivate gitTreeScene
+    gitViewWindow -->> Korisnik: 
+    deactivate GitViewWindow
     deactivate Korisnik
 ```
