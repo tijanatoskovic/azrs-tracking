@@ -177,7 +177,7 @@ sequenceDiagram
         deactivate QFileDialog
     end
 
-    MainWindow ->> Korisnik: Povratak
+    MainWindow -->> Korisnik: 8. Povratak
     deactivate MainWindow
     deactivate Korisnik
 
@@ -185,19 +185,19 @@ sequenceDiagram
 
 ### Otvaranje postojećeg repozitorijuma
 
-* **Kratak opis:** Korisnik bira dugme "Open" iz glavnog prozora što mu omugućava da otvori Git repozitorijum
+* **Kratak opis:** Korisnik bira dugme "Open" iz glavnog prozora što mu omugućava da otvori Git repozitorijum.
 * **Akteri:** Korisnik
-* **Preduslovi:** Prikazan je glavni prozor i Git repozitorijum već postoji
-* **Postuslovi:** /
+* **Preduslovi:** Prikazan je glavni prozor i Git repozitorijum već postoji.
+* **Postuslovi:** Repozitorijum je uspešno otvoren.
 * **Osnovni tok:**
-    1. Korisnik bira dugme "Open" dostupno u glavnom prozoru
-    2. Otvara se fajl dijalog
-    3. Korisnik bira vec postojeći Git repozitorijum
-    4. Otvara se prozor za prikaz Git stabla
+    1. Korisnik bira dugme "Open" dostupno u glavnom prozoru.
+    2. Otvara se fajl dijalog.
+    3. Korisnik bira vec postojeći Git repozitorijum.
+    4. Otvara se prozor za prikaz Git stabla.
 
 * **Alternativni tokovi:**
-    * **A1:** Korisnik zatvara fajl dijalog, što ga vraća na glavni prozor
-    * **A2:** Pokušaj otvaranja direktorijuma koji nije pod kontrolom verzije rezultuje pojavom poruke o neuspelom otvaranju
+    * **A1:** Korisnik zatvara fajl dijalog, što ga vraća na glavni prozor.
+    * **A2:** Pokušaj otvaranja direktorijuma koji nije pod kontrolom verzije rezultuje pojavom poruke o neuspelom otvaranju.
 
 * **Podtokovi:** /
 * **Specijalni zahtevi:** /
@@ -212,17 +212,19 @@ sequenceDiagram
     activate QFileDialog
     MainWindow ->> QFileDialog: 2. Otvara se fajl dijalog
     alt Korisnika bira iz fajl dijaloga
-        alt 3. Korisnik bira vec postojeći Git repozitorijum
+        alt Korisnik bira vec postojeći Git repozitorijum
             activate GitViewWindow
-            QFileDialog ->> GitViewWindow: 4. Otvara se prozor za prikaz Git stabla
+            QFileDialog ->> GitViewWindow: 3. Otvara se prozor za prikaz Git stabla
         else A2. Pokusaj otvaranja dir. koji nije pod kontrolom verzija
-            QFileDialog -->> Korisnik: Poruka o grešci
+            QFileDialog -->> Korisnik: 4. Poruka o grešci
         end
         deactivate GitViewWindow
     else A1. Korisnik zatvara fajl dijalog
-        QFileDialog -->> MainWindow: Povratak na MainWindow
+        QFileDialog -->> MainWindow: 5. Povratak na MainWindow
         deactivate QFileDialog
     end
+    
+    MainWindow -->> Korisnik: 6. Povratak
     deactivate MainWindow
     deactivate Korisnik
 
@@ -307,11 +309,11 @@ sequenceDiagram
             end
             
             else Korisnik zatvara CloneDialog
-            CloneDialog -->> MainWindow: Povratak na glavni meni
+            CloneDialog -->> MainWindow: 9. Povratak na glavni meni
         end
     end
     
-    MainWindow -->> Korisnik: Povratak
+    MainWindow -->> Korisnik: 10. Povratak
     
     deactivate CloneDialog
     deactivate MainWindow
@@ -360,9 +362,9 @@ sequenceDiagram
     create participant Repository
     MainWindow ->> Repository: 4. Inicijalizacija repo-a
     alt Uspešno inicijalizovanje
-        Repository -->> MainWindow: Putanja do uspešno inicijalizovanog repo-a
+        Repository -->> MainWindow: 5. Putanja do uspešno inicijalizovanog repo-a
         activate Repository
-        MainWindow ->> GitViewWindow: 5. Otvaranje prozora za prikaz
+        MainWindow ->> GitViewWindow: 6. Otvaranje prozora za prikaz
     else Neuspešno inicijalizovanje
         MainWindow -->> Korisnik: A2: Poruka o grešci
     end
@@ -380,7 +382,7 @@ sequenceDiagram
 * **Postuslovi:** Dostupan je vizuelni prikaz repozitorijuma.
 * **Osnovni tok:** 
 
-    1. Aplikacija prikazuje prozor sa čije leve strane se nalaze fajlovi a desne Git stablo otvorenog repozitorijuma.
+    1. Aplikacija prikazuje prozor sa čije leve strane se nalaze fajlovi, a desne Git stablo otvorenog repozitorijuma.
     2. Ako Korisnik želi da izvršava Git komande:  
         - 2.1. Prelazi se na slučaj upotrebe "Izvršavanje Git komandi". Po završetku prelazi se na korak 1.
     3. Ako Korisnik želi da podešava repozitorijum:  
@@ -417,9 +419,9 @@ sequenceDiagram
 
     end
 
-    GitViewWindow ->> MainWindow: 6. Povratak na MainWindow preko MenuBara
+    GitViewWindow -->> MainWindow: 6. Povratak na MainWindow preko MenuBara
     deactivate GitViewWindow
-    MainWindow ->> Korisnik: Povratak
+    MainWindow -->> Korisnik: 7. Povratak
     deactivate MainWindow
     deactivate Korisnik
 ```
@@ -453,18 +455,18 @@ sequenceDiagram
     activate gitFilesView
     loop
         opt Korisnik otvara poddirektorijum
-            gitFilesView ->> gitFilesView: Prikaz fajlova podidrektorijuma
+            gitFilesView ->> gitFilesView: 3. Prikaz fajlova podidrektorijuma
         end
 
         opt Korisnik modifikuje fajl
-            gitFilesView ->> gitFilesView: Promena boje fajla
+            gitFilesView ->> gitFilesView: 4. Promena boje fajla
         end
         
     end
 
-    gitFilesView ->> GitViewWindow: Povratak
+    gitFilesView -->> GitViewWindow: 5. Povratak
     deactivate gitFilesView
-    GitViewWindow ->> Korisnik: Povratak
+    GitViewWindow -->> Korisnik: 6. Povratak
     deactivate GitViewWindow
     deactivate Korisnik
 ```
@@ -499,14 +501,14 @@ actor Korisnik
 
     loop
         opt Korisnik interaktuje sa čvorom
-            gitTreeScene ->> gitTreeScene: Git stablo se ažurira
+            gitTreeScene ->> gitTreeScene: 3. Git stablo se ažurira
         end
     end
     
 
-    gitTreeScene ->> GitViewWindow: Povratak
+    gitTreeScene -->> GitViewWindow: 4. Povratak
     deactivate gitTreeScene
-    GitViewWindow ->> Korisnik: Povratak
+    GitViewWindow -->> Korisnik: 5. Povratak
     deactivate GitViewWindow
     deactivate Korisnik
 ```
@@ -539,38 +541,38 @@ actor Korisnik
 sequenceDiagram
     actor Korisnik
     activate Korisnik
-    Korisnik ->>+ RepoConfigWindow: Otvaranje prikaza za podešavanje repozitorijuma
+    Korisnik ->>+ RepoConfigWindow: 1. Otvaranje prikaza za podešavanje repozitorijuma
 
     loop
         opt Podešavanje korisničkog imena
-            RepoConfigWindow ->>+ Repository: Podešavanje korisničkog imena
+            RepoConfigWindow ->>+ Repository: 2. Podešavanje korisničkog imena
             alt korisničko ime je validno
-                Repository -->> RepoConfigWindow: Korisničko ime je sačuvano
+                Repository -->> RepoConfigWindow: 3. Korisničko ime je sačuvano
             else korisničko ime nije validno
-                Repository -->>- RepoConfigWindow: Korisniku se prikazuje greška i korisničko ime nije sačuvano
+                Repository -->>- RepoConfigWindow: 4. Korisniku se prikazuje greška i korisničko ime nije sačuvano
             end
         end
 
         opt Podešavanje e-mail adrese
-            RepoConfigWindow ->>+ Repository: Podešavanje e-mail adrese
+            RepoConfigWindow ->>+ Repository: 5. Podešavanje e-mail adrese
             alt E-mail adresa je validna
-                Repository -->> RepoConfigWindow: E-mail adresa je sačuvana
+                Repository -->> RepoConfigWindow: 6. E-mail adresa je sačuvana
             else E-mail adresa nije validna
-                Repository -->>- RepoConfigWindow: Korisniku se prikazuje greška i e-mail adresa nije sačuvana
+                Repository -->>- RepoConfigWindow: 7. Korisniku se prikazuje greška i e-mail adresa nije sačuvana
             end
         end
 
         opt podešavanje linka servera
-            RepoConfigWindow ->>+ Repository: Podešavanje linka servera
+            RepoConfigWindow ->>+ Repository: 8. Podešavanje linka servera
             alt Link je validan
-                Repository -->> RepoConfigWindow: Adresa servera je sačuvana
+                Repository -->> RepoConfigWindow: 9. Adresa servera je sačuvana
             else Link nije validan
-                Repository -->>- RepoConfigWindow: Korisniku se prikazuje greška i adresa servera nije sačuvana
+                Repository -->>- RepoConfigWindow: 10. Korisniku se prikazuje greška i adresa servera nije sačuvana
             end
         end
     end
 
-    RepoConfigWindow -->>- Korisnik: Zatvaranje prikaza za podešavanje repozitorijuma
+    RepoConfigWindow -->>- Korisnik: 11. Zatvaranje prikaza za podešavanje repozitorijuma
     deactivate Korisnik
 ```
 
@@ -628,43 +630,43 @@ sequenceDiagram
         activate GitTreeScene
         opt Korisnik bira komandu
             opt Korisnik bira komandu za granu
-                GitViewWindow ->> GitTreeScene: Komande za grane
+                GitViewWindow ->> GitTreeScene: 2. Komande za grane
                 alt Korisnik prevlači poslednji čvor
                     opt 
-                        GitTreeScene ->> GitTreeScene: 1. merge
+                        GitTreeScene ->> GitTreeScene: 3. merge
                     end
                     opt
-                        GitTreeScene ->> GitTreeScene: 2. rebase
+                        GitTreeScene ->> GitTreeScene: 4. rebase
                     end
                     opt
-                        GitTreeScene ->> GitTreeScene: 3. cancel
+                        GitTreeScene ->> GitTreeScene: 5. cancel
                     end
                 else Korisnik koristi checkout
-                GitTreeScene ->> GitTreeScene: 4. checkout
+                GitTreeScene ->> GitTreeScene: 6. checkout
                 end 
             end 
 
             opt Korisnik bira komandu za čvor
                 alt
-                    GitViewWindow ->> GitTreeScene: 5. Klik na čvor
+                    GitViewWindow ->> GitTreeScene: 7. Klik na čvor
                     opt 
-                        GitTreeScene ->> GitTreeScene: 6. git-revert
+                        GitTreeScene ->> GitTreeScene: 8. git-revert
                     end
                     opt
-                        GitTreeScene ->> GitTreeScene: 7. git commit --amend
+                        GitTreeScene ->> GitTreeScene: 9. git commit --amend
                     end
                     opt
-                        GitTreeScene ->> GitTreeScene: 8. cancel
+                        GitTreeScene ->> GitTreeScene: 10. cancel
                     end
                 else Prelazak preko čvora
-                    GitTreeScene ->> GitTreeScene: 9. prikaz informacija o komitu
+                    GitTreeScene ->> GitTreeScene: 11. Prikaz informacija o komitu
                 end
 
             end
 
             opt Korisnik ima opciju da klikne na dugme "Commit"
                 opt pritisnuto je dugme 
-                    GitTreeScene ->> GitTreeScene: dodata je grana na kojoj želimo taj komit i njegova poruka
+                    GitTreeScene ->> GitTreeScene: 12. Dodata je grana na kojoj želimo taj komit i njegova poruka
                 end
             end
 
@@ -674,10 +676,10 @@ sequenceDiagram
                 activate GitFilesView
                 opt Klik na fajl
                     opt klik na polje za dodavanje
-                        GitFilesView ->> GitFilesView: 10. git-add - dodavanje fajla u staging area-u
+                        GitFilesView ->> GitFilesView: 13. git-add - dodavanje fajla u staging area-u
                     end
                     opt klik na cancel
-                        GitFilesView -->> GitViewWindow: 11. klik na cancel
+                        GitFilesView -->> GitViewWindow: 14. Klik na cancel
                     end
                 end
                 deactivate GitFilesView
@@ -688,7 +690,7 @@ sequenceDiagram
         end
         
     end
-    GitViewWindow -->> Korisnik: Povratak
+    GitViewWindow -->> Korisnik: 15. Povratak
     deactivate GitViewWindow
     deactivate Korisnik
 ```
