@@ -1,7 +1,7 @@
 # GitMosaic specifikacija projekta
 
-
 ## Sadržaj
+
 [[_TOC_]]
 
 ## UML dijagram klasa
@@ -9,7 +9,7 @@
 ```mermaid
 classDiagram
     MainWindow --o "1" GitViewWindow
-    GitViewWindow --o "1" MainWindow 
+    GitViewWindow --o "1" MainWindow
     GitViewWindow --* "1" GitTreeScene
     GitTreeScene --* "0..n" Node
     GitViewWindow --* "1" Repository
@@ -20,107 +20,97 @@ classDiagram
     Directory --> "0..n" File
     Commit --> "1" Author
     File --> "1" `File::Status`
-    
-    class MainWindow {
-        - _ui: Ui::MainWindow
-        - _gitViewWIndow: GitViewWindow
 
-        - ~~slot~~ open() void
-        - ~~slot~~ clone() void
-        - ~~slot~~ new() void
-        
-        + openNewWindow(path: std::string) void
+    class MainWindow {
+        - _ui: Ui:: MainWindow
+        - _gitViewWIndow: GitViewWindow
+        - ~~ slot~~ open() void
+        - ~~ slot~~ clone() void
+        - ~~ slot~~ new() void
+        + openNewWindow(path: std:: string) void
     }
 
     class GitViewWindow {
-        - _ui: Ui::GitViewWindow
-        - _repo: git::Repository
+        - _ui: Ui:: GitViewWindow
+        - _repo: git:: Repository
         - _model: QStandardItemModel
         - _gitTreeScene: GitTreeScene
         - _mainWindow: MainWindow
-
         - populateTree(parent: QStandardItem) void
     }
 
     class GitTreeScene {
-        - _repo: git::Repository
-        - _nodes: std::vector~Node~
+        - _repo: git:: Repository
+        - _nodes: std:: vector~Node~
     }
 
     class Node {
         - _x: int
         - _y: int
-        - _commit: git::Commit
+        - _commit: git:: Commit
     }
+
     namespace git {
         class Repository {
             - _repo: git_repository
-            - _dir: git::Directory
-            - _branches: std::vector~git::Branch~
-            - _initialCommit: git::Commit
-            - _allCommits: std::unordered_map~std::string, git::Commit~
-            
-            + getDirectory() git::Directory
-            + getBranches() std::vector~git::Branch~
-            + getInitialCommit() git::Commit
-            + clone(url: std::string, path: std::string) std::string$
-            + new(path: std::string) std::string$
-        }
-    
-        class Directory {
-            - _files: std::vector~git::File~
-            
-            + getFiles() std::vector<git::File>
-            + getStatus() git::File::Status
-        }
-    
-        class File {
-            - _path: std::filesystem::path
-            - _repo: git::Ripository
-            
-            + getPath() std::string
-            + getName() std::string
-            + getParent() std::string
-            + getStatus() git::File::Status
-            + ~~virtual~~ priority() int
-        }
-    
-        class Branch {
-            - _branch: git_reference
-            - _repo: git::Repository
-            - _lastCommit: git::Commit
-            
-            - create() git::Branch
-            + getLastCommit() git::Commit
-            + getAllBranches() std::vector~git::Branch~$
-        }
-    
-        class Commit {
-            - _commit: git_commit
-            - _parents: std::vector<git::Commit>
-            - _children: std::vector<git::Commit>
-            
-            - create(commit: git_commit, repo: git::Repository) git::Commit$
-            - getHash(commit: git_commit) std::string$
-            
-            + getHash() std::string
-            + getParents() std::vector<git::Commit>
-            + getChildren() std::vector<git::Commit>
-            + getTimestamp() std::chrono::utc_clock::timestamp
-            + getAuthor() git::Author
-            + getMessage() std::string
-        }
-        
-        class Author {
-            - _name: std::string
-            - _email: std::string
-    
-    
-            + getName() std::string
-            + getEmail() std::string
+            - _dir: git:: Directory
+            - _branches: std:: vector~git::Branch~
+            - _initialCommit: git:: Commit
+            - _allCommits: std:: unordered_map~std::string, git::Commit~
+            + getDirectory() git:: Directory
+            + getBranches() std:: vector~git::Branch~
+            + getInitialCommit() git:: Commit
+            + clone(url: std:: string, path: std:: string) std:: string$
+            + new(path: std:: string) std:: string$
         }
 
-        class `File::Status`{
+        class Directory {
+            - _files: std:: vector~git::File~
+            + getFiles() std:: vector<git:: File>
+            + getStatus() git:: File:: Status
+        }
+
+        class File {
+            - _path: std:: filesystem:: path
+            - _repo: git:: Ripository
+            + getPath() std:: string
+            + getName() std:: string
+            + getParent() std:: string
+            + getStatus() git:: File:: Status
+            + ~~ virtual~~ priority() int
+        }
+
+        class Branch {
+            - _branch: git_reference
+            - _repo: git:: Repository
+            - _lastCommit: git:: Commit
+            - create() git:: Branch
+            + getLastCommit() git:: Commit
+            + getAllBranches() std:: vector~git::Branch~$
+        }
+
+        class Commit {
+            - _commit: git_commit
+            - _parents: std:: vector<git:: Commit>
+            - _children: std:: vector<git:: Commit>
+            - create(commit: git_commit, repo: git:: Repository) git:: Commit$
+            - getHash(commit: git_commit) std:: string$
+            + getHash() std:: string
+            + getParents() std:: vector<git:: Commit>
+            + getChildren() std:: vector<git:: Commit>
+            + getTimestamp() std:: chrono:: utc_clock:: timestamp
+            + getAuthor() git:: Author
+            + getMessage() std:: string
+        }
+
+        class Author {
+            - _name: std:: string
+            - _email: std:: string
+            + getName() std:: string
+            + getEmail() std:: string
+        }
+
+        class `File::Status` {
             <<enumeration>>
             CURRENT
             MODIFIED
@@ -131,8 +121,8 @@ classDiagram
 ```
 
 ## Slučajevi upotrebe
-![Dijagram slučajeva upotrebe](./usecase_diagram.jpeg)
 
+![Dijagram slučajeva upotrebe](./usecase_diagram.jpeg)
 
 ### Otvaranje repozitorijuma
 
@@ -141,18 +131,19 @@ sequenceDiagram
 ```
 
 ### Otvaranje postojećeg repozitorijuma
+
 * **Kratak opis:** Korisnik bira dugme "Open" iz glavnog prozora što mu omugućava da otvori Git repozitorijum
 * **Akteri:** Korisnik
 * **Preduslovi:** Prikazan je glavni prozor i Git repozitorijum već postoji
 * **Postuslovi:** /
-* **Osnovni tok:** 
+* **Osnovni tok:**
     1. Korisnik bira dugme "Open" dostupno u glavnom prozoru
     2. Otvara se fajl dijalog
     3. Korisnik bira vec postojeći Git repozitorijum
     4. Otvara se prozor za prikaz Git stabla
 
 * **Alternativni tokovi:**
-    * **A1:** Korisnik zatvara fajl dijalog, što ga vraća na glavni prozor 
+    * **A1:** Korisnik zatvara fajl dijalog, što ga vraća na glavni prozor
     * **A2:** Pokušaj otvaranja direktorijuma koji nije pod kontrolom verzije rezultuje pojavom poruke o neuspelom otvaranju
 
 * **Podtokovi:** /
@@ -180,12 +171,7 @@ sequenceDiagram
         deactivate QFileDialog
     end
     deactivate MainWindow
-    deactivate Korisnik 
-    
-    
-
-    
-
+    deactivate Korisnik
 
 ```
 
@@ -196,28 +182,25 @@ sequenceDiagram
 * **Preduslov:** Korisnik je izabrao dugme "Clone".
 * **Postuslov:** Repozitorijum je kloniran sa prosleđenog URL-a na odgovarajuću putanju.
 * **Osnovni tok:**
-
-
-        1. Aplikacija prikazuje dijalog za unos URL-a sa kog se klonira repozitorijum i putanje na koju će se repozitorijum klonirati. 
-        2. Korisnik unosi URL u polje za unos.
-        3. Korisnik bira između dugmadi "Open", "Cancel" i "OK".
-            3.1. Ukoliko korisnik izabere dugme "Open", otvara se fajl dijalog za izbor putanje.
-                3.1.1. Korisnik bira putanju na koju želi da smesti klonirani repozitorijum.
-	            3.1.2. Izabrana putanja se ispisuje unutar polja za unos.
-	            3.1.3. Prelazi se na korak 3.
-            3.2. Ukoliko korisnik izabere dugme "Cancel":
-                3.2.1. Zatvara se dijalog za unos URL-a i putanje i aplikacija prikazuje glavni meni.
-                3.2.2. Prelazi se na slučaj upotrebe "Otvaranje repozitorijuma".
-            3.3. Ukoliko korisnik izabere dugme "OK":
-                3.3.1. Ukoliko su uneti neispravan URL ili putanja, obaveštava se korisnik.
-                    3.3.1.1. Aplikacija upozorava korisnika da ne može da klonira repozitorijum na datu putanju.
-                    3.3.1.2. Ukoliko korisnik izabere dugme "OK":
-                        3.3.1.2.1. Zatvara se prozor sa upozorenjem i aplikacija prikazuje glavni meni.
-                        3.3.1.2.2. Prelazi se na slučaj upotrebe "Otvaranje repozitorijuma".
-                3.3.2. Prelazi se na korak 4.
-        4. Prelazi se na slučaj upotrebe "Prikazivanje repozitorijuma".
-    
-    
+    - 1\. Aplikacija prikazuje dijalog za unos URL-a sa kog se klonira repozitorijum i putanje na koju će se
+      repozitorijum klonirati.
+    - 2\. Korisnik unosi URL u polje za unos.
+    - 3\. Korisnik bira između dugmadi "Open", "Cancel" i "OK".
+        - 3.1. Ukoliko korisnik izabere dugme "Open", otvara se fajl dijalog za izbor putanje.
+            - 3.1.1. Korisnik bira putanju na koju želi da smesti klonirani repozitorijum.
+            - 3.1.2. Izabrana putanja se ispisuje unutar polja za unos.
+            - 3.1.3. Prelazi se na korak 3.
+        - 3.2. Ukoliko korisnik izabere dugme "Cancel":
+            - 3.2.1. Zatvara se dijalog za unos URL-a i putanje i aplikacija prikazuje glavni meni.
+            - 3.2.2. Prelazi se na slučaj upotrebe "Otvaranje repozitorijuma".
+        - 3.3. Ukoliko korisnik izabere dugme "OK":
+            - 3.3.1. Ukoliko su uneti neispravan URL ili putanja, obaveštava se korisnik.
+                - 3.3.1.1. Aplikacija upozorava korisnika da ne može da klonira repozitorijum na datu putanju.
+                - 3.3.1.2. Ukoliko korisnik izabere dugme "OK":
+                    - 3.3.1.2.1. Zatvara se prozor sa upozorenjem i aplikacija prikazuje glavni meni.
+                    - 3.3.1.2.2. Prelazi se na slučaj upotrebe "Otvaranje repozitorijuma".
+            - 3.3.2. Prelazi se na korak 4.
+    - 4\. Prelazi se na slučaj upotrebe "Prikazivanje repozitorijuma".
 
 * **Alternativni tokovi:** /
 * **Podtokovi:** /
@@ -226,28 +209,27 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    
+
 ```
 
 ### Kreiranje repozitorijuma
-* **Kratak opis:** Korisnik iz glavnog prozora aplikacije bira lokaciju novog Git repozitorijuma, čime se inicijalizuje novi Git repozitorijum i otvara prozor za iscrtavanje Git stabla.
 
+* **Kratak opis:** Korisnik iz glavnog prozora aplikacije bira lokaciju novog Git repozitorijuma, čime se inicijalizuje
+  novi Git repozitorijum i otvara prozor za iscrtavanje Git stabla.
 * **Akteri:** Korisnik
-
 * **Preduslovi:** Aplikacija je pokrenuta i prikazuje glavni prozor.
-
 * **Postuslovi** Inicijalizovan je novi repozitorijum u fajl sistemu korisnika.
 
 * **Osnovni tok:**
-  1. Korisnik bira dugme "New Repository" na glavnom prozoru aplikacije.
-  2. Glavni prozor prikazuje dijalog za biranje lokalnog direktorijuma koji će postati Git repozitorijum.
-  3. Glavni prozor od korisnika, preko dijaloga, dobija putanju izabranog direktorijuma.
-  4. Glavni prozor inicijalizuje Git repozitorijum na odabranoj putanji.
-  5. Glavni prozor otvara prozor za prikaz Git stabla Git repozitorijuma koji je inicijalizovan.
+    1. Korisnik bira dugme "New Repository" na glavnom prozoru aplikacije.
+    2. Glavni prozor prikazuje dijalog za biranje lokalnog direktorijuma koji će postati Git repozitorijum.
+    3. Glavni prozor od korisnika, preko dijaloga, dobija putanju izabranog direktorijuma.
+    4. Glavni prozor inicijalizuje Git repozitorijum na odabranoj putanji.
+    5. Glavni prozor otvara prozor za prikaz Git stabla Git repozitorijuma koji je inicijalizovan.
 
 * **Alternativni tokovi:**
-  * **A1:** Korisnik zatvara fajl dijalog, što ga vraća na početni prozor i Git repozitorijum se ne inicijalizuje.
-  * **A2:** Neuspešno inicijalizovanje Git repozitorijuma, o čemu se korisnik obaveštava putem message box-a.
+    * **A1:** Korisnik zatvara fajl dijalog, što ga vraća na početni prozor i Git repozitorijum se ne inicijalizuje.
+    * **A2:** Neuspešno inicijalizovanje Git repozitorijuma, o čemu se korisnik obaveštava putem message box-a.
 
 * **Podtokovi:** /
 
@@ -304,21 +286,24 @@ sequenceDiagram
 ```
 
 ### Podešavanje repozitorijuma
+
 * **Kratak opis:** Podešavanje osnovnih opcija vezanih za repozitorijume poput adrese servera i korisničkih naloga
 * **Akteri:** Korisnik
 * **Preduslov:** Repozitorijum je otvoren
 * **Postuslov:** Sva podešavanja su primenjena i korisnik se vraća na prikaz repozitorijuma
 * **Osnovni tok:**
-  1. Korisnik otvara prozor za podešavanje repozitorijuma
-  2. Promenom polja `korisničko ime` podešava se korisničko ime za buduće commitove
-  3. Promenom polja `e-mail` podešava se e-mail za buduće commitove
-  4. Promenom polja `remote` menja se link ka serveru koji se koristi za pull/push 
+    1. Korisnik otvara prozor za podešavanje repozitorijuma
+    2. Promenom polja `korisničko ime` podešava se korisničko ime za buduće commitove
+    3. Promenom polja `e-mail` podešava se e-mail za buduće commitove
+    4. Promenom polja `remote` menja se link ka serveru koji se koristi za pull/push
 
 * **Alternativni tokovi:**
-  * **A1:** Neočekivani izlazak iz programa: Ukoliko korisnik neočekivano izađe iz aplikacije, sve promene će biti sačuvane i zatvoriće se svi prozori
-  * **A2:** Korisnik je uneo neispravno korisničko ime, korisniku se prikazuje greška i korisničko ime nije sačuvano
-  * **A3:** Korisnik je uneo neispravnu e-mail adresu, korisniku se prikazuje greška i e-mail adresa nije sačuvana
-  * **A4:** Korisnik je uneo neispravan link ka repozitorijumu, korisniku se prikazuje greška i adresa servera nije sačuvana
+    * **A1:** Neočekivani izlazak iz programa: Ukoliko korisnik neočekivano izađe iz aplikacije, sve promene će biti
+      sačuvane i zatvoriće se svi prozori
+    * **A2:** Korisnik je uneo neispravno korisničko ime, korisniku se prikazuje greška i korisničko ime nije sačuvano
+    * **A3:** Korisnik je uneo neispravnu e-mail adresu, korisniku se prikazuje greška i e-mail adresa nije sačuvana
+    * **A4:** Korisnik je uneo neispravan link ka repozitorijumu, korisniku se prikazuje greška i adresa servera nije
+      sačuvana
 
 * **Podtokovi:** /
 * **Specijalni zahtevi:** /
@@ -327,62 +312,66 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor Korisnik
-    Korisnik ->> RepoConfigWindow: Otvaranje prikaza za podešavanje repozitorijuma
+    activate Korisnik
+    Korisnik ->>+ RepoConfigWindow: Otvaranje prikaza za podešavanje repozitorijuma
 
     loop
         opt Podešavanje korisničkog imena
-            RepoConfigWindow ->> RepoConfig: Podešavanje korisničkog imena
+            RepoConfigWindow ->>+ Repository: Podešavanje korisničkog imena
             alt korisničko ime je validno
-                RepoConfig -->> RepoConfigWindow: Korisničko ime je sačuvano
+                Repository -->> RepoConfigWindow: Korisničko ime je sačuvano
             else korisničko ime nije validno
-                RepoConfig -->> RepoConfigWindow: Korisniku se prikazuje greška i korisničko ime nije sačuvano
-            end 
+                Repository -->>- RepoConfigWindow: Korisniku se prikazuje greška i korisničko ime nije sačuvano
+            end
         end
 
         opt Podešavanje e-mail adrese
-            RepoConfigWindow ->> RepoConfig: Podešavanje e-mail adrese
+            RepoConfigWindow ->>+ Repository: Podešavanje e-mail adrese
             alt E-mail adresa je validna
-                RepoConfig -->> RepoConfigWindow: E-mail adresa je sačuvana
+                Repository -->> RepoConfigWindow: E-mail adresa je sačuvana
             else E-mail adresa nije validna
-                RepoConfig -->> RepoConfigWindow: Korisniku se prikazuje greška i e-mail adresa nije sačuvana
+                Repository -->>- RepoConfigWindow: Korisniku se prikazuje greška i e-mail adresa nije sačuvana
             end
         end
 
         opt podešavanje linka servera
-            RepoConfigWindow ->> RepoConfig: Podešavanje linka servera
+            RepoConfigWindow ->>+ Repository: Podešavanje linka servera
             alt Link je validan
-                RepoConfig -->> RepoConfigWindow: Adresa servera je sačuvana
+                Repository -->> RepoConfigWindow: Adresa servera je sačuvana
             else Link nije validan
-                RepoConfig -->> RepoConfigWindow: Korisniku se prikazuje greška i adresa servera nije sačuvana
+                Repository -->>- RepoConfigWindow: Korisniku se prikazuje greška i adresa servera nije sačuvana
             end
         end
     end
 
-    RepoConfigWindow -->> Korisnik: Zatvaranje prikaza za podešavanje repozitorijuma  
+    RepoConfigWindow -->>- Korisnik: Zatvaranje prikaza za podešavanje repozitorijuma
+    deactivate Korisnik
 ```
 
 ### Izvršavanje Git komandi
+
 * **Kratak opis:** Interaktivno izvršavanje Git komandi
-* **Akteri:**  Korisnik ??
+* **Akteri:**  Korisnik
 * **Preduslovi:** Prikazan prozor sa iscrtanim Git stablom
 * **Postuslovi:** Efekat interaktivnog izvršavanja komandi je isti kao i kod klasičnih Git komandi
-* **Osnovni tok:** 
-    1. Izvršavanje Git komadni
+* **Osnovni tok:**
+    - 1\. Izvršavanje Git komadni
         - 1.1. Komande koje se odnose na grane
-            - 1.1.1. Prevlačenjem poslednjeg čvora sa grane A na poslednji čvor grane B korisnik dobija ponudjena tri polja
+            - 1.1.1. Prevlačenjem poslednjeg čvora sa grane A na poslednji čvor grane B korisnik dobija ponudjena tri
+              polja
                 - 1.1.1.1. merge - realizuje se merge sa grane A na granu B
                 - 1.1.1.2. rebase - realizuje se rebase grana A i B na B
                 - 1.1.1.3. cancel - korak 1.
-            - 1.1.3. checkout -  kliklom na granu A, pozicioniramo se na A
+            - 1.1.3. checkout - kliklom na granu A, pozicioniramo se na A
         - 1.2. Komande koje se odnose na komit
-        - 1.3. 
+        - 1.3.
 
 * **Alternativni tokovi:**
-    * **A1:** 
+    * **A1:**
 
-* **Podtokovi:** 
-* **Specijalni zahtevi:** 
-* **Dodatne informacije:** 
+* **Podtokovi:**
+* **Specijalni zahtevi:**
+* **Dodatne informacije:**
 
 ```mermaid
 sequenceDiagram
