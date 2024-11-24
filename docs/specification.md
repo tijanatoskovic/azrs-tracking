@@ -126,8 +126,60 @@ classDiagram
 
 ### Otvaranje repozitorijuma
 
+* **Kratak opis:** Korisnik bira način otvaranja repozitorijuma iz glavnog prozora aplikacije.
+* **Akteri:** Korisnik
+* **Preduslovi:** Aplikacija je pokrenuta i prikazuje glavni prozor.
+* **Postuslovi:** Otvoren je repozitorijum.
+* **Osnovni tok:**
+
+    1. Korisnik bira dugme iz glavnog prozora.  
+        - 1.1. Ako je Korisnik odabrao dugme "Open":  
+            - 1.1.2. Prelazi se na slučaj upotrebe "Otvaranje postojećeg repozitorijuma".  
+        - 1.2. Ako je Korisnik odabrao dugme "Clone":  
+            - 1.2.1. Prelazi se na slučaj upotrebe "Kloniranje repozitorijuma".  
+        - 1.3. Ako je Korisnik odabrao dugme "New":  
+            - 1.3.1. Prelazi se na slučaj upotrebe "Kreiranje repozitorijuma". 
+
+* **Alternativni tokovi:** /
+* **Podtokovi:** /
+* **Specijalni zahtevi:** /
+* **Dodatne informacije:** /
+
 ```mermaid
 sequenceDiagram
+    actor Korisnik
+    participant MainWindow
+    participant QFileDialog
+    participant CloneDialog
+
+    activate Korisnik
+    Korisnik ->> MainWindow: 1. Izbor dugmeta
+    activate MainWindow
+
+    opt Dugme "Open"
+        MainWindow ->> QFileDialog: 2. Otvara se fajl dijalog
+        activate QFileDialog
+        QFileDialog -->> MainWindow: 3. Povratak na MainWindow
+        deactivate QFileDialog
+    end
+
+    opt Dugme "Clone"
+        MainWindow ->> CloneDialog: 4. Otvara se clone dijalog
+        activate CloneDialog
+        CloneDialog -->> MainWindow: 5. Povratak na MainWindow
+        deactivate CloneDialog
+    end
+
+    opt Dugme "New"
+        MainWindow ->> QFileDialog: 6. Otvara se fajl dijalog
+        activate QFileDialog
+        QFileDialog -->> MainWindow: 7. Povratak na MainWindow
+        deactivate QFileDialog
+    end
+
+    deactivate MainWindow
+    deactivate Korisnik
+
 ```
 
 ### Otvaranje postojećeg repozitorijuma
@@ -268,11 +320,52 @@ sequenceDiagram
 ```
 
 ### Prikazivanje repozitorijuma
+* **Kratak opis:** Aplikacija prikazuje prozor sa vizuelnom reprezentacijom repozitorijuma. Korisnik može da podešava repozitorijum i izvršava Git komande.
+* **Akteri:** Korisnik
+* **Preduslovi:** Otvoren repozitorijum.
+* **Postuslovi:** Dostupan je vizuelni prikaz repozitorijuma.
+* **Osnovni tok:** 
+
+    1. Aplikacija prikazuje prozor sa čije leve strane se nalaze fajlovi a desne Git stablo otvorenog repozitorijuma.
+    2. Ako Korisnik želi da izvršava Git komande:  
+        - 2.1. Prelazi se na slučaj upotrebe "Izvršavanje Git komandi". Po završetku prelazi se na korak 1.
+    3. Ako Korisnik želi da podešava repozitorijum:  
+        - 3.1. Prelazi se na slučaj upotrebe "Podešavanje repozitorijuma". Po završetku prelazi se na korak 1.
+
+* **Alternativni tokovi:** /
+* **Podtokovi:** /
+* **Specijalni zahtevi:** /
 
 ```mermaid
 sequenceDiagram
-```
+    actor Korisnik
+    participant MainWindow
+    participant GitViewWindow
+    participant RepoConfigWindow
 
+    activate Korisnik
+    Korisnik ->> MainWindow: 1. Otvaranje prozora za prikaz repozitorijuma
+    activate MainWindow
+    MainWindow ->> GitViewWindow: 2. Prikaz repozitorijuma
+    activate GitViewWindow
+    deactivate MainWindow
+
+    opt Korisnik želi da izvrši Git komandu
+        loop Izvrsavanje Git komandi
+            GitViewWindow ->> GitViewWindow: 3. Izvrsena Git komanda 
+        end
+    end
+
+    opt Korisnik želi da podešava repozitorijum
+        GitViewWindow ->> RepoConfigWindow: 4. Podesava se repozitorijum
+        activate RepoConfigWindow
+        RepoConfigWindow-->> GitViewWindow: 5. Podesen repozitorijum
+        deactivate RepoConfigWindow
+
+    end
+    deactivate GitViewWindow
+    deactivate Korisnik
+```
 ### Prikazivanje fajlova
 
 ```mermaid
