@@ -148,6 +148,39 @@ sequenceDiagram
 
 ### Kloniranje repozitorijuma
 
+* **Kratak opis:** Korisnik prosleđuje URL i putanju i aplikacija sa datog URL-a klonira repozitorijum na datu putanju.
+* **Akteri:** Korisnik
+* **Preduslov:** Korisnik je izabrao dugme "Clone".
+* **Postuslov:** Repozitorijum je kloniran sa prosleđenog URL-a na odgovarajuću putanju.
+* **Osnovni tok:**
+
+
+        1. Aplikacija prikazuje dijalog za unos URL-a sa kog se klonira repozitorijum i putanje na koju će se repozitorijum klonirati. 
+        2. Korisnik unosi URL u polje za unos.
+        3. Korisnik bira između dugmadi "Open", "Cancel" i "OK".
+            3.1. Ukoliko korisnik izabere dugme "Open", otvara se fajl dijalog za izbor putanje.
+                3.1.1. Korisnik bira putanju na koju želi da smesti klonirani repozitorijum.
+	            3.1.2. Izabrana putanja se ispisuje unutar polja za unos.
+	            3.1.3. Prelazi se na korak 3.
+            3.2. Ukoliko korisnik izabere dugme "Cancel":
+                3.2.1. Zatvara se dijalog za unos URL-a i putanje i aplikacija prikazuje glavni meni.
+                3.2.2. Prelazi se na slučaj upotrebe "Otvaranje repozitorijuma".
+            3.3. Ukoliko korisnik izabere dugme "OK":
+                3.3.1. Ukoliko su uneti neispravan URL ili putanja, obaveštava se korisnik.
+                    3.3.1.1. Aplikacija upozorava korisnika da ne može da klonira repozitorijum na datu putanju.
+                    3.3.1.2. Ukoliko korisnik izabere dugme "OK":
+                        3.3.1.2.1. Zatvara se prozor sa upozorenjem i aplikacija prikazuje glavni meni.
+                        3.3.1.2.2. Prelazi se na slučaj upotrebe "Otvaranje repozitorijuma".
+                3.3.2. Prelazi se na korak 4.
+        4. Prelazi se na slučaj upotrebe "Prikazivanje repozitorijuma".
+    
+    
+
+* **Alternativni tokovi:** /
+* **Podtokovi:** /
+* **Specijalni zahtevi:** Aplikacija je povezana na internet radi dohvatanja repozitorijuma sa udaljenog servera.
+* **Dodatne informacije:** /
+
 ```mermaid
 sequenceDiagram
 ```
