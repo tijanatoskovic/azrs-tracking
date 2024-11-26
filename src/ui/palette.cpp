@@ -1,0 +1,35 @@
+#include "palette.hpp"
+
+#include <QStyleHints>
+#include <QApplication>
+#include <QPalette>
+
+namespace dark {
+    constexpr auto background = QColor(53, 53, 53);
+    const auto light = background.lighter(150);
+    const auto dark = background.darker(150);
+    const auto mid = background.darker(130);
+    constexpr QColor black(25, 25, 25);
+
+    const QPalette palette(Qt::white, background, light, dark, mid, Qt::white, black);
+} // namespace dark
+
+namespace light {
+    constexpr auto background = QColor(239, 239, 239);
+    const auto light = background.lighter(150);
+    const auto dark = background.darker(150);
+    const auto mid = background.darker(130);
+
+    const QPalette palette(Qt::black, background, light, dark, mid, Qt::black, Qt::white);
+} // namespace light
+
+void palette::set() {
+    auto const scheme = QGuiApplication::styleHints()->colorScheme();
+    auto const palette = (scheme == Qt::ColorScheme::Dark) ? dark::palette : light::palette;
+    QApplication::setPalette(palette);
+}
+
+void palette::setup() {
+    set();
+    QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, set);
+}
