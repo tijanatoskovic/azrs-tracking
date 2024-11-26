@@ -1,4 +1,7 @@
 target_sources(GitMosaic PRIVATE
+        palette.hpp
+        palette.cpp
+
         MainWindow/MainWindow.cpp
         MainWindow/MainWindow.hpp
         MainWindow/MainWindow.ui
