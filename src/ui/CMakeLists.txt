@@ -14,4 +14,6 @@ target_sources(GitMosaic PRIVATE
         GitTreeScene/GitTreeScene.hpp
         GitTreeScene/GitTreeNode.cpp
         GitTreeScene/GitTreeNode.hpp
+        GitTreeScene/GitTreeLine.cpp
+        GitTreeScene/GitTreeLine.hpp
 )
