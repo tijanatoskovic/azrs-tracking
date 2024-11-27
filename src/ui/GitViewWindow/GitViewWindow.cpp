@@ -38,25 +38,27 @@ void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory
     for (const auto &file : directory.getFiles()) {
         git::File::Status status = file->getStatus();
 
-        QString statusText;
+        QBrush backgroundBrush;
 
         switch (status) {
             case git::File::Status::ADDED:
-                statusText = "[A] ";
+                backgroundBrush = QBrush(QColor(144, 238, 144), Qt::SolidPattern);
                 break;
             case git::File::Status::MODIFIED:
-                statusText = "[M] ";
+                backgroundBrush = QBrush(QColor(255, 127, 127),Qt::SolidPattern);
+                break;
+            case git::File::Status::CURRENT:
+                backgroundBrush = QBrush(Qt::white, Qt::SolidPattern);
                 break;
             case git::File::Status::IGNORED:
-                statusText = "[I] ";
+                backgroundBrush = QBrush(QColor(128, 128, 128), Qt::SolidPattern);
                 break;
-            default:
-                statusText = "";
         }
 
-        QString displayText = statusText + QString::fromStdString(file->getName());
+        QString displayText = QString::fromStdString(file->getName());
 
         QStandardItem *nameItem = new QStandardItem(displayText);
+        nameItem->setForeground(backgroundBrush);
         parentItem->appendRow(nameItem);
 
         if (const git::Directory *dir = dynamic_cast<const git::Directory *>(file.get())) {
