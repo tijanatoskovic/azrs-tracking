@@ -8,17 +8,19 @@
 
 GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     : QMainWindow(parent),
-      _gitTreeScene(this),
-      _mainWindow(nullptr),
       _repo(repoPath),
-      _model(this) {
+      _model(this),
+      _gitTreeScene(_repo, this),
+      _mainWindow(nullptr) {
     ui.setupUi(this);
 
     _gitTreeScene.setSceneRect(ui.gitGraphicsView->rect());
     ui.gitGraphicsView->setScene(&_gitTreeScene);
+    ui.gitGraphicsView->setRenderHint(QPainter::Antialiasing);
+    ui.gitGraphicsView->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     ui.gitFilesView->setModel(&_model);
 
-    git::Directory _currentDirectory = _repo.getDirectory();
+    const git::Directory &_currentDirectory = _repo.getDirectory();
 
     _model.setHorizontalHeaderLabels({QString::fromStdString(_currentDirectory.getName())});
     populateTree(_model.invisibleRootItem(), _currentDirectory);

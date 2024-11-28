@@ -2,10 +2,29 @@
 #define GITTREESCENE_HPP
 
 #include <QGraphicsScene>
+#include <set>
+
+#include "GitTreeLine.hpp"
+#include "GitTreeNode.hpp"
+#include "git/Repository/Repository.hpp"
 
 class GitTreeScene : public QGraphicsScene {
    public:
-    GitTreeScene(QObject *parent = nullptr);
+    explicit GitTreeScene(const git::Repository &repo, QObject *parent = nullptr);
+
+   private:
+    void addLines(const git::Commit *commit);
+    int nextX(const git::Commit *parent, bool fstChild);
+
+    const git::Repository &_repo;
+    std::vector<std::unique_ptr<GitTreeNode>> _nodes;
+    std::vector<std::unique_ptr<GitTreeLine>> _lines;
+
+    git::Commit::set _queue;
+    std::map<std::string, int> _nodeX;
+    std::map<std::string, int> _nodeY;
+    std::set<int> _returnedX;
+    int _nodeNum = 0;
 };
 
 #endif  // GITTREESCENE_HPP

@@ -5,8 +5,6 @@
 #include <QFormLayout>
 #include <QInputDialog>
 #include <QLabel>
-#include <QFormLayout>
-#include <QDialogButtonBox>
 #include <QMessageBox>
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), _gitViewWindow(nullptr) {
@@ -33,7 +31,7 @@ void MainWindow::open() {
 
     try {
         openNewWindow(repoPath.toStdString());
-    } catch(const std::runtime_error &e) {
+    } catch (const std::runtime_error &e) {
         QMessageBox::critical(this, tr("Error"), e.what());
     }
 }
@@ -82,9 +80,10 @@ void MainWindow::clone() {
     }
 
     try {
-        auto path = git::Repository::cloneRepository(leUrl.text().toStdString(), lePath.text().toStdString());
+        auto path = git::Repository::cloneRepository(leUrl.text().toStdString(),
+                                                     lePath.text().toStdString());
         openNewWindow(path);
-    } catch(const std::runtime_error &e) {
+    } catch (const std::runtime_error &e) {
         QMessageBox::critical(this, tr("Error"), e.what());
     }
 }
@@ -100,7 +99,7 @@ void MainWindow::newRepo() {
     try {
         auto path = git::Repository::newRepository(repoPath.toStdString());
         openNewWindow(path);
-    } catch(const std::runtime_error &e) {
+    } catch (const std::runtime_error &e) {
         QMessageBox::critical(this, tr("Error"), e.what());
     }
 }

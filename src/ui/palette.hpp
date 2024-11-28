@@ -4,6 +4,6 @@
 namespace palette {
     void set();
     void setup();
-} // namespace palette
+}  // namespace palette
 
-#endif //PALETTE_HPP
+#endif  // PALETTE_HPP

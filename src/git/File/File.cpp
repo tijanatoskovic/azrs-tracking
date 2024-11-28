@@ -3,18 +3,17 @@
 #include "git/Repository/Repository.hpp"
 
 git::File::File(const std::string& path, Repository* repo)
-    : _path(canonical(std::filesystem::path(path))), _repo(repo) {
-}
+    : _path(canonical(std::filesystem::path(path))), _repo(repo) {}
 
-const std::string git::File::getPath() const {
+std::string git::File::getPath() const {
     return _path;
 }
 
-const std::string git::File::getName() const {
+std::string git::File::getName() const {
     return _path.filename();
 }
 
-const std::string git::File::getParent() const {
+std::string git::File::getParent() const {
     return _path.parent_path();
 }
 

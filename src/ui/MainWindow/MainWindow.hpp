@@ -1,8 +1,6 @@
 #ifndef MAINWINDOW_HPP
 #define MAINWINDOW_HPP
 
-#include <QMainWindow>
-
 #include "ui/GitViewWindow/GitViewWindow.hpp"
 #include "ui_MainWindow.h"
 

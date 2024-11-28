@@ -3,7 +3,6 @@
 
 #include <git2.h>
 
-#include <string>
 #include <vector>
 
 #include "git/Commit/Commit.hpp"
@@ -17,27 +16,27 @@ namespace git {
 
        public:
         Branch(const Branch &other);
-        Branch(const Branch &other, Repository &repo);
-        Branch(const Branch &&other);
-        Branch(const Branch &&other, Repository &repo);
+        Branch(const Branch &other, Repository *repo);
+        Branch(Branch &&other) noexcept;
+        Branch(Branch &&other, Repository *repo);
 
         ~Branch();
 
         Branch &operator=(const Branch &other);
-        Branch &operator=(const Branch &&other);
+        Branch &operator=(Branch &&other) noexcept;
 
-        std::shared_ptr<git::Commit> getLastCommit() const;
+        [[nodiscard]] Commit *getLastCommit() const;
 
-        static std::vector<std::shared_ptr<Branch>> getAllBranches(Repository &repo);
+        static std::vector<std::unique_ptr<Branch>> getAllBranches(Repository *repo);
 
        private:
         git_reference *_branch;
-        Repository &_repo;
-        std::shared_ptr<Commit> _lastCommit;
+        Repository *_repo;
+        Commit *_lastCommit;
 
-        Branch(git_reference *branch, Repository &repo);
+        Branch(git_reference *branch, Repository *repo);
 
-        static std::shared_ptr<Branch> create(git_reference *branch, Repository &repo);
+        static std::unique_ptr<Branch> create(git_reference *branch, Repository *repo);
     };
 }  // namespace git
 
