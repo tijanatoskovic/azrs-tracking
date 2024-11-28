@@ -6,13 +6,13 @@ namespace {
     constexpr int r = 10;
 }
 
-GitTreeNode::GitTreeNode(std::shared_ptr<git::Commit> commit, int x, int y, QGraphicsItem *parent)
-    : QGraphicsEllipseItem(x-(r/2), y-(r/2), r, r, parent), _commit(commit), _x(x), _y(y) {
+GitTreeNode::GitTreeNode(git::Commit *commit, const int x, const int y, QGraphicsItem *parent)
+    : QGraphicsEllipseItem(x - (r / 2), y - (r / 2), r, r, parent), _commit(commit), _x(x), _y(y) {
     setPen(Qt::NoPen);
     setBrush(Qt::green);
 }
 
-GitTreeNode::GitTreeNode(GitTreeNode &other)
+GitTreeNode::GitTreeNode(const GitTreeNode &other)
     : QGraphicsEllipseItem(other._x, other._y, r, r, other.parentItem()),
       _x(other._x),
       _y(other._y) {
@@ -20,7 +20,7 @@ GitTreeNode::GitTreeNode(GitTreeNode &other)
     setBrush(Qt::green);
 }
 
-GitTreeNode::GitTreeNode(GitTreeNode &&other)
+GitTreeNode::GitTreeNode(GitTreeNode &&other) noexcept
     : QGraphicsEllipseItem(other._x, other._y, r, r, other.parentItem()),
       _x(other._x),
       _y(other._y) {
@@ -28,7 +28,7 @@ GitTreeNode::GitTreeNode(GitTreeNode &&other)
     setBrush(Qt::green);
 }
 
-std::shared_ptr<git::Commit> GitTreeNode::getCommit() const {
+git::Commit *GitTreeNode::getCommit() const {
     return _commit;
 }
 

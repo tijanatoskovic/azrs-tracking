@@ -20,7 +20,7 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     ui.gitGraphicsView->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     ui.gitFilesView->setModel(&_model);
 
-    git::Directory _currentDirectory = _repo.getDirectory();
+    const git::Directory &_currentDirectory = _repo.getDirectory();
 
     _model.setHorizontalHeaderLabels({QString::fromStdString(_currentDirectory.getName())});
     populateTree(_model.invisibleRootItem(), _currentDirectory);
@@ -45,7 +45,7 @@ void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory
                 backgroundBrush = QBrush(QColor(144, 238, 144), Qt::SolidPattern);
                 break;
             case git::File::Status::MODIFIED:
-                backgroundBrush = QBrush(QColor(255, 127, 127),Qt::SolidPattern);
+                backgroundBrush = QBrush(QColor(255, 127, 127), Qt::SolidPattern);
                 break;
             case git::File::Status::CURRENT:
                 backgroundBrush = QBrush(Qt::white, Qt::SolidPattern);

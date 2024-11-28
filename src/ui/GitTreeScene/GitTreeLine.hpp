@@ -1,17 +1,16 @@
 #ifndef GITTREELINE_HPP
 #define GITTREELINE_HPP
 
-
 #include <QGraphicsItem>
 
 class GitTreeLine : public QGraphicsPathItem {
-public:
+   public:
     GitTreeLine(QPoint p1, QPoint p2, QGraphicsItem *parent = nullptr);
     GitTreeLine(int x1, int y1, int x2, int y2, QGraphicsItem *parent = nullptr);
-private:
+
+   private:
     QPoint _p1;
     QPoint _p2;
 };
 
-
-#endif //GITTREELINE_HPP
+#endif  // GITTREELINE_HPP
