@@ -4,20 +4,21 @@
 #include <chrono>
 #include <stdexcept>
 
+bool git::Commit::Comparator::operator()(const Commit *lhs, const Commit *rhs) const {
+    return *lhs < *rhs;
+}
+
 git::Commit::Commit(git_commit *commit) : _commit(commit) {
-    if (!_commit) {
+    if (_commit == nullptr) {
         throw std::invalid_argument("Error! Commit pointer cannot be null.");
     }
 }
+
 bool git::Commit::operator<(const git::Commit &other) const {
-    std::chrono::system_clock::time_point timestamp = getTimestamp();
-    std::chrono::system_clock::time_point otherTimestamp = other.getTimestamp();
+    const std::chrono::system_clock::time_point timestamp      = getTimestamp();
+    const std::chrono::system_clock::time_point otherTimestamp = other.getTimestamp();
 
-    if (timestamp != otherTimestamp) {
-        return timestamp < otherTimestamp;
-    }
-
-    return getHash() < getHash(other._commit);
+    return timestamp < otherTimestamp;
 }
 
 git::Commit::~Commit() {
@@ -28,15 +29,15 @@ std::string git::Commit::getHash() const {
     return getHash(_commit);
 }
 
-std::shared_ptr<git::Commit> git::Commit::create(git_commit *commit, git::Repository &repo) {
+git::Commit *git::Commit::create(git_commit *commit, Repository *repo) {
     std::string _hash = getHash(commit);
-    if (repo._allCommits.find(_hash) != repo._allCommits.end()) {
+    if (repo->_allCommits.contains(_hash)) {
         git_commit_free(commit);
-        return repo._allCommits[_hash];
+        return repo->_allCommits[_hash].get();
     }
 
-    auto newCommit          = std::shared_ptr<Commit>(new Commit(commit));
-    repo._allCommits[_hash] = newCommit;
+    auto *newCommit          = new Commit(commit);
+    repo->_allCommits[_hash] = std::unique_ptr<Commit>(newCommit);
 
     size_t parentCount = git_commit_parentcount(commit);
     for (size_t i = 0; i < parentCount; ++i) {
@@ -46,44 +47,44 @@ std::shared_ptr<git::Commit> git::Commit::create(git_commit *commit, git::Reposi
         }
 
         auto parentCommit = create(parent, repo);
-        newCommit->_parents.push_back(parentCommit);
-        parentCommit->_children.push_back(newCommit);
+        newCommit->_parents.insert(parentCommit);
+        parentCommit->_children.insert(newCommit);
     }
 
     if (parentCount == 0) {
-        repo._initialCommit = newCommit;
+        repo->_initialCommit = newCommit;
     }
 
     return newCommit;
 }
 
-std::string git::Commit::getHash(git_commit *commit) {
-    char oidStr[GIT_OID_HEXSZ + 1];
-    git_oid_tostr(oidStr, sizeof(oidStr), git_commit_id(commit));
+std::string git::Commit::getHash(const git_commit *commit) {
+    std::array<char, GIT_OID_HEXSZ + 1> oidStr;
+    git_oid_tostr(oidStr.data(), sizeof(oidStr), git_commit_id(commit));
 
-    return std::string(oidStr);
+    return {oidStr.data()};
 }
 
-std::vector<std::weak_ptr<git::Commit>> git::Commit::getChildren() const {
+git::Commit::set git::Commit::getChildren() const {
     return _children;
 }
 
-std::vector<std::weak_ptr<git::Commit>> git::Commit::getParents() const {
+git::Commit::set git::Commit::getParents() const {
     return _parents;
 }
 
 std::chrono::system_clock::time_point git::Commit::getTimestamp() const {
     git_time_t time = git_commit_time(_commit);
-    return std::chrono::system_clock::from_time_t(static_cast<std::time_t>(time));
+    return std::chrono::system_clock::from_time_t(time);
 }
 
 git::Author git::Commit::getAuthor() const {
     const git_signature *author = git_commit_author(_commit);
-    return git::Author(author->name, author->email);
+    return {author->name, author->email};
 }
 
 std::string git::Commit::getMessage() const {
     const char *message = git_commit_message(_commit);
 
-    return std::string(message); 
+    return {message};
 }

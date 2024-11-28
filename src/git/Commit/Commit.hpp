@@ -4,18 +4,16 @@
 #include <git2.h>
 
 #include <chrono>
-#include <memory>
+#include <set>
 #include <string>
-#include <unordered_map>
-#include <vector>
 
 #include "git/Author/Author.hpp"
-#include "git/Branch/Branch.hpp"
 #include "git/Repository/Repository.hpp"
 
 namespace git {
     class Branch;
     class Repository;
+
     class Commit {
         friend class Branch;
 
@@ -29,23 +27,28 @@ namespace git {
         Commit &operator=(const Commit &&other) = delete;
         bool operator<(const Commit &other) const;
 
-        std::string getHash() const;
-        std::vector<std::weak_ptr<Commit>> getChildren() const;
-        std::vector<std::weak_ptr<Commit>> getParents() const;
-        std::chrono::system_clock::time_point getTimestamp() const;
-        git::Author getAuthor() const;
-        std::string getMessage() const;
+        struct Comparator {
+            bool operator ()(const Commit* lhs, const Commit* rhs) const;
+        };
+        using set = std::set<Commit *, Comparator>;
+
+        [[nodiscard]] std::string getHash() const;
+        [[nodiscard]] set getChildren() const;
+        [[nodiscard]] set getParents() const;
+        [[nodiscard]] std::chrono::system_clock::time_point getTimestamp() const;
+        [[nodiscard]] Author getAuthor() const;
+        [[nodiscard]] std::string getMessage() const;
 
        private:
         git_commit *_commit;
 
-        std::vector<std::weak_ptr<Commit>> _parents;
-        std::vector<std::weak_ptr<Commit>> _children;
+        set _parents;
+        set _children;
 
-        Commit(git_commit *commit);
+        explicit Commit(git_commit *commit);
 
-        static std::shared_ptr<Commit> create(git_commit *commit, git::Repository &repo);
-        static std::string getHash(git_commit *commit);
+        static Commit *create(git_commit *commit, Repository *repo);
+        static std::string getHash(const git_commit *commit);
     };
 }  // namespace git
 
