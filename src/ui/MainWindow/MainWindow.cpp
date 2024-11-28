@@ -6,6 +6,7 @@
 #include <QInputDialog>
 #include <QLabel>
 #include <QMessageBox>
+
 #include "ui_CloneDialog.h"
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), _gitViewWindow(nullptr) {
@@ -42,7 +43,6 @@ void MainWindow::clone() {
     Ui::CloneDialog dialogUi;
     dialogUi.setupUi(&cloneDialog);
 
-
     connect(dialogUi.pbOpen, &QPushButton::clicked, [this, &dialogUi]() {
         QString repoPath = QFileDialog::getExistingDirectory(
             this, tr("New Repository..."), QDir::homePath(),
@@ -62,8 +62,8 @@ void MainWindow::clone() {
     }
 
     try {
-        auto path = git::Repository::cloneRepository(leUrl.text().toStdString(),
-                                                     lePath.text().toStdString());
+        auto path = git::Repository::cloneRepository(dialogUi.leUrl->text().toStdString(),
+                                                     dialogUi.lePath->text().toStdString());
         openNewWindow(path);
     } catch (const std::runtime_error &e) {
         QMessageBox::critical(this, tr("Error"), e.what());
