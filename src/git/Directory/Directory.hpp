@@ -12,7 +12,7 @@ namespace git {
     class Directory : public File {
        public:
         Directory(const std::string& dirPath, Repository* repo);
-        const std::vector<std::shared_ptr<File>>& getFiles() const;
+        const std::vector<std::unique_ptr<File>>& getFiles() const;
 
         Status getStatus() const override;
 
@@ -21,7 +21,7 @@ namespace git {
             return 1;
         }
 
-        std::vector<std::shared_ptr<File>> _files;
+        std::vector<std::unique_ptr<File>> _files;
     };
 }  // namespace git
 

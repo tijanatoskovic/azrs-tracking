@@ -17,30 +17,30 @@ namespace git {
     class File;
     class Repository {
        public:
-        Repository(const std::string &path);
-        Repository(const Repository &other);
-        Repository(const Repository &&other);
+        explicit Repository(const std::string &path);
+        Repository(const Repository &other) = delete;
+        Repository(Repository &&other) noexcept;
 
         ~Repository();
 
-        Repository &operator=(const Repository &other);
-        Repository &operator=(const Repository &&other);
+        Repository &operator=(const Repository &other) = delete;
+        Repository &operator=(Repository &&other) noexcept;
 
         static std::string cloneRepository(const std::string &url, const std::string &path);
         static std::string newRepository(const std::string &path);
 
         const Directory &getDirectory() const;
-        const std::vector<std::shared_ptr<git::Branch>> &getBranches() const;
-        const std::shared_ptr<Commit> &getInitialCommit() const;
+        const std::vector<std::unique_ptr<Branch>> &getBranches() const;
+        Commit *getInitialCommit() const;
 
         friend class Branch;
 
        private:
         git_repository *_repo;
         Directory _dir;
-        std::vector<std::shared_ptr<git::Branch>> _branches;
-        std::shared_ptr<Commit> _initialCommit;
-        std::unordered_map<std::string, std::shared_ptr<Commit>> _allCommits;
+        std::vector<std::unique_ptr<Branch>> _branches;
+        Commit *_initialCommit;
+        std::unordered_map<std::string, std::unique_ptr<Commit>> _allCommits;
 
         friend class Commit;
         friend class File;
