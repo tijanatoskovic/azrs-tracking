@@ -6,6 +6,7 @@
 #include <QInputDialog>
 #include <QLabel>
 #include <QMessageBox>
+#include "ui_CloneDialog.h"
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), _gitViewWindow(nullptr) {
     ui.setupUi(this);
@@ -37,31 +38,12 @@ void MainWindow::open() {
 }
 
 void MainWindow::clone() {
-    QDialog openDialog = QDialog(this);
-    QVBoxLayout qvBoxLayout(&openDialog);
-    QLineEdit leUrl;
-    QLineEdit lePath;
-    QPushButton pbOpen(tr("Open"));
-    QHBoxLayout qhBoxLayout;
-    QDialogButtonBox btns(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    QDialog cloneDialog = QDialog(this);
+    Ui::CloneDialog dialogUi;
+    dialogUi.setupUi(&cloneDialog);
 
-    openDialog.setMinimumSize(400, 250);
 
-    qvBoxLayout.addStretch();
-    qvBoxLayout.addWidget(new QLabel(tr("URL:")));
-    qvBoxLayout.addWidget(&leUrl);
-    qvBoxLayout.addWidget(new QLabel(tr("Path:")));
-    qvBoxLayout.addLayout(&qhBoxLayout);
-
-    qhBoxLayout.addWidget(&lePath);
-    qhBoxLayout.addWidget(&pbOpen);
-    qhBoxLayout.setContentsMargins(0, 0, 0, 20);
-    qvBoxLayout.addStretch();
-    qvBoxLayout.addWidget(&btns);
-
-    connect(&btns, &QDialogButtonBox::accepted, &openDialog, &QDialog::accept);
-    connect(&btns, &QDialogButtonBox::rejected, &openDialog, &QDialog::reject);
-    connect(&pbOpen, &QPushButton::clicked, [this, &lePath]() {
+    connect(dialogUi.pbOpen, &QPushButton::clicked, [this, &dialogUi]() {
         QString repoPath = QFileDialog::getExistingDirectory(
             this, tr("New Repository..."), QDir::homePath(),
             QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
@@ -69,11 +51,11 @@ void MainWindow::clone() {
             return;
         }
 
-        lePath.setText(repoPath);
+        dialogUi.lePath->setText(repoPath);
     });
 
-    openDialog.exec();
-    bool ok = openDialog.result() == QDialog::Accepted;
+    cloneDialog.exec();
+    bool ok = cloneDialog.result() == QDialog::Accepted;
 
     if (!ok) {
         return;

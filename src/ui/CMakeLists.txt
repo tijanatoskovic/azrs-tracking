@@ -5,6 +5,7 @@ target_sources(GitMosaic PRIVATE
         MainWindow/MainWindow.cpp
         MainWindow/MainWindow.hpp
         MainWindow/MainWindow.ui
+        MainWindow/CloneDialog.ui
 
         GitViewWindow/GitViewWindow.hpp
         GitViewWindow/GitViewWindow.cpp
