@@ -1,5 +1,6 @@
 #include <QTranslator>
 
+#include "ui/palette.hpp"
 #include "git/git.hpp"
 #include "ui/MainWindow/MainWindow.hpp"
 #include "ui/palette.hpp"
