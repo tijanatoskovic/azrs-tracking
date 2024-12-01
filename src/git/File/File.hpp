@@ -5,6 +5,7 @@
 
 #include <filesystem>
 #include <string>
+#include <unordered_map>
 
 namespace git {
     class Repository;
@@ -22,7 +23,9 @@ namespace git {
 
         bool operator<(const File &other) const;
 
-        virtual Status getStatus() const;
+        Status getStatus() const;
+
+        static std::unordered_map<std::string, git::File::Status> getFilesStatus(Repository * repo);
 
        private:
         virtual int priority() const {
