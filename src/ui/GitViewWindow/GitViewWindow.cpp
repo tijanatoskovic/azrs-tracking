@@ -39,7 +39,7 @@ QBrush GitViewWindow::textBrush(git::File::Status status) const {
         case git::File::Status::ADDED:
             return QBrush(QColor(144, 238, 144), Qt::SolidPattern);
         case git::File::Status::MODIFIED:
-            return QBrush(QColor(255, 140, 0),Qt::SolidPattern);
+            return QBrush(QColor(255, 140, 0), Qt::SolidPattern);
         case git::File::Status::CURRENT:
             return QBrush(Qt::white, Qt::SolidPattern);
         case git::File::Status::IGNORED:
@@ -47,13 +47,14 @@ QBrush GitViewWindow::textBrush(git::File::Status status) const {
     }
 }
 
-git::File::Status GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory &directory) {
+git::File::Status GitViewWindow::populateTree(QStandardItem *parentItem,
+                                              const git::Directory &directory) {
     git::File::Status directoryStatus = git::File::Status::CURRENT;
 
     for (const auto &file : directory.getFiles()) {
         git::File::Status status = file->getStatus();
-        QBrush backgroundBrush = textBrush(status);
-        QString displayText = QString::fromStdString(file->getName());
+        QBrush backgroundBrush   = textBrush(status);
+        QString displayText      = QString::fromStdString(file->getName());
 
         QStandardItem *nameItem = new QStandardItem(displayText);
         nameItem->setForeground(backgroundBrush);
@@ -71,7 +72,8 @@ git::File::Status GitViewWindow::populateTree(QStandardItem *parentItem, const g
     return directoryStatus;
 }
 
-git::File::Status GitViewWindow::combineStatus(git::File::Status current, git::File::Status child) const {
+git::File::Status GitViewWindow::combineStatus(git::File::Status current,
+                                               git::File::Status child) const {
     if (current == git::File::Status::MODIFIED || child == git::File::Status::MODIFIED) {
         return git::File::Status::MODIFIED;
     }

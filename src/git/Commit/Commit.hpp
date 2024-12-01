@@ -28,7 +28,7 @@ namespace git {
         bool operator<(const Commit &other) const;
 
         struct Comparator {
-            bool operator ()(const Commit* lhs, const Commit* rhs) const;
+            bool operator()(const Commit *lhs, const Commit *rhs) const;
         };
         using set = std::set<Commit *, Comparator>;
 

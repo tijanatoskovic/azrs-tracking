@@ -1,7 +1,7 @@
 #include "Branch.hpp"
 
-#include <stdexcept>
 #include <iostream>
+#include <stdexcept>
 
 git::Branch::Branch(git_reference* branch, Repository* repo) : _branch(branch), _repo(repo) {
     git_object* commit = nullptr;
@@ -86,7 +86,7 @@ std::unique_ptr<git::Branch> git::Branch::create(git_reference* branch, Reposito
     return std::unique_ptr<Branch>(new Branch(branch, repo));
 }
 
-git::Repository *git::Branch::getRepository() const {
+git::Repository* git::Branch::getRepository() const {
     return _repo;
 }
 
@@ -100,18 +100,20 @@ void git::Branch::checkout(const git::Branch* targetBranch) {
         throw std::invalid_argument("Target branch reference is null.");
     }
 
-    //azuriranje HEAD na novu granu
-    int error = git_repository_set_head(this->getRepository()->_repo, git_reference_name(branchRef));
+    // azuriranje HEAD na novu granu
+    int error =
+        git_repository_set_head(this->getRepository()->_repo, git_reference_name(branchRef));
     if (error != 0) {
-        throw std::runtime_error("Could not update HEAD to target branch: " + std::string(git_error_last()->message));
+        throw std::runtime_error("Could not update HEAD to target branch: " +
+                                 std::string(git_error_last()->message));
     }
 
     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
-    opts.checkout_strategy = GIT_CHECKOUT_SAFE;
+    opts.checkout_strategy    = GIT_CHECKOUT_SAFE;
 
-    //prebacivanje radnog direktorijuma
+    // prebacivanje radnog direktorijuma
     error = git_checkout_head(this->getRepository()->_repo, &opts);
     if (error != 0) {
-            throw std::runtime_error("Checkout failed: " + std::string(git_error_last()->message));
+        throw std::runtime_error("Checkout failed: " + std::string(git_error_last()->message));
     }
 }

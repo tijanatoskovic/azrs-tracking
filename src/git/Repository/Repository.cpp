@@ -61,11 +61,11 @@ std::string git::Repository::newRepository(const std::string &path) {
 }
 
 void git::Repository::commit(const std::string &message, const Author &author) {
-    git_index *index = nullptr;
-    git_tree *tree = nullptr;
-    git_signature *signature = nullptr;
-    git_reference* headReference = nullptr;
-    git_commit* parent = nullptr;
+    git_index *index             = nullptr;
+    git_tree *tree               = nullptr;
+    git_signature *signature     = nullptr;
+    git_reference *headReference = nullptr;
+    git_commit *parent           = nullptr;
     git_oid treeId, commitId;
 
     if (git_repository_index(&index, _repo) != 0) {
@@ -80,36 +80,28 @@ void git::Repository::commit(const std::string &message, const Author &author) {
         throw std::runtime_error("Error! Failed to retrieve the index of a repository");
     }
 
-    if (git_signature_new(&signature, author.getName().c_str(), author.getEmail().c_str(), time(nullptr), 0) != 0) {
+    if (git_signature_new(&signature, author.getName().c_str(), author.getEmail().c_str(),
+                          time(nullptr), 0) != 0) {
         throw std::runtime_error("Error! Failed to create a new author");
     }
 
-    int error = git_repository_head(&headReference, _repo);
-    git_object* headCommit = nullptr;
+    int error              = git_repository_head(&headReference, _repo);
+    git_object *headCommit = nullptr;
 
     if (error == 0) {
         error = git_reference_peel(&headCommit, headReference, GIT_OBJECT_COMMIT);
         if (error != 0) {
             throw std::runtime_error("Error peeling HEAD to commit\n");
         }
-        parent = reinterpret_cast<git_commit*>(headCommit);
+        parent = reinterpret_cast<git_commit *>(headCommit);
     } else if (error == GIT_ENOTFOUND) {
         throw std::runtime_error("Creating the first commit (no parent)\n");
     } else {
         throw std::runtime_error("Error getting HEAD reference\n");
-
     }
 
-    if (git_commit_create_v(&commitId,
-                            _repo,
-                            std::string("HEAD").c_str(),
-                            signature,
-                            signature,
-                            nullptr,
-                            message.c_str(),
-                            tree,
-                            parent ? 1 : 0,
-                            parent) != 0) {
+    if (git_commit_create_v(&commitId, _repo, std::string("HEAD").c_str(), signature, signature,
+                            nullptr, message.c_str(), tree, parent ? 1 : 0, parent) != 0) {
         throw std::runtime_error("Error creating a new commit\n");
     }
 
@@ -122,13 +114,13 @@ void git::Repository::commit(const std::string &message, const Author &author) {
     _branches = Branch::getAllBranches(this);
 }
 
-void git::Repository::addBranch(const std::string& branchName) {
-    git_reference* branch = nullptr;
-  
-    git_object* lastObjectOnCurrentBranch = nullptr;
-    git_commit* lastCommit = nullptr;
+void git::Repository::addBranch(const std::string &branchName) {
+    git_reference *branch = nullptr;
 
-    git_reference* head = nullptr;
+    git_object *lastObjectOnCurrentBranch = nullptr;
+    git_commit *lastCommit                = nullptr;
+
+    git_reference *head = nullptr;
 
     if (git_repository_head(&head, _repo) != 0) {
         throw std::runtime_error("Failed to retrieve HEAD");
@@ -139,8 +131,8 @@ void git::Repository::addBranch(const std::string& branchName) {
         throw std::runtime_error("Error finding last commit on current branch.");
     }
     git_reference_free(head);
-    
-    lastCommit = reinterpret_cast<git_commit*>(lastObjectOnCurrentBranch);
+
+    lastCommit = reinterpret_cast<git_commit *>(lastObjectOnCurrentBranch);
 
     if (git_branch_create(&branch, _repo, branchName.c_str(), lastCommit, 0) != 0) {
         git_commit_free(lastCommit);

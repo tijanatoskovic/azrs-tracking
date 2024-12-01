@@ -35,7 +35,7 @@ GitTreeScene::GitTreeScene(const git::Repository &repo, QObject *parent)
         bool fstChild = true;
         auto children = currNode->getChildren();
         for (auto childIt = children.rbegin(); childIt != children.rend(); childIt++) {
-            auto child = *childIt;
+            auto child       = *childIt;
             auto childHash   = child->getHash();
             const int childX = nextX(currNode, fstChild);
 
