@@ -4,6 +4,7 @@
 #include <git2.h>
 
 #include <vector>
+#include <memory>
 
 #include "git/Commit/Commit.hpp"
 #include "git/Repository/Repository.hpp"
