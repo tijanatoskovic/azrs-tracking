@@ -29,6 +29,10 @@ namespace git {
 
         static std::vector<std::unique_ptr<Branch>> getAllBranches(Repository *repo);
 
+        Repository *getRepository() const;
+        git_reference *getBranchRef() const;
+        void checkout(const git::Branch* targetBranch);
+
        private:
         git_reference *_branch;
         Repository *_repo;
