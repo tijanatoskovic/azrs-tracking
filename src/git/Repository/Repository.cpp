@@ -122,6 +122,37 @@ void git::Repository::commit(const std::string &message, const Author &author) {
     _branches = Branch::getAllBranches(this);
 }
 
+void git::Repository::addBranch(const std::string& branchName) {
+    git_reference* branch = nullptr;
+  
+    git_object* lastObjectOnCurrentBranch = nullptr;
+    git_commit* lastCommit = nullptr;
+
+    git_reference* head = nullptr;
+
+    if (git_repository_head(&head, _repo) != 0) {
+        throw std::runtime_error("Failed to retrieve HEAD");
+    }
+
+    if (git_reference_peel(&lastObjectOnCurrentBranch, head, GIT_OBJECT_COMMIT) != 0) {
+        git_reference_free(head);
+        throw std::runtime_error("Error finding last commit on current branch.");
+    }
+    git_reference_free(head);
+    
+    lastCommit = reinterpret_cast<git_commit*>(lastObjectOnCurrentBranch);
+
+    if (git_branch_create(&branch, _repo, branchName.c_str(), lastCommit, 0) != 0) {
+        git_commit_free(lastCommit);
+        throw std::runtime_error("Failed to create new branch");
+    }
+
+    git_commit_free(lastCommit);
+    git_reference_free(branch);
+
+    _branches = Branch::getAllBranches(this);
+}
+
 const git::Directory &git::Repository::getDirectory() const {
     return this->_dir;
 }
