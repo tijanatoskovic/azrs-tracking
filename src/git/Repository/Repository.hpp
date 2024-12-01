@@ -28,6 +28,7 @@ namespace git {
 
         static std::string cloneRepository(const std::string &url, const std::string &path);
         static std::string newRepository(const std::string &path);
+        void commit(const std::string &message, const Author &author);
 
         const Directory &getDirectory() const;
         const std::vector<std::unique_ptr<Branch>> &getBranches() const;
