@@ -21,6 +21,9 @@ class GitTreeNode : public QGraphicsEllipseItem {
 
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
 
+    void hoverEnterEvent(QGraphicsSceneHoverEvent *event);
+    void hoverLeaveEvent(QGraphicsSceneHoverEvent *event);
+
    private:
     git::Commit *_commit;
     int _x = 0, _y = 0;

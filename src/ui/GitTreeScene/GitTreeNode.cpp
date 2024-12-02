@@ -1,6 +1,11 @@
 #include "GitTreeNode.hpp"
+#include "git/Author/Author.hpp"
 
 #include <QPainter>
+#include <QGraphicsSceneHoverEvent>
+#include <QToolTip>
+#include <QString>
+
 
 namespace {
     constexpr int r = 10;
@@ -10,6 +15,7 @@ GitTreeNode::GitTreeNode(git::Commit *commit, const int x, const int y, QGraphic
     : QGraphicsEllipseItem(x - (r / 2), y - (r / 2), r, r, parent), _commit(commit), _x(x), _y(y) {
     setPen(Qt::NoPen);
     setBrush(Qt::green);
+    setAcceptHoverEvents(true);
 }
 
 GitTreeNode::GitTreeNode(const GitTreeNode &other)
@@ -43,3 +49,21 @@ void GitTreeNode::paint(QPainter *painter, const QStyleOptionGraphicsItem *optio
                         QWidget *widget) {
     QGraphicsEllipseItem::paint(painter, option, widget);
 }
+
+void GitTreeNode::hoverEnterEvent(QGraphicsSceneHoverEvent *event) {
+    git::Author author = _commit->getAuthor();
+    QString authorInfo = QString("Author: %1\nEmail: %2")
+                             .arg(QString::fromStdString(author.getName()))
+                             .arg(QString::fromStdString(author.getEmail()));
+
+    QToolTip::showText(event->screenPos(), authorInfo);
+    QToolTip::setFont(QFont("Arial", 12));
+    QToolTip::setPalette(QPalette(Qt::white, Qt::black));
+    QGraphicsEllipseItem::hoverEnterEvent(event);
+}
+
+void GitTreeNode::hoverLeaveEvent(QGraphicsSceneHoverEvent *event) {
+    QToolTip::hideText();
+    QGraphicsEllipseItem::hoverLeaveEvent(event);
+}
+

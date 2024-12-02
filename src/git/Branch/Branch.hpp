@@ -3,8 +3,8 @@
 
 #include <git2.h>
 
-#include <vector>
 #include <memory>
+#include <vector>
 
 #include "git/Commit/Commit.hpp"
 #include "git/Repository/Repository.hpp"
@@ -31,8 +31,7 @@ namespace git {
         static std::vector<std::unique_ptr<Branch>> getAllBranches(Repository *repo);
 
         Repository *getRepository() const;
-        git_reference *getBranchRef() const;
-        void checkout(const git::Branch* targetBranch);
+        void checkout(const git::Branch *targetBranch);
 
        private:
         git_reference *_branch;
