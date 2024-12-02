@@ -188,9 +188,7 @@ void git::Repository::updateFileStatus() {
                                           GIT_STATUS_WT_RENAMED | GIT_STATUS_WT_UNREADABLE |
                                           GIT_STATUS_IGNORED | GIT_STATUS_CONFLICTED;
 
-            if (status & GIT_STATUS_IGNORED) {
-                _statuses[canonical] = File::Status::IGNORED;
-            } else if (status & MODIFIED) {
+            if (status & MODIFIED) {
                 _statuses[canonical] = File::Status::MODIFIED;
             } else if (status & ADDED) {
                 _statuses[canonical] = File::Status::ADDED;

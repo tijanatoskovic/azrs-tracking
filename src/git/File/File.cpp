@@ -20,8 +20,16 @@ std::string git::File::getParent() const {
 }
 
 git::File::Status git::File::getStatus() const {
-    auto statuses = _repo->getFileStatus();
+    int isIgnored = 0;
+    if (git_ignore_path_is_ignored(&isIgnored, _repo->_repo, _path.c_str()) != 0) {
+        throw std::runtime_error("Error checking if file is ignored.");
+    }
 
+    if (isIgnored) {
+        return Status::IGNORED;
+    }
+
+    auto statuses = _repo->getFileStatus();
     if (statuses.contains(_path)) {
         return statuses[_path];
     }
