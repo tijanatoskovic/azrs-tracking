@@ -14,7 +14,7 @@ namespace git {
         Directory(const std::string& dirPath, Repository* repo);
         const std::vector<std::unique_ptr<File>>& getFiles() const;
 
-        Status getStatus() const override;
+        [[nodiscard]] Status getStatus() const override;
 
        private:
         int priority() const override {

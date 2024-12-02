@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <ranges>
 #include <vector>
 
 git::Directory::Directory(const std::string& dirPath, Repository* repo) : File(dirPath, repo) {
@@ -27,5 +28,11 @@ const std::vector<std::unique_ptr<git::File>>& git::Directory::getFiles() const 
 }
 
 git::File::Status git::Directory::getStatus() const {
-    return Status::CURRENT;
+    auto combinedStatus = Status::CURRENT;
+
+    for (const auto& file : _files) {
+        combinedStatus = std::max(combinedStatus, file->getStatus());
+    }
+
+    return combinedStatus;
 }

@@ -1,5 +1,7 @@
 #include "File.hpp"
 
+#include <unordered_map>
+
 #include "git/Repository/Repository.hpp"
 
 git::File::File(const std::string& path, Repository* repo)
@@ -18,33 +20,21 @@ std::string git::File::getParent() const {
 }
 
 git::File::Status git::File::getStatus() const {
-    unsigned int status;
-    std::string relPath = relative(_path, _repo->getDirectory().getPath()).string();
-    if (git_status_file(&status, _repo->_repo, relPath.c_str()) != 0) {
-        return Status::CURRENT;
+    int isIgnored = 0;
+    if (git_ignore_path_is_ignored(&isIgnored, _repo->_repo, _path.c_str()) != 0) {
+        throw std::runtime_error("Error checking if file is ignored.");
     }
-    constexpr unsigned ADDED = GIT_STATUS_INDEX_NEW | GIT_STATUS_INDEX_MODIFIED |
-                               GIT_STATUS_INDEX_DELETED | GIT_STATUS_INDEX_RENAMED |
-                               GIT_STATUS_INDEX_TYPECHANGE;
 
-    constexpr unsigned MODIFIED = GIT_STATUS_WT_NEW | GIT_STATUS_WT_MODIFIED |
-                                  GIT_STATUS_WT_DELETED | GIT_STATUS_WT_TYPECHANGE |
-                                  GIT_STATUS_WT_RENAMED | GIT_STATUS_WT_UNREADABLE |
-                                  GIT_STATUS_IGNORED | GIT_STATUS_CONFLICTED;
-    if (status == 0) {
-        return Status::CURRENT;
-    }
-    if (status & GIT_STATUS_IGNORED) {
+    if (isIgnored) {
         return Status::IGNORED;
     }
-    if (status & MODIFIED) {
-        return Status::MODIFIED;
-    }
-    if (status & ADDED) {
-        return Status::ADDED;
+
+    auto statuses = _repo->getFileStatus();
+    if (statuses.contains(_path)) {
+        return statuses[_path];
     }
 
-    throw std::runtime_error("Unable to determine status");
+    return Status::CURRENT;
 }
 
 bool git::File::operator<(const File& other) const {

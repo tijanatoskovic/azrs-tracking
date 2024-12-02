@@ -8,6 +8,8 @@ git::Repository::Repository(const std::string &path) : _dir(path, this) {
     }
 
     _branches = Branch::getAllBranches(this);
+
+    updateFileStatus();
 }
 
 git::Repository::Repository(Repository &&other) noexcept
@@ -155,4 +157,50 @@ const std::vector<std::unique_ptr<git::Branch>> &git::Repository::getBranches() 
 
 git::Commit *git::Repository::getInitialCommit() const {
     return _initialCommit;
+}
+
+void git::Repository::updateFileStatus() {
+    _statuses.clear();
+
+    git_status_options opts = GIT_STATUS_OPTIONS_INIT;
+    opts.show               = GIT_STATUS_SHOW_INDEX_AND_WORKDIR;
+    opts.flags              = GIT_STATUS_OPT_INCLUDE_UNTRACKED;
+
+    git_status_list *statusList;
+    if (git_status_list_new(&statusList, _repo, &opts) != 0) {
+        throw std::runtime_error("Error initializing status list");
+    }
+
+    const size_t count = git_status_list_entrycount(statusList);
+    for (size_t i = 0; i < count; ++i) {
+        if (const git_status_entry *entry = git_status_byindex(statusList, i)) {
+            const char *path = entry->head_to_index ? entry->head_to_index->new_file.path
+                                                    : entry->index_to_workdir->new_file.path;
+            auto canonical   = std::filesystem::canonical(getDirectory().getPath() + "/" + path);
+            const unsigned status = entry->status;
+
+            constexpr unsigned ADDED = GIT_STATUS_INDEX_NEW | GIT_STATUS_INDEX_MODIFIED |
+                                       GIT_STATUS_INDEX_DELETED | GIT_STATUS_INDEX_RENAMED |
+                                       GIT_STATUS_INDEX_TYPECHANGE;
+
+            constexpr unsigned MODIFIED = GIT_STATUS_WT_NEW | GIT_STATUS_WT_MODIFIED |
+                                          GIT_STATUS_WT_DELETED | GIT_STATUS_WT_TYPECHANGE |
+                                          GIT_STATUS_WT_RENAMED | GIT_STATUS_WT_UNREADABLE |
+                                          GIT_STATUS_IGNORED | GIT_STATUS_CONFLICTED;
+
+            if (status & MODIFIED) {
+                _statuses[canonical] = File::Status::MODIFIED;
+            } else if (status & ADDED) {
+                _statuses[canonical] = File::Status::ADDED;
+            } else {
+                _statuses[canonical] = File::Status::CURRENT;
+            }
+        }
+    }
+
+    git_status_list_free(statusList);
+}
+
+std::map<std::string, git::File::Status> git::Repository::getFileStatus() const {
+    return _statuses;
 }

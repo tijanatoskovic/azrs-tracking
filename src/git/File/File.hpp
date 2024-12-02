@@ -5,12 +5,13 @@
 
 #include <filesystem>
 #include <string>
+#include <unordered_map>
 
 namespace git {
     class Repository;
     class File {
        public:
-        enum class Status { MODIFIED, ADDED, CURRENT, IGNORED };
+        enum class Status { CURRENT, IGNORED, ADDED, MODIFIED };
 
         File(const std::string &path, Repository *repo);
 
@@ -22,7 +23,7 @@ namespace git {
 
         bool operator<(const File &other) const;
 
-        virtual Status getStatus() const;
+        [[nodiscard]] virtual Status getStatus() const;
 
        private:
         virtual int priority() const {
