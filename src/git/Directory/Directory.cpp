@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <ranges>
 #include <vector>
 
 git::Directory::Directory(const std::string& dirPath, Repository* repo) : File(dirPath, repo) {
@@ -27,28 +28,11 @@ const std::vector<std::unique_ptr<git::File>>& git::Directory::getFiles() const 
 }
 
 git::File::Status git::Directory::getStatus() const {
-    git::File::Status combinedStatus = git::File::Status::CURRENT;
+    auto combinedStatus = Status::CURRENT;
 
     for (const auto& file : _files) {
-        combinedStatus = combineStatus(combinedStatus, file->getStatus());
+        combinedStatus = std::max(combinedStatus, file->getStatus());
     }
 
     return combinedStatus;
-}
-
-git::File::Status git::Directory::combineStatus(git::File::Status current, git::File::Status child) const {
-    if (current == Status::CURRENT && (child == Status::MODIFIED || child == Status::ADDED)) {
-        return Status::MODIFIED;
-    }
-    if (current == git::File::Status::MODIFIED || child == git::File::Status::MODIFIED) {
-        return git::File::Status::MODIFIED;
-    }
-    if (current == git::File::Status::ADDED || child == git::File::Status::ADDED) {
-        return git::File::Status::ADDED;
-    }
-    if (current == git::File::Status::CURRENT && child == git::File::Status::CURRENT) {
-        return git::File::Status::CURRENT;
-    }
-
-    return git::File::Status::IGNORED;
 }

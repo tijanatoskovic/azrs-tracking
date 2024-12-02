@@ -8,6 +8,7 @@
 
 GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     : QMainWindow(parent),
+      ui(),
       _repo(repoPath),
       _model(this),
       _gitTreeScene(_repo, this),
@@ -34,37 +35,32 @@ void GitViewWindow::backToMainWindow() {
     close();
 }
 
-QBrush GitViewWindow::textBrush(git::File::Status status) const {
+QColor GitViewWindow::textBrush(const git::File::Status status) {
     switch (status) {
-        case git::File::Status::ADDED:
-            return QBrush(QColor(144, 238, 144), Qt::SolidPattern);
-        case git::File::Status::MODIFIED:
-            return QBrush(QColor(255, 140, 0),Qt::SolidPattern);
         case git::File::Status::CURRENT:
-            return QBrush(Qt::white, Qt::SolidPattern);
-        default:
-            return QBrush(QColor(128, 128, 128), Qt::SolidPattern);
+            return Qt::white;
+        case git::File::Status::IGNORED:
+            return Qt::gray;
+        case git::File::Status::MODIFIED:
+            return {255, 140, 0};
+        case git::File::Status::ADDED:
+            return {144, 238, 144};
     }
+
+    throw std::runtime_error("Unknown file status");
 }
 
 void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory &directory) {
-    git::File::Status directoryStatus = directory.getStatus();
-
     for (const auto &file : directory.getFiles()) {
-        git::File::Status status = file->getStatus();
-        QBrush backgroundBrush = textBrush(status);
+        QColor color        = textBrush(file->getStatus());
         QString displayText = QString::fromStdString(file->getName());
 
-        QStandardItem *nameItem = new QStandardItem(displayText);
-        nameItem->setForeground(backgroundBrush);
+        auto *nameItem = new QStandardItem(displayText);
+        nameItem->setForeground(color);
         parentItem->appendRow(nameItem);
 
-        if (const git::Directory *dir = dynamic_cast<const git::Directory *>(file.get())) {
+        if (const auto *dir = dynamic_cast<const git::Directory *>(file.get())) {
             populateTree(nameItem, *dir);
         }
     }
-
-    parentItem->setForeground(textBrush(directoryStatus));
-
 }
-

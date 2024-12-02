@@ -18,13 +18,13 @@ class GitViewWindow : public QMainWindow {
    public:
     explicit GitViewWindow(const std::string &repoPath, QWidget *parent = nullptr);
 
-    void populateTree(QStandardItem *parentItem, const git::Directory &directory);
-    QBrush textBrush(git::File::Status status) const;
-
    private slots:
     void backToMainWindow();
 
    private:
+    static void populateTree(QStandardItem *parentItem, const git::Directory &directory);
+    static QColor textBrush(git::File::Status status) ;
+
     Ui::GitViewWindow ui;
     git::Repository _repo;
     QStandardItemModel _model;

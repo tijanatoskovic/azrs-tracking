@@ -11,7 +11,7 @@ namespace git {
     class Repository;
     class File {
        public:
-        enum class Status { MODIFIED, ADDED, CURRENT, IGNORED };
+        enum class Status { CURRENT, IGNORED, ADDED, MODIFIED };
 
         File(const std::string &path, Repository *repo);
 
@@ -23,9 +23,7 @@ namespace git {
 
         bool operator<(const File &other) const;
 
-        Status getStatus() const;
-
-        static std::unordered_map<std::string, git::File::Status> getFilesStatus(Repository * repo);
+        [[nodiscard]] virtual Status getStatus() const;
 
        private:
         virtual int priority() const {
