@@ -23,7 +23,7 @@ class GitViewWindow : public QMainWindow {
 
    private:
     static void populateTree(QStandardItem *parentItem, const git::Directory &directory);
-    static QColor textBrush(git::File::Status status) ;
+    static QColor textBrush(git::File::Status status);
 
     Ui::GitViewWindow ui;
     git::Repository _repo;

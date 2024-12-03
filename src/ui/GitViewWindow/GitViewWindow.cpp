@@ -1,8 +1,8 @@
 #include "GitViewWindow.hpp"
 
+#include <QScrollBar>
 #include <QStandardItemModel>
 #include <QTreeView>
-#include <QScrollBar>
 
 #include "git/File/File.hpp"
 #include "ui/GitTreeScene/GitTreeScene.hpp"

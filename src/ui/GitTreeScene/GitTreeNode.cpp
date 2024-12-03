@@ -1,11 +1,11 @@
 #include "GitTreeNode.hpp"
-#include "git/Author/Author.hpp"
 
-#include <QPainter>
 #include <QGraphicsSceneHoverEvent>
-#include <QToolTip>
+#include <QPainter>
 #include <QString>
+#include <QToolTip>
 
+#include "git/Author/Author.hpp"
 
 namespace {
     constexpr int r = 10;
@@ -66,4 +66,3 @@ void GitTreeNode::hoverLeaveEvent(QGraphicsSceneHoverEvent *event) {
     QToolTip::hideText();
     QGraphicsEllipseItem::hoverLeaveEvent(event);
 }
-
