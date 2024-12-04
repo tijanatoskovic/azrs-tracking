@@ -1,5 +1,6 @@
 #include "GitViewWindow.hpp"
 
+#include <QScrollBar>
 #include <QStandardItemModel>
 #include <QTreeView>
 
@@ -15,8 +16,10 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
       _mainWindow(nullptr) {
     ui.setupUi(this);
 
-    _gitTreeScene.setSceneRect(ui.gitGraphicsView->rect());
     ui.gitGraphicsView->setScene(&_gitTreeScene);
+    _gitTreeScene.setSceneRect(_gitTreeScene.itemsBoundingRect());
+    ui.gitGraphicsView->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    ui.gitGraphicsView->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     ui.gitGraphicsView->setRenderHint(QPainter::Antialiasing);
     ui.gitGraphicsView->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     ui.gitFilesView->setModel(&_model);
