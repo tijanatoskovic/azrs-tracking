@@ -18,8 +18,8 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
 
     ui.gitGraphicsView->setScene(&_gitTreeScene);
     _gitTreeScene.setSceneRect(_gitTreeScene.itemsBoundingRect());
-    ui.gitGraphicsView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
-    ui.gitGraphicsView->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+    ui.gitGraphicsView->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    ui.gitGraphicsView->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     ui.gitGraphicsView->setRenderHint(QPainter::Antialiasing);
     ui.gitGraphicsView->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     ui.gitFilesView->setModel(&_model);
