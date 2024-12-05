@@ -13,12 +13,19 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
       ui(),
       _repo(repoPath),
       _model(this),
-      _gitTreeScene(_repo, this),
+      _gitTreeScene(&_repo, this),
       _mainWindow(nullptr) {
     ui.setupUi(this);
 
     ui.gitGraphicsView->setScene(&_gitTreeScene);
-    _gitTreeScene.setSceneRect(_gitTreeScene.itemsBoundingRect());
+    auto rect        = _gitTreeScene.itemsBoundingRect();
+    auto rectOriginX = rect.x();
+    auto rectOriginY = rect.y();
+    rect.setWidth(rect.width() + rectOriginX);
+    rect.setHeight(rect.height() + rectOriginY);
+    rect.setX(0);
+    rect.setY(0);
+    _gitTreeScene.setSceneRect(rect);
     ui.gitGraphicsView->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     ui.gitGraphicsView->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     ui.gitGraphicsView->setRenderHint(QPainter::Antialiasing);

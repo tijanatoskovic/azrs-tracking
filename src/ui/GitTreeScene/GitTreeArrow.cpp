@@ -1,0 +1,79 @@
+#include "GitTreeArrow.hpp"
+
+#include <qgraphicssceneevent.h>
+
+#include <QAction>
+#include <QBrush>
+#include <QFontMetrics>
+#include <QGraphicsTextItem>
+#include <QPainter>
+#include <QPen>
+#include <QPolygonF>
+#include <cmath>
+
+namespace {
+    constexpr int factor = 3;
+}
+
+
+void GitTreeArrow::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
+    // Kreiraj meni
+    QMenu menu;
+    QAction *checkoutAction = menu.addAction("Checkout");
+
+    // TODO:connect
+    //connect(checkoutAction, &QAction::triggered, this, &GitTreeArrow::checkout);
+
+    menu.exec(event->screenPos());
+}
+
+//Slot koji poziva checkout na grani
+void GitTreeArrow::checkout() {
+    //TODO:implementiraj
+}
+
+void GitTreeArrow::updateArrowShape() {
+    QFont font("Arial", 12);
+    QFontMetrics fm(font);
+    int textWidth  = fm.horizontalAdvance(_text);
+    int textHeight = fm.height();
+
+    int arrowWidth  = std::max(16 * factor, textWidth + 10 * factor);
+    int arrowHeight = std::max(4 * factor, textHeight + 2 * factor);
+    int rectWidth   = std::max(16 * factor, textWidth + 10 * factor) -
+                    3 * factor;  // sirina pravougaonog dela strelice (3 je visina spica)
+
+    setPolygon(QPolygonF{QPointF(_x + 5 * factor, _y),
+                         QPointF(_x + 8 * factor, _y + arrowHeight / 2),
+                         QPointF(_x + arrowWidth, _y + arrowHeight / 2),
+                         QPointF(_x + arrowWidth, _y - arrowHeight / 2),
+                         QPointF(_x + 8 * factor, _y - arrowHeight / 2)});
+
+    // vertikalno i horizontalno centriranje teksta
+    if (auto *textItem = dynamic_cast<QGraphicsTextItem *>(childItems().first())) {
+        textItem->setPlainText(_text);
+        textItem->setFont(font);
+
+        QRectF textRect = textItem->boundingRect();
+
+        int textX = _x + 5 * factor + (rectWidth - textRect.width()) / 2;
+        int textY = _y - textRect.height() / 2;
+
+        textItem->setPos(textX, textY);
+    }
+}
+
+GitTreeArrow::GitTreeArrow(git::Branch *branch, const int x, const int y, QGraphicsItem *parent)
+    : QGraphicsPolygonItem(parent),
+      _branch(branch),
+      _text(QString::fromStdString(branch->getBranchName())),
+      _x(x),
+      _y(y) {
+    setBrush(Qt::red);
+
+    new QGraphicsTextItem(_text, this);
+
+    updateArrowShape();
+}
+
+

@@ -4,21 +4,23 @@
 #include <QGraphicsScene>
 #include <set>
 
+#include "GitTreeArrow.hpp"
 #include "GitTreeLine.hpp"
 #include "GitTreeNode.hpp"
 #include "git/Repository/Repository.hpp"
 
 class GitTreeScene : public QGraphicsScene {
    public:
-    explicit GitTreeScene(const git::Repository &repo, QObject *parent = nullptr);
+    explicit GitTreeScene(const git::Repository *repo, QObject *parent = nullptr);
 
    private:
     void addLines(const git::Commit *commit);
     int nextX(const git::Commit *parent, bool fstChild);
 
-    const git::Repository &_repo;
+    const git::Repository *_repo;
     std::vector<std::unique_ptr<GitTreeNode>> _nodes;
     std::vector<std::unique_ptr<GitTreeLine>> _lines;
+    std::vector<std::unique_ptr<GitTreeArrow>> _labels;
 
     git::Commit::set _queue;
     std::map<std::string, int> _nodeX;

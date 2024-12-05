@@ -7,12 +7,12 @@
 namespace {
     constexpr int offsetX = 20;
     constexpr int offsetY = 20;
-    constexpr int margin  = 10;
+    constexpr int margin  = 20;
 }  // namespace
 
-GitTreeScene::GitTreeScene(const git::Repository &repo, QObject *parent)
+GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
     : QGraphicsScene(parent), _repo(repo) {
-    auto *initCommit = _repo.getInitialCommit();
+    auto *initCommit = _repo->getInitialCommit();
     _queue.insert(initCommit);
     _nodeX[initCommit->getHash()] = 0;
     _nodeY[initCommit->getHash()] = 0;
@@ -62,6 +62,17 @@ GitTreeScene::GitTreeScene(const git::Repository &repo, QObject *parent)
 
     for (const auto &node : _nodes) {
         addItem(node.get());
+    }
+
+    for (const auto &branch : _repo->getBranches()) {
+        auto lastCommitHash = branch->getLastCommit()->getHash();
+        int x               = _nodeX[lastCommitHash];
+        int y               = _nodeY[lastCommitHash];
+        //_labels.emplace_back(branch.get(), x, y);
+        _labels.push_back(std::make_unique<GitTreeArrow>(branch.get(), calcx(x), calcy(y)));
+    }
+    for (const auto &label : _labels) {
+        addItem(label.get());
     }
 }
 
