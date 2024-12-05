@@ -1,0 +1,4 @@
+#!/usr/bin/sh
+set -e
+./scripts/check_commit_message.sh "$1"
+
