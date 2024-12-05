@@ -1,5 +1,8 @@
 #include "GitTreeArrow.hpp"
 
+#include <qgraphicssceneevent.h>
+
+#include <QAction>
 #include <QBrush>
 #include <QFontMetrics>
 #include <QGraphicsTextItem>
@@ -12,6 +15,22 @@ namespace {
     constexpr int factor = 3;
 }
 
+
+void GitTreeArrow::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
+    // Kreiraj meni
+    QMenu menu;
+    QAction *checkoutAction = menu.addAction("Checkout");
+
+    // TODO:connect
+    //connect(checkoutAction, &QAction::triggered, this, &GitTreeArrow::checkout);
+
+    menu.exec(event->screenPos());
+}
+
+//Slot koji poziva checkout na grani
+void GitTreeArrow::checkout() {
+    //TODO:implementiraj
+}
 
 void GitTreeArrow::updateArrowShape() {
     QFont font("Arial", 12);

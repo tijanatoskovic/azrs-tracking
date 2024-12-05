@@ -3,6 +3,9 @@
 
 #include <QGraphicsEllipseItem>
 #include <git/Commit/Commit.hpp>
+#include <QMenu>
+#include <QObject>
+
 
 class GitTreeNode : public QGraphicsEllipseItem {
    public:
@@ -23,6 +26,12 @@ class GitTreeNode : public QGraphicsEllipseItem {
 
     void hoverEnterEvent(QGraphicsSceneHoverEvent *event);
     void hoverLeaveEvent(QGraphicsSceneHoverEvent *event);
+    void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
+
+    private slots:
+        void setHead();
+        void revert();
+
 
    private:
     git::Commit *_commit;
