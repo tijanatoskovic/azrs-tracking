@@ -54,7 +54,7 @@ void GitViewWindow::setLightTheme() {
 QColor GitViewWindow::textBrush(const git::File::Status status) {
     switch (status) {
         case git::File::Status::CURRENT:
-            return Qt::white;
+            return Qt::darkGray;
         case git::File::Status::IGNORED:
             return Qt::gray;
         case git::File::Status::MODIFIED:
