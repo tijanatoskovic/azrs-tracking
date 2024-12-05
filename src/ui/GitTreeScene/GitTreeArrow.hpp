@@ -10,7 +10,6 @@
 class GitTreeArrow : public QGraphicsPolygonItem {
    public:
     GitTreeArrow(git::Branch *branch, const int x, const int y, QGraphicsItem *parent = nullptr);
-    void setText(const QString &text);
     void updateArrowShape();
 
    private:

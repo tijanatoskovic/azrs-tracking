@@ -12,19 +12,6 @@ namespace {
     constexpr int factor = 3;
 }
 
-// GitTreeArrow::GitTreeArrow(git::Branch *branch, const QString &branchName, const int x, const int
-// y, QGraphicsItem *parent)
-//     : QGraphicsPolygonItem(
-//           QPolygonF{QPointF(x + 5 * factor, y), QPointF(x + 8 * factor, y + 2 * factor),
-//                     QPointF(x + 16 * factor, y + 2 * factor),
-//                     QPointF(x + 16 * factor, y - 2 * factor),
-//                     QPointF(x + 8 * factor, y - 2 * factor)},
-//           parent),
-//       _branch(branch),
-//       _x(x),
-//       _y(y) {
-//     setBrush(Qt::red);
-// }
 
 void GitTreeArrow::updateArrowShape() {
     QFont font("Arial", 12);
@@ -50,7 +37,6 @@ void GitTreeArrow::updateArrowShape() {
 
         QRectF textRect = textItem->boundingRect();
 
-        // int textX = _x + (arrowWidth - textRect.width()) / 2 ;
         int textX = _x + 5 * factor + (rectWidth - textRect.width()) / 2;
         int textY = _y - textRect.height() / 2;
 
@@ -71,7 +57,4 @@ GitTreeArrow::GitTreeArrow(git::Branch *branch, const int x, const int y, QGraph
     updateArrowShape();
 }
 
-void GitTreeArrow::setText(const QString &text) {
-    _text = text;
-    updateArrowShape();
-}
+
