@@ -117,3 +117,14 @@ void git::Branch::checkout(const git::Branch* targetBranch) {
         throw std::runtime_error("Checkout failed: " + std::string(git_error_last()->message));
     }
 }
+std::string git::Branch::getBranchName() const {
+    const char* branch_name = nullptr;
+
+    // Koristi git_branch_name da dobije ime grane
+    if (git_branch_name(&branch_name, _branch) != 0) {
+        throw std::runtime_error("Failed to get branch name: " +
+                                 std::string(git_error_last()->message));
+    }
+
+    return std::string(branch_name);
+}
