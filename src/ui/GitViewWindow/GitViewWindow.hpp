@@ -20,6 +20,10 @@ class GitViewWindow : public QMainWindow {
 
    private slots:
     void backToMainWindow();
+    void setSystemTheme();
+    void setDarkTheme();
+    void setLightTheme();
+
 
    private:
     static void populateTree(QStandardItem *parentItem, const git::Directory &directory);

@@ -23,13 +23,25 @@ namespace light {
     const QPalette palette(Qt::black, background, light, dark, mid, Qt::black, Qt::white);
 }  // namespace light
 
-void palette::set() {
-    auto const scheme  = QGuiApplication::styleHints()->colorScheme();
-    auto const palette = (scheme == Qt::ColorScheme::Dark) ? dark::palette : light::palette;
-    QApplication::setPalette(palette);
+void palette::set(const std::string& theme) {
+    QPalette selectedPalette;
+
+    if (theme == "dark") {
+        selectedPalette = dark::palette;
+    } else if (theme == "light") {
+        selectedPalette = light::palette;
+    } else {
+        // podrazumevano se koristi sistemska sema
+        auto const scheme  = QGuiApplication::styleHints()->colorScheme();
+        selectedPalette = (scheme == Qt::ColorScheme::Dark) ? dark::palette : light::palette;
+    }
+
+    QApplication::setPalette(selectedPalette);
 }
 
-void palette::setup() {
-    set();
-    QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, set);
+void palette::setup(const std::string& theme) {
+    set(theme);
+    QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, [theme]() {
+        set(theme);
+    });
 }

@@ -6,6 +6,7 @@
 
 #include "git/File/File.hpp"
 #include "ui/GitTreeScene/GitTreeScene.hpp"
+#include "ui/palette.hpp"
 
 GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     : QMainWindow(parent),
@@ -30,12 +31,24 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     populateTree(_model.invisibleRootItem(), _currentDirectory);
 
     connect(ui.actionBack, &QAction::triggered, this, &GitViewWindow::backToMainWindow);
+    connect(ui.actionSystem, &QAction::triggered, this, &GitViewWindow::setSystemTheme);
+    connect(ui.actionDark, &QAction::triggered, this, &GitViewWindow::setDarkTheme);
+    connect(ui.actionLight, &QAction::triggered, this, &GitViewWindow::setLightTheme);
 }
 
 void GitViewWindow::backToMainWindow() {
     _mainWindow = std::make_unique<MainWindow>();
     _mainWindow->show();
     close();
+}
+void GitViewWindow::setSystemTheme() {
+    palette::set("system");
+}
+void GitViewWindow::setDarkTheme() {
+    palette::set("dark");
+}
+void GitViewWindow::setLightTheme() {
+    palette::set("light");
 }
 
 QColor GitViewWindow::textBrush(const git::File::Status status) {
