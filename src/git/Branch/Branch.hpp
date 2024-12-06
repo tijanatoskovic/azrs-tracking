@@ -34,6 +34,11 @@ namespace git {
         void checkout(const git::Branch *targetBranch);
         std::string getBranchName() const;
 
+        void executeMerge(Branch* targetBranch);
+        bool performFastforward(Branch* targetBranch);
+        void executeMergeCommit();
+        std::vector<std::string> getConflictingFiles() const;
+
        private:
         git_reference *_branch;
         Repository *_repo;
