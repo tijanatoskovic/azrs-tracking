@@ -71,20 +71,19 @@ void git::Repository::commit(const std::string &message, const Author &author) {
     git_oid treeId, commitId;
 
     if (git_repository_index(&index, _repo) != 0) {
-        throw std::runtime_error("Error! Failed to retrieve the index of a repository");
+        throw std::runtime_error("Error! Failed to retrieve the index of a repository.");
     }
 
     if (git_index_write_tree(&treeId, index) != 0) {
-        throw std::runtime_error("Error! Failed to write the index of the repository");
+        throw std::runtime_error("Error! Failed to write the index of the repository.");
     }
 
     if (git_tree_lookup(&tree, _repo, &treeId) != 0) {
-        throw std::runtime_error("Error! Failed to retrieve the index of a repository");
+        throw std::runtime_error("Error! Failed to retrieve the index of a repository.");
     }
 
-    if (git_signature_new(&signature, author.getName().c_str(), author.getEmail().c_str(),
-                          time(nullptr), 0) != 0) {
-        throw std::runtime_error("Error! Failed to create a new author");
+    if (git_signature_new(&signature, author.getName().c_str(), author.getEmail().c_str(), time(nullptr), 0) != 0) {
+        throw std::runtime_error("Error! Failed to create a new author.");
     }
 
     int error              = git_repository_head(&headReference, _repo);
@@ -93,20 +92,32 @@ void git::Repository::commit(const std::string &message, const Author &author) {
     if (error == 0) {
         error = git_reference_peel(&headCommit, headReference, GIT_OBJECT_COMMIT);
         if (error != 0) {
-            throw std::runtime_error("Error peeling HEAD to commit\n");
+            throw std::runtime_error("Error peeling HEAD to commit.\n");
         }
         parent = reinterpret_cast<git_commit *>(headCommit);
     } else if (error == GIT_ENOTFOUND) {
-        throw std::runtime_error("Creating the first commit (no parent)\n");
+        throw std::runtime_error("Creating the first commit (no parent).\n");
     } else {
-        throw std::runtime_error("Error getting HEAD reference\n");
+        throw std::runtime_error("Error getting HEAD reference.\n");
+    }
+
+    // Check if there are staged changes before committing
+    git_status_list *statusList;
+    if (git_status_list_new(&statusList, _repo, nullptr) < 0) {
+        throw std::runtime_error("Failed to get status list.");
+    }
+
+    size_t statusCount = git_status_list_entrycount(statusList);
+    if (statusCount == 0) {
+        throw std::runtime_error("No staged changes to commit.");
     }
 
     if (git_commit_create_v(&commitId, _repo, std::string("HEAD").c_str(), signature, signature,
                             nullptr, message.c_str(), tree, parent ? 1 : 0, parent) != 0) {
-        throw std::runtime_error("Error creating a new commit\n");
+        throw std::runtime_error("Error commiting changes.\n");
     }
 
+    git_status_list_free(statusList);
     git_index_free(index);
     git_tree_free(tree);
     git_signature_free(signature);

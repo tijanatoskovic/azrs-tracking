@@ -23,6 +23,7 @@ class GitViewWindow : public QMainWindow {
     void setSystemTheme();
     void setDarkTheme();
     void setLightTheme();
+    void createCommit();
 
 
    private:

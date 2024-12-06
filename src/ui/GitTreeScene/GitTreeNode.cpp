@@ -46,10 +46,6 @@ int GitTreeNode::getX() const {
 int GitTreeNode::getY() const {
     return _y;
 }
-void GitTreeNode::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
-                        QWidget *widget) {
-    QGraphicsEllipseItem::paint(painter, option, widget);
-}
 
 void GitTreeNode::hoverEnterEvent(QGraphicsSceneHoverEvent *event) {
     git::Author author = _commit->getAuthor();

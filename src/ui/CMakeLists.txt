@@ -10,6 +10,7 @@ target_sources(GitMosaic PRIVATE
         GitViewWindow/GitViewWindow.hpp
         GitViewWindow/GitViewWindow.cpp
         GitViewWindow/GitViewWindow.ui
+        GitViewWindow/CommitDialog.ui
 
         GitTreeScene/GitTreeScene.cpp
         GitTreeScene/GitTreeScene.hpp
