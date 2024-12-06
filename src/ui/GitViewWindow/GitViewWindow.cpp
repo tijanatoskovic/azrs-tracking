@@ -3,10 +3,14 @@
 #include <QScrollBar>
 #include <QStandardItemModel>
 #include <QTreeView>
+#include <QDialog>
+#include <QMessageBox>
 
 #include "git/File/File.hpp"
 #include "ui/GitTreeScene/GitTreeScene.hpp"
 #include "ui/palette.hpp"
+
+#include "ui_CommitDialog.h"
 
 GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     : QMainWindow(parent),
@@ -41,6 +45,7 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     connect(ui.actionSystem, &QAction::triggered, this, &GitViewWindow::setSystemTheme);
     connect(ui.actionDark, &QAction::triggered, this, &GitViewWindow::setDarkTheme);
     connect(ui.actionLight, &QAction::triggered, this, &GitViewWindow::setLightTheme);
+    connect(ui.commitButton, &QPushButton::clicked, this, &GitViewWindow::createCommit);
 }
 
 void GitViewWindow::backToMainWindow() {
@@ -86,4 +91,31 @@ void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory
             populateTree(nameItem, *dir);
         }
     }
+}
+
+void GitViewWindow::createCommit() {
+    QDialog commitDialog = QDialog(this);
+    Ui::CommitDialog dialogUi;
+
+    dialogUi.setupUi(&commitDialog);
+
+    commitDialog.exec();
+    bool ok = commitDialog.result() == QDialog::Accepted;
+
+    if (!ok) {
+        return;
+    }
+
+    try {
+        std::string msg = dialogUi.textEdit->toPlainText().toStdString();
+        git::Author author("Jane Doe", "Jane Doe's mail");   // TODO: dodati getter za autora u klasu Repository
+        if (msg.empty()) {
+            throw std::runtime_error("Commit message cannot be empty.");
+        }
+        _repo.commit(msg, author);
+    } catch (const std::runtime_error &e) {
+        QMessageBox::critical(this, tr("Error"), tr(e.what())); // TODO: fix text wrapping
+    }
+
+    // TODO: dodati ažuriranje boje fajlovima
 }
