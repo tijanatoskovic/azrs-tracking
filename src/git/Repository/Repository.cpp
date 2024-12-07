@@ -82,7 +82,8 @@ void git::Repository::commit(const std::string &message, const Author &author) {
         throw std::runtime_error("Error! Failed to retrieve the index of a repository.");
     }
 
-    if (git_signature_new(&signature, author.getName().c_str(), author.getEmail().c_str(), time(nullptr), 0) != 0) {
+    if (git_signature_new(&signature, author.getName().c_str(), author.getEmail().c_str(),
+                          time(nullptr), 0) != 0) {
         throw std::runtime_error("Error! Failed to create a new author.");
     }
 
@@ -112,8 +113,8 @@ void git::Repository::commit(const std::string &message, const Author &author) {
         throw std::runtime_error("No staged changes to commit.");
     }
 
-    if (git_commit_create_v(&commitId, _repo, std::string("HEAD").c_str(), signature, signature,
-                            nullptr, message.c_str(), tree, parent ? 1 : 0, parent) != 0) {
+    if (git_commit_create_v(&commitId, _repo, "HEAD", signature, signature, nullptr,
+                            message.c_str(), tree, parent ? 1 : 0, parent) != 0) {
         throw std::runtime_error("Error commiting changes.\n");
     }
 

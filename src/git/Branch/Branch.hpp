@@ -31,7 +31,7 @@ namespace git {
         static std::vector<std::unique_ptr<Branch>> getAllBranches(Repository *repo);
 
         Repository *getRepository() const;
-        void checkout(const git::Branch *targetBranch);
+        void checkout(const Branch *targetBranch) const;
         std::string getBranchName() const;
         git_reference* getBranchReference() const;
 
@@ -45,10 +45,10 @@ namespace git {
         Branch(git_reference *branch, Repository *repo);
 
         static std::unique_ptr<Branch> create(git_reference *branch, Repository *repo);
-        void resolveHeads(const std::vector<std::string>& refs, std::vector<git_annotated_commit*>& annotatedCommits);
+        void resolveHeads(const std::vector<std::string>& refs, std::vector<const git_annotated_commit*>& annotatedCommits) const;
         void performFastforward(const git_oid* target_oid, bool isUnborn);
-        void performMerge(const std::vector<git_annotated_commit*>& annotated_commits, bool noCommit);
-        void createMergeCommit(git_index* index, const std::vector<git_annotated_commit*>& annotatedCommits);
+        void performMerge(const std::vector<const git_annotated_commit*>& annotated_commits, bool noCommit);
+        void createMergeCommit(git_index* index, const std::vector<const git_annotated_commit*>& annotatedCommits);
         void outputConflicts(git_index* index);
         void checkError(int err, const std::string& msg);
     };
