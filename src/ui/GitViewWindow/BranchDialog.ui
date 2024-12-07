@@ -13,15 +13,8 @@
   <property name="windowTitle">
    <string>Dialog</string>
   </property>
-  <widget class="QWidget" name="verticalLayoutWidget">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>10</y>
-     <width>351</width>
-     <height>171</height>
-    </rect>
-   </property>
+  <layout class="QVBoxLayout" name="centralVerticalLayout">
+  <item>
    <layout class="QVBoxLayout" name="verticalLayout">
     <item>
      <widget class="QLabel" name="lbName">
@@ -70,7 +63,8 @@
      </widget>
     </item>
    </layout>
-  </widget>
+  </item>
+  </layout>
  </widget>
  <resources/>
  <connections>
