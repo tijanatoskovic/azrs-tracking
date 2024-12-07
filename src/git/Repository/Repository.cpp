@@ -2,7 +2,7 @@
 
 #include <stdexcept>
 
-git::Repository::Repository(const std::string &path) : _dir(path, this) {
+git::Repository::Repository(const std::string &path) : _dir(path, this), _author({"", ""}) {
     if (git_repository_open(&_repo, path.c_str()) != 0) {
         throw std::runtime_error("Error! Failed to open a repository on path: " + path);
     }
@@ -10,6 +10,25 @@ git::Repository::Repository(const std::string &path) : _dir(path, this) {
     _branches = Branch::getAllBranches(this);
 
     updateFileStatus();
+
+    git_config *config = nullptr;
+
+    if (git_repository_config_snapshot(&config, _repo) != 0) {
+        throw std::runtime_error("Error! Failed to read repository config.");
+    }
+
+    const char *name, *email;
+
+    if (git_config_get_string(&name, config, "user.name") != 0) {
+        throw std::runtime_error("Error! Failed to read user name from repository.");
+    }
+
+    if (git_config_get_string(&email, config, "user.email") != 0) {
+        throw std::runtime_error("Error! Failed to read email from repository.");
+    }
+
+    _author = Author({std::string(name), std::string(email)});
+    git_config_free(config);
 }
 
 git::Repository::Repository(Repository &&other) noexcept
@@ -17,7 +36,8 @@ git::Repository::Repository(Repository &&other) noexcept
       _dir(std::move(other._dir)),
       _branches(std::move(other._branches)),
       _initialCommit(std::move(other._initialCommit)),
-      _allCommits(std::move(other._allCommits)) {}
+      _allCommits(std::move(other._allCommits)),
+      _author(other._author) {}
 
 git::Repository::~Repository() {
     git_repository_free(_repo);
@@ -164,6 +184,10 @@ const git::Directory &git::Repository::getDirectory() const {
 
 const std::vector<std::unique_ptr<git::Branch>> &git::Repository::getBranches() const {
     return _branches;
+}
+
+const git::Author &git::Repository::getAuthor() const {
+    return _author;
 }
 
 git::Commit *git::Repository::getInitialCommit() const {

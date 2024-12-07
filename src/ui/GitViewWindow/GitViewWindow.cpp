@@ -5,6 +5,7 @@
 #include <QTreeView>
 #include <QDialog>
 #include <QMessageBox>
+#include <iostream>
 
 #include "git/File/File.hpp"
 #include "ui/GitTreeScene/GitTreeScene.hpp"
@@ -99,6 +100,8 @@ void GitViewWindow::createCommit() {
 
     dialogUi.setupUi(&commitDialog);
 
+    dialogUi.teCommit->setFocus();
+
     commitDialog.exec();
     bool ok = commitDialog.result() == QDialog::Accepted;
 
@@ -107,15 +110,21 @@ void GitViewWindow::createCommit() {
     }
 
     try {
-        std::string msg = dialogUi.textEdit->toPlainText().toStdString();
-        git::Author author("Jane Doe", "Jane Doe's mail");   // TODO: dodati getter za autora u klasu Repository
+        std::string msg = dialogUi.teCommit->toPlainText().toStdString();
+        git::Author author = _repo.getAuthor();
+
         if (msg.empty()) {
             throw std::runtime_error("Commit message cannot be empty.");
         }
+
         _repo.commit(msg, author);
+
+        _repo.updateFileStatus();
+        const git::Directory &_currentDirectory = _repo.getDirectory();
+        _model.clear();
+        populateTree(_model.invisibleRootItem(), _currentDirectory);
+
     } catch (const std::runtime_error &e) {
         QMessageBox::critical(this, tr("Error"), tr(e.what())); // TODO: fix text wrapping
     }
-
-    // TODO: dodati ažuriranje boje fajlovima
 }
