@@ -1,9 +1,10 @@
 #include "Branch.hpp"
 
-#include <iostream>
 #include <stdexcept>
 
-git::Branch::Branch(git_reference* branch, Repository* repo) : _branch(branch), _repo(repo) {
+git::Branch::Branch(git_reference* branch, Repository* repo) : _repo(repo) {
+    _branch = branch;
+
     git_object* commit = nullptr;
     if (git_reference_peel(&commit, _branch, GIT_OBJECT_COMMIT) != 0) {
         throw std::runtime_error("Failed to peel the reference to commit object.");
@@ -12,21 +13,27 @@ git::Branch::Branch(git_reference* branch, Repository* repo) : _branch(branch), 
     _lastCommit = Commit::create(reinterpret_cast<git_commit*>(commit), repo);
 }
 
-git::Branch::Branch(const Branch& other)
-    : _branch(nullptr), _repo(other._repo), _lastCommit(other._lastCommit) {
+git::Branch::Branch(const Branch& other) : _repo(other._repo), _lastCommit(other._lastCommit) {
+    _branch = other._branch;
+
     if (git_reference_dup(&_branch, other._branch) != 0) {
         throw std::runtime_error("Failed to duplicate git_reference");
     }
 }
 
-git::Branch::Branch(Branch&& other) noexcept
-    : _branch(other._branch), _repo(other._repo), _lastCommit(other._lastCommit) {}
+git::Branch::Branch(Branch&& other) noexcept : _repo(other._repo), _lastCommit(other._lastCommit) {
+    _branch = other._branch;
+}
 
 git::Branch::Branch(const Branch& other, Repository* repo)
-    : _branch(other._branch), _repo(repo), _lastCommit(other._lastCommit) {}
+    : _repo(repo), _lastCommit(other._lastCommit) {
+    _branch = other._branch;
+}
 
 git::Branch::Branch(Branch&& other, Repository* repo)
-    : _branch(other._branch), _repo(repo), _lastCommit(other._lastCommit) {}
+    : _repo(repo), _lastCommit(other._lastCommit) {
+    _branch = other._branch;
+}
 
 git::Branch::~Branch() {
     git_reference_free(_branch);
@@ -90,19 +97,14 @@ git::Repository* git::Branch::getRepository() const {
     return _repo;
 }
 
-void git::Branch::checkout(const git::Branch* targetBranch) {
-    if (!targetBranch) {
-        throw std::invalid_argument("Target branch is null.");
-    }
-
-    git_reference* branchRef = targetBranch->_branch;
+void git::Branch::checkout() const {
+    git_reference* branchRef = _branch;
     if (!branchRef) {
         throw std::invalid_argument("Target branch reference is null.");
     }
 
     // azuriranje HEAD na novu granu
-    int error =
-        git_repository_set_head(this->getRepository()->_repo, git_reference_name(branchRef));
+    int error = git_repository_set_head(_repo->_repo, git_reference_name(branchRef));
     if (error != 0) {
         throw std::runtime_error("Could not update HEAD to target branch: " +
                                  std::string(git_error_last()->message));
@@ -112,7 +114,7 @@ void git::Branch::checkout(const git::Branch* targetBranch) {
     opts.checkout_strategy    = GIT_CHECKOUT_SAFE;
 
     // prebacivanje radnog direktorijuma
-    error = git_checkout_head(this->getRepository()->_repo, &opts);
+    error = git_checkout_head(_repo->_repo, &opts);
     if (error != 0) {
         throw std::runtime_error("Checkout failed: " + std::string(git_error_last()->message));
     }

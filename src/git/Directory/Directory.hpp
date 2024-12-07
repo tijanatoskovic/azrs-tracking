@@ -8,7 +8,6 @@
 #include "git/File/File.hpp"
 
 namespace git {
-    class Repository;
     class Directory : public File {
        public:
         Directory(const std::string& dirPath, Repository* repo);

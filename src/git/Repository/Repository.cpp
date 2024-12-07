@@ -1,13 +1,22 @@
 #include "Repository.hpp"
 
+#include <ranges>
 #include <stdexcept>
 
-git::Repository::Repository(const std::string &path) : _dir(path, this), _author({"", ""}) {
+git::Repository::Repository(const std::string &path)
+    : _dir(path, this), _initialCommit(nullptr), _author() {
     if (git_repository_open(&_repo, path.c_str()) != 0) {
         throw std::runtime_error("Error! Failed to open a repository on path: " + path);
     }
 
     _branches = Branch::getAllBranches(this);
+
+    for (const auto &commit : _allCommits | std::views::values) {
+        if (commit->getParents().empty()) {
+            _initialCommit = commit.get();
+            break;
+        }
+    }
 
     updateFileStatus();
 
@@ -32,12 +41,13 @@ git::Repository::Repository(const std::string &path) : _dir(path, this), _author
 }
 
 git::Repository::Repository(Repository &&other) noexcept
-    : _repo(std::move(other._repo)),
-      _dir(std::move(other._dir)),
+    : _dir(std::move(other._dir)),
       _branches(std::move(other._branches)),
-      _initialCommit(std::move(other._initialCommit)),
+      _initialCommit(other._initialCommit),
       _allCommits(std::move(other._allCommits)),
-      _author(other._author) {}
+      _author(std::move(other._author)) {
+    _repo = other._repo;
+}
 
 git::Repository::~Repository() {
     git_repository_free(_repo);
@@ -102,7 +112,8 @@ void git::Repository::commit(const std::string &message, const Author &author) {
         throw std::runtime_error("Error! Failed to retrieve the index of a repository.");
     }
 
-    if (git_signature_new(&signature, author.getName().c_str(), author.getEmail().c_str(), time(nullptr), 0) != 0) {
+    if (git_signature_new(&signature, author.getName().c_str(), author.getEmail().c_str(),
+                          time(nullptr), 0) != 0) {
         throw std::runtime_error("Error! Failed to create a new author.");
     }
 
@@ -234,6 +245,10 @@ void git::Repository::updateFileStatus() {
     }
 
     git_status_list_free(statusList);
+}
+
+std::map<std::string, std::unique_ptr<git::Commit>> &git::Repository::getCommits() {
+    return _allCommits;
 }
 
 std::map<std::string, git::File::Status> git::Repository::getFileStatus() const {

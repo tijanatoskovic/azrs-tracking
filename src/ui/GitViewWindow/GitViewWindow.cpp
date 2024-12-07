@@ -1,18 +1,17 @@
 #include "GitViewWindow.hpp"
 
+#include <QDialog>
+#include <QMessageBox>
 #include <QScrollBar>
 #include <QStandardItemModel>
 #include <QTreeView>
-#include <QDialog>
-#include <QMessageBox>
 #include <iostream>
 
 #include "git/File/File.hpp"
 #include "ui/GitTreeScene/GitTreeScene.hpp"
 #include "ui/palette.hpp"
-
-#include "ui_CommitDialog.h"
 #include "ui_BranchDialog.h"
+#include "ui_CommitDialog.h"
 
 GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     : QMainWindow(parent),
@@ -112,7 +111,7 @@ void GitViewWindow::createCommit() {
     }
 
     try {
-        std::string msg = dialogUi.teCommit->toPlainText().toStdString();
+        std::string msg    = dialogUi.teCommit->toPlainText().toStdString();
         git::Author author = _repo.getAuthor();
 
         if (msg.empty()) {
@@ -127,7 +126,7 @@ void GitViewWindow::createCommit() {
         populateTree(_model.invisibleRootItem(), _currentDirectory);
 
     } catch (const std::runtime_error &e) {
-        QMessageBox::critical(this, tr("Error"), tr(e.what())); // TODO: fix text wrapping
+        QMessageBox::critical(this, tr("Error"), tr(e.what()));  // TODO: fix text wrapping
     }
 }
 

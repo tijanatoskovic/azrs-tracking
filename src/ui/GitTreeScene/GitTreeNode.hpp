@@ -2,10 +2,9 @@
 #define GITTREENODE_HPP
 
 #include <QGraphicsEllipseItem>
-#include <git/Commit/Commit.hpp>
 #include <QMenu>
 #include <QObject>
-
+#include <git/Commit/Commit.hpp>
 
 class GitTreeNode : public QGraphicsEllipseItem {
    public:
@@ -26,10 +25,9 @@ class GitTreeNode : public QGraphicsEllipseItem {
     void hoverLeaveEvent(QGraphicsSceneHoverEvent *event);
     void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
 
-    private slots:
-        void setHead();
-        void revert();
-
+   private slots:
+    void setHead();
+    void revert();
 
    private:
     git::Commit *_commit;

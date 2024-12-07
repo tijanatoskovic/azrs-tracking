@@ -3,8 +3,8 @@
 
 #include <QGraphicsItem>
 #include <QGraphicsPolygonItem>
-#include <QString>
 #include <QMenu>
+#include <QString>
 
 #include "git/Branch/Branch.hpp"
 
@@ -14,8 +14,8 @@ class GitTreeArrow : public QGraphicsPolygonItem {
     void updateArrowShape();
     void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
 
-    private slots:
-        void checkout();
+   private slots:
+    void checkout();
 
    private:
     QString _text;

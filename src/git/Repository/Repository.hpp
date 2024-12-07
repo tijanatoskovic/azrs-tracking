@@ -1,8 +1,6 @@
 #ifndef REPOSITORY_HPP
 #define REPOSITORY_HPP
 
-#include <git2.h>
-
 #include <map>
 #include <string>
 #include <vector>
@@ -10,12 +8,10 @@
 #include "git/Branch/Branch.hpp"
 #include "git/Commit/Commit.hpp"
 #include "git/Directory/Directory.hpp"
+#include "git/Object/Object.hpp"
 
 namespace git {
-    class Commit;
-    class Branch;
-    class File;
-    class Repository {
+    class Repository : public Object {
        public:
         explicit Repository(const std::string &path);
         Repository(const Repository &other) = delete;
@@ -37,20 +33,15 @@ namespace git {
         [[nodiscard]] std::map<std::string, File::Status> getFileStatus() const;
         void updateFileStatus();
 
-        friend class Branch;
+        [[nodiscard]] std::map<std::string, std::unique_ptr<Commit>> &getCommits();
 
        private:
-
-        git_repository *_repo;
         Directory _dir;
         std::vector<std::unique_ptr<Branch>> _branches;
         Commit *_initialCommit;
         std::map<std::string, std::unique_ptr<Commit>> _allCommits;
         std::map<std::string, File::Status> _statuses;
         Author _author;
-
-        friend class Commit;
-        friend class File;
     };
 }  // namespace git
 

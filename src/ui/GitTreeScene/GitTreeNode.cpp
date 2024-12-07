@@ -1,10 +1,10 @@
 #include "GitTreeNode.hpp"
 
+#include <QAction>
 #include <QGraphicsSceneHoverEvent>
 #include <QPainter>
 #include <QString>
 #include <QToolTip>
-#include <QAction>
 
 #include "git/Author/Author.hpp"
 
@@ -67,22 +67,21 @@ void GitTreeNode::hoverLeaveEvent(QGraphicsSceneHoverEvent *event) {
 void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     QMenu contextMenu;
 
-    QAction *headAction = contextMenu.addAction("Set HEAD");
+    QAction *headAction   = contextMenu.addAction("Set HEAD");
     QAction *revertAction = contextMenu.addAction("Revert");
 
-    //TODO: connect
-    // connect(headAction, &QAction::triggered, this, &GitTreeNode::setHead);
-    // connect(revertAction, &QAction::triggered, this, &GitTreeNode::revert);
+    // TODO: connect
+    //  connect(headAction, &QAction::triggered, this, &GitTreeNode::setHead);
+    //  connect(revertAction, &QAction::triggered, this, &GitTreeNode::revert);
 
     // Prikazi meni
     contextMenu.exec(event->screenPos());
 }
 
 void GitTreeNode::setHead() {
-    //TODO: Implementacija za postavljanje HEADa
+    // TODO: Implementacija za postavljanje HEADa
 }
 
 void GitTreeNode::revert() {
-    //TODO: Implementacija reverta
+    // TODO: Implementacija reverta
 }
-

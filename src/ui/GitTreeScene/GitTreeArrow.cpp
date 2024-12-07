@@ -15,21 +15,20 @@ namespace {
     constexpr int factor = 3;
 }
 
-
 void GitTreeArrow::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     // Kreiraj meni
     QMenu menu;
     QAction *checkoutAction = menu.addAction("Checkout");
 
     // TODO:connect
-    //connect(checkoutAction, &QAction::triggered, this, &GitTreeArrow::checkout);
+    // connect(checkoutAction, &QAction::triggered, this, &GitTreeArrow::checkout);
 
     menu.exec(event->screenPos());
 }
 
-//Slot koji poziva checkout na grani
+// Slot koji poziva checkout na grani
 void GitTreeArrow::checkout() {
-    //TODO:implementiraj
+    // TODO:implementiraj
 }
 
 void GitTreeArrow::updateArrowShape() {
@@ -75,5 +74,3 @@ GitTreeArrow::GitTreeArrow(git::Branch *branch, const int x, const int y, QGraph
 
     updateArrowShape();
 }
-
-

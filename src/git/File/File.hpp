@@ -1,14 +1,12 @@
 #ifndef FILE_HPP
 #define FILE_HPP
 
-#include <git2/status.h>
-
 #include <filesystem>
 #include <string>
-#include <unordered_map>
 
 namespace git {
     class Repository;
+
     class File {
        public:
         enum class Status { CURRENT, IGNORED, ADDED, MODIFIED };
