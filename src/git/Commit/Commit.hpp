@@ -34,7 +34,12 @@ namespace git {
         [[nodiscard]] Author getAuthor() const;
         [[nodiscard]] std::string getMessage() const;
 
+        void amend(const Author &author, const std::string &msg);
+
        private:
+        git_commit *_commit;
+        Repository *_repo;
+
         set _parents;
         set _children;
 

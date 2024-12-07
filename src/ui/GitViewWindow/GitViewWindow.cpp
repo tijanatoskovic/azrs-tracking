@@ -48,6 +48,7 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     connect(ui.actionLight, &QAction::triggered, this, &GitViewWindow::setLightTheme);
     connect(ui.commitButton, &QPushButton::clicked, this, &GitViewWindow::createCommit);
     connect(ui.branchButton, &QPushButton::clicked, this, &GitViewWindow::createNewBranch);
+    connect(ui.pbTest, &QPushButton::clicked, this, &GitViewWindow::testAmend);
 }
 
 void GitViewWindow::backToMainWindow() {
@@ -153,4 +154,11 @@ void GitViewWindow::createNewBranch() {
     } catch (const std::runtime_error &e) {
         QMessageBox::critical(this, tr("Error"), tr(e.what()));
     }
+}
+
+void GitViewWindow::testAmend() {
+    auto deca = _repo.getInitialCommit()->getChildren();
+    auto dete1 = *deca.begin();
+    auto dete2 = *dete1->getChildren().begin();
+    dete2->amend(dete2->getAuthor(), "test!");
 }

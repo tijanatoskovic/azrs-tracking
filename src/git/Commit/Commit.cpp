@@ -3,20 +3,21 @@
 #include <algorithm>
 #include <chrono>
 #include <stdexcept>
+#include <cstring>
 
 bool git::Commit::Comparator::operator()(const Commit *lhs, const Commit *rhs) const {
     return *lhs < *rhs;
 }
 
-git::Commit::Commit(git_commit *commit) {
-    _commit = commit;
+git::Commit::Commit(git_commit *commit, Repository *repo) : _repo(repo) {
+    _commit = commit; //?
     if (_commit == nullptr) {
         throw std::invalid_argument("Error! Commit pointer cannot be null.");
     }
 }
 
 bool git::Commit::operator<(const git::Commit &other) const {
-    const std::chrono::system_clock::time_point timestamp      = getTimestamp();
+    const std::chrono::system_clock::time_point timestamp = getTimestamp();
     const std::chrono::system_clock::time_point otherTimestamp = other.getTimestamp();
 
     return timestamp < otherTimestamp;
@@ -39,8 +40,9 @@ git::Commit *git::Commit::create(git_commit *commit, Repository *repo) {
         return commits[_hash].get();
     }
 
-    auto *newCommit = new Commit(commit);
+    auto *newCommit = new Commit(commit, repo);
     commits[_hash]  = std::unique_ptr<Commit>(newCommit);
+    repo->_allCommits[_hash] = std::unique_ptr<Commit>(newCommit);
 
     size_t parentCount = git_commit_parentcount(commit);
     for (size_t i = 0; i < parentCount; ++i) {
@@ -52,6 +54,10 @@ git::Commit *git::Commit::create(git_commit *commit, Repository *repo) {
         auto parentCommit = create(parent, repo);
         newCommit->_parents.insert(parentCommit);
         parentCommit->_children.insert(newCommit);
+    }
+
+    if (parentCount == 0) {
+        repo->_initialCommit = newCommit;
     }
 
     return newCommit;
@@ -86,4 +92,22 @@ std::string git::Commit::getMessage() const {
     const char *message = git_commit_message(_commit);
 
     return {message};
+}
+
+void git::Commit::amend(const Author &author, const std::string &msg) {
+    git_oid oid;
+    git_signature *signature;
+    git_tree *tree = nullptr;
+
+    if (git_signature_new(&signature, author.getName().c_str(), author.getEmail().c_str(), time(nullptr), 0) != 0) {
+        throw std::runtime_error("Error! Failed to create a new author");
+    }
+
+    //TO DO: Kada budemo imali podesavanja, treba voditi racuna da amendovan komit mozda ima novog autora
+    if (git_commit_amend(&oid, _commit, "HEAD", signature, signature, "UTF-8", msg.c_str(), nullptr) != 0) {
+        throw std::runtime_error("Error! Failed to amend");
+    }
+
+    git_tree_free(tree);
+    git_signature_free(signature);
 }

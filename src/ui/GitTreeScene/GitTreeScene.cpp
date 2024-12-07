@@ -14,6 +14,9 @@ namespace {
 GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
     : QGraphicsScene(parent), _repo(repo) {
     auto *initCommit = _repo->getInitialCommit();
+    if(!initCommit){
+        return;
+    }
     _queue.insert(initCommit);
     _nodeX[initCommit->getHash()] = 0;
     _nodeY[initCommit->getHash()] = 0;
