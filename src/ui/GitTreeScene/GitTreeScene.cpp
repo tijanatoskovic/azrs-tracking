@@ -2,6 +2,7 @@
 
 #include <QPainter>
 #include <iostream>
+#include <ranges>
 #include <set>
 
 namespace {
@@ -34,8 +35,12 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
 
         bool fstChild = true;
         auto children = currNode->getChildren();
-        for (auto childIt = children.rbegin(); childIt != children.rend(); childIt++) {
-            auto child       = *childIt;
+
+        if (children.empty()) {
+            _returnedX.insert(_nodeX[currHash]);
+        }
+
+        for (auto child : std::ranges::reverse_view(children)) {
             auto childHash   = child->getHash();
             const int childX = nextX(currNode, fstChild);
 
@@ -68,7 +73,7 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
         auto lastCommitHash = branch->getLastCommit()->getHash();
         int x               = _nodeX[lastCommitHash];
         int y               = _nodeY[lastCommitHash];
-        //_labels.emplace_back(branch.get(), x, y);
+
         _labels.push_back(std::make_unique<GitTreeArrow>(branch.get(), calcx(x), calcy(y)));
     }
     for (const auto &label : _labels) {
