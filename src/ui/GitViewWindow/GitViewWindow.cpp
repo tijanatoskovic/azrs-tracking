@@ -1,15 +1,15 @@
 #include "GitViewWindow.hpp"
 
+#include <QDialog>
+#include <QMessageBox>
 #include <QScrollBar>
 #include <QStandardItemModel>
 #include <QTreeView>
-#include <QDialog>
-#include <QMessageBox>
+#include <iostream>
 
 #include "git/File/File.hpp"
 #include "ui/GitTreeScene/GitTreeScene.hpp"
 #include "ui/palette.hpp"
-
 #include "ui_CommitDialog.h"
 
 GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
@@ -46,6 +46,7 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     connect(ui.actionDark, &QAction::triggered, this, &GitViewWindow::setDarkTheme);
     connect(ui.actionLight, &QAction::triggered, this, &GitViewWindow::setLightTheme);
     connect(ui.commitButton, &QPushButton::clicked, this, &GitViewWindow::createCommit);
+    connect(ui.mergeButton, &QPushButton::clicked, this, &GitViewWindow::executeMerge);
 }
 
 void GitViewWindow::backToMainWindow() {
@@ -108,14 +109,81 @@ void GitViewWindow::createCommit() {
 
     try {
         std::string msg = dialogUi.textEdit->toPlainText().toStdString();
-        git::Author author("Jane Doe", "Jane Doe's mail");   // TODO: dodati getter za autora u klasu Repository
+        git::Author author("Jane Doe",
+                           "Jane Doe's mail");  // TODO: dodati getter za autora u klasu Repository
         if (msg.empty()) {
             throw std::runtime_error("Commit message cannot be empty.");
         }
         _repo.commit(msg, author);
     } catch (const std::runtime_error &e) {
-        QMessageBox::critical(this, tr("Error"), tr(e.what())); // TODO: fix text wrapping
+        QMessageBox::critical(this, tr("Error"), tr(e.what()));  // TODO: fix text wrapping
     }
 
     // TODO: dodati ažuriranje boje fajlovima
 }
+
+void GitViewWindow::executeMerge() {
+    const std::vector<std::unique_ptr<git::Branch>>& branches = _repo.getBranches();
+    git::Branch* currentBranch = nullptr;
+    git::Branch* targetBranch = nullptr;
+    QString currentBranchName;
+    QString targetBranchName;
+    std::vector<std::string> refs;
+
+    for (const auto &branch : branches) {
+        const git::Branch &branchObject = *branch.get();
+        if (branchObject.getBranchName() == "main") {
+            currentBranch = branch.get();
+            refs.push_back(currentBranch->getBranchName());
+            currentBranchName = QString::fromStdString(currentBranch->getBranchName());
+        }
+        else if (branchObject.getBranchName() == "dev") {
+            targetBranch = branch.get();
+            refs.push_back(targetBranch->getBranchName());
+            targetBranchName = QString::fromStdString(targetBranch->getBranchName());
+        }
+    }
+
+    // Get references for the branches to merge using getBranchReference()
+    std::vector<git_reference*> branchRefs;
+    for (const auto& branch : refs) {
+        git::Branch* branchObject = nullptr;
+        if (branch == "main") {
+            branchObject = currentBranch;
+        } else if (branch == "dev") {
+            branchObject = targetBranch;
+        }
+
+        if (branchObject) {
+            git_reference* ref = branchObject->getBranchReference();
+            branchRefs.push_back(ref);
+        }
+    }
+
+    QMessageBox::StandardButton reply = QMessageBox::question(
+        this, tr("Confirm Merge"),
+        tr("Do you want to merge branch '%1' into '%2'?").arg(targetBranchName, currentBranchName),
+        QMessageBox::Yes | QMessageBox::No);
+
+    if (reply != QMessageBox::Yes) {
+        return;
+    }
+
+    // Merge using references
+    std::vector<std::string> refStrings;
+    for (auto& ref : branchRefs) {
+        refStrings.push_back(git_reference_name(ref));
+    }
+
+    for (const auto &ref : refStrings) {
+        std::cout << ref << std::endl;
+    }
+
+
+    currentBranch->merge(refStrings, false);
+
+    QMessageBox::information(this, tr("Merge Success"),
+                             tr("Branch '%1' has been successfully merged into '%2'.")
+                                 .arg(targetBranchName, currentBranchName));
+}
+

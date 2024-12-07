@@ -1,5 +1,7 @@
 #include "Branch.hpp"
 
+#include <cassert>
+#include <cstring>
 #include <iostream>
 #include <stdexcept>
 
@@ -117,10 +119,10 @@ void git::Branch::checkout(const git::Branch* targetBranch) {
         throw std::runtime_error("Checkout failed: " + std::string(git_error_last()->message));
     }
 }
+
 std::string git::Branch::getBranchName() const {
     const char* branch_name = nullptr;
 
-    // Koristi git_branch_name da dobije ime grane
     if (git_branch_name(&branch_name, _branch) != 0) {
         throw std::runtime_error("Failed to get branch name: " +
                                  std::string(git_error_last()->message));
@@ -128,165 +130,180 @@ std::string git::Branch::getBranchName() const {
 
     return std::string(branch_name);
 }
-
-void git::Branch::executeMerge(Branch* targetBranch) {
-    if (!targetBranch) {
-        throw std::invalid_argument("Target branch is null.");
+git_reference* git::Branch::getBranchReference() const {
+    git_reference* ref = nullptr;
+    std::string fullRefName = "refs/heads/" + this->getBranchName();
+    int err = git_reference_lookup(&ref, _repo->_repo, fullRefName.c_str());
+    if (err != 0) {
+        std::string errMsg = "Failed to get reference for branch: " + this->getBranchName();
+        if (git_error_last()) {
+            errMsg += ". Git error: " + std::string(git_error_last()->message);
+        }
+        throw std::runtime_error(errMsg);
     }
-    if (performFastforward(targetBranch)) {
+    return ref;
+}
+
+void git::Branch::merge(const std::vector<std::string>& refs, bool noCommit) {
+    std::vector<git_annotated_commit*> annotatedCommits;
+
+    resolveHeads(refs, annotatedCommits);
+
+    git_merge_analysis_t analysis;
+    git_merge_preference_t preference;
+    int err = git_merge_analysis(&analysis, &preference, _repo->_repo, const_cast<const git_annotated_commit**>(annotatedCommits.data()), annotatedCommits.size());
+    checkError(err, "merge analysis failed");
+
+    if (analysis & GIT_MERGE_ANALYSIS_UP_TO_DATE) {
+        std::cout << "Merge analysis up to date." << std::endl;
         return;
     }
-
-    executeMergeCommit();
-
-    auto conflicts = getConflictingFiles();
-    if (!conflicts.empty()) {
-        throw std::runtime_error("Merge completed with conflicts. Files in conflict: " +
-                                 std::to_string(conflicts.size()));
+    if (analysis & GIT_MERGE_ANALYSIS_UNBORN || (analysis & GIT_MERGE_ANALYSIS_FASTFORWARD && !(preference & GIT_MERGE_PREFERENCE_NO_FASTFORWARD))) {
+        const git_oid* targetOid = git_annotated_commit_id(annotatedCommits[0]);
+        performFastforward(targetOid, (analysis & GIT_MERGE_ANALYSIS_UNBORN));
+    }
+    if (analysis & GIT_MERGE_ANALYSIS_NORMAL) {
+        performMerge(annotatedCommits, noCommit);
     }
 }
-bool git::Branch::performFastforward(Branch* targetBranch) {
-    if (!targetBranch) {
-        throw std::invalid_argument("Target branch is null.");
-    }
 
-    git_commit* targetCommit = targetBranch->getLastCommit()->_commit;
-    git_repository* repo = this->getRepository()->_repo;
-
-    if (!targetCommit) {
-        throw std::runtime_error("Target branch last commit is null.");
-    }
-
-    // Proveri da li je fast-forward moguć
-    git_annotated_commit* annotatedTarget = nullptr;
-    if (git_annotated_commit_lookup(&annotatedTarget, repo, git_commit_id(targetCommit)) != 0) {
-        throw std::runtime_error("Failed to lookup annotated commit for fast-forward.");
-    }
-
-    git_merge_analysis_t analysis = GIT_MERGE_ANALYSIS_NONE;
-    git_merge_preference_t preference = GIT_MERGE_PREFERENCE_NONE;
-
-    if (git_merge_analysis(&analysis, &preference, repo,
-                           const_cast<const git_annotated_commit**>(&annotatedTarget), 1) != 0) {
-        git_annotated_commit_free(annotatedTarget);
-        throw std::runtime_error("Merge analysis failed: " +
-                                 std::string(git_error_last()->message));
-    }
-
-    if (analysis & GIT_MERGE_ANALYSIS_FASTFORWARD) {
-        if (git_repository_set_head(repo, git_reference_name(_branch)) != 0) {
-            git_annotated_commit_free(annotatedTarget);
-            throw std::runtime_error("Fast-forward failed: " +
-                                     std::string(git_error_last()->message));
+void git::Branch::resolveHeads(const std::vector<std::string>& refs,
+                                std::vector<git_annotated_commit*>& annotatedCommits) {
+    for (const auto& ref : refs) {
+        git_reference* reference = nullptr;
+        int err = git_reference_lookup(&reference, _repo->_repo, ref.c_str());
+        if (err != 0) {
+            throw std::runtime_error("Failed to resolve reference: " + ref);
         }
 
-        git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
-        opts.checkout_strategy = GIT_CHECKOUT_SAFE;
-        if (git_checkout_head(repo, &opts) != 0) {
-            git_annotated_commit_free(annotatedTarget);
-            throw std::runtime_error("Fast-forward checkout failed: " +
-                                     std::string(git_error_last()->message));
+        git_object* commitObject = nullptr;
+        err = git_reference_peel(&commitObject, reference, GIT_OBJECT_COMMIT);
+        if (err != 0) {
+            git_reference_free(reference);
+            throw std::runtime_error("Failed to peel reference to commit: " + ref);
         }
 
-        git_annotated_commit_free(annotatedTarget);
-        return true;
-    }
+        git_annotated_commit* annotatedCommit = nullptr;
+        err = git_annotated_commit_from_ref(&annotatedCommit, _repo->_repo, reference);
+        if (err != 0) {
+            git_object_free(commitObject);
+            git_reference_free(reference);
+            throw std::runtime_error("Failed to create annotated commit: " + ref);
+        }
 
-    git_annotated_commit_free(annotatedTarget);
-    return false;
+        annotatedCommits.push_back(annotatedCommit);
+
+        git_object_free(commitObject);
+        git_reference_free(reference);
+    }
 }
 
+void git::Branch::performFastforward(const git_oid* targetOid, bool isUnborn) {
+    git_checkout_options ffCheckoutOptions = GIT_CHECKOUT_OPTIONS_INIT;
+    git_reference* targetRef = nullptr;
+    git_object* target = nullptr;
 
-void git::Branch::executeMergeCommit() {
-    git_repository* repo = this->getRepository()->_repo;
+    int err = git_object_lookup(&target, _repo->_repo, targetOid, GIT_OBJECT_COMMIT);
+    checkError(err, "Failed to lookup target OID");
 
-    git_index* index = nullptr;
-    if (git_merge(repo, nullptr, 0, nullptr, nullptr) != 0) {
-        throw std::runtime_error("Failed to prepare merge: " +
-                                 std::string(git_error_last()->message));
-    }
+    ffCheckoutOptions.checkout_strategy = GIT_CHECKOUT_SAFE;
+    err = git_checkout_tree(_repo->_repo, target, &ffCheckoutOptions);
+    checkError(err, "Failed to checkout HEAD reference");
 
-    if (git_repository_index(&index, repo) != 0) {
-        throw std::runtime_error("Failed to get repository index: " +
-                                 std::string(git_error_last()->message));
-    }
+    err = git_reference_set_target(&targetRef, targetRef, targetOid, nullptr);
+    checkError(err, "Failed to move HEAD reference");
+
+    git_reference_free(targetRef);
+    git_object_free(target);
+}
+
+void git::Branch::performMerge(const std::vector<git_annotated_commit*>& annotatedCommits, bool noCommit) {
+    git_index* index;
+    int err = git_repository_index(&index, _repo->_repo);
+    checkError(err, "Failed to get repository index");
 
     if (git_index_has_conflicts(index)) {
-        git_index_free(index);
-        throw std::runtime_error("Merge conflicts detected.");
+        outputConflicts(index);
+    } else if (!noCommit) {
+        createMergeCommit(index, annotatedCommits);
     }
 
-    const char* message = "Merged branch via libgit2";
-    git_oid tree_oid, commit_oid;
-    git_tree* tree = nullptr;
-
-    if (git_index_write_tree(&tree_oid, index) != 0) {
-        git_index_free(index);
-        throw std::runtime_error("Failed to write tree: " +
-                                 std::string(git_error_last()->message));
-    }
-
-    if (git_tree_lookup(&tree, repo, &tree_oid) != 0) {
-        git_index_free(index);
-        throw std::runtime_error("Failed to lookup tree: " +
-                                 std::string(git_error_last()->message));
-    }
-
-    git_reference* headRef = nullptr;
-    git_commit* parent = nullptr;
-
-    if (git_repository_head(&headRef, repo) != 0 ||
-        git_commit_lookup(&parent, repo, git_reference_target(headRef)) != 0) {
-        git_tree_free(tree);
-        git_index_free(index);
-        throw std::runtime_error("Failed to get HEAD commit.");
-    }
-
-    if (git_commit_create_v(
-            &commit_oid, repo, "HEAD", nullptr, nullptr, nullptr, message, tree, 1, parent) != 0) {
-        git_tree_free(tree);
-        git_index_free(index);
-        git_reference_free(headRef);
-        git_commit_free(parent);
-        throw std::runtime_error("Failed to create merge commit: " +
-                                 std::string(git_error_last()->message));
-    }
-
-    git_tree_free(tree);
     git_index_free(index);
-    git_reference_free(headRef);
-    git_commit_free(parent);
 }
 
-std::vector<std::string> git::Branch::getConflictingFiles() const {
-    std::vector<std::string> conflictingFiles;
-    git_index* index = nullptr;
+void git::Branch::createMergeCommit(git_index* index, const std::vector<git_annotated_commit*>& annotatedCommits) {
+    git_oid treeOid, commitOid;
+    git_tree* tree;
+    git_signature* sign;
+    git_reference* headRef;
 
-    if (git_repository_index(&index, this->_repo->_repo) != 0) {
-        throw std::runtime_error("Failed to get repository index: " +
-                                 std::string(git_error_last()->message));
-    }
+    int err = git_repository_head(&headRef, _repo->_repo);
+    checkError(err, "Failed to get HEAD reference");
 
-    git_index_conflict_iterator* conflictIter = nullptr;
-    if (git_index_conflict_iterator_new(&conflictIter, index) != 0) {
-        git_index_free(index);
-        throw std::runtime_error("Failed to create conflict iterator: " +
-                                 std::string(git_error_last()->message));
-    }
+    err = git_index_write_tree(&treeOid, index);
+    checkError(err, "Failed to write merged tree");
 
-    const git_index_entry* ancestor = nullptr;
-    const git_index_entry* ours = nullptr;
-    const git_index_entry* theirs = nullptr;
+    err = git_tree_lookup(&tree, _repo->_repo, &treeOid);
+    checkError(err, "Failed to lookup tree");
 
-    while (git_index_conflict_next(&ancestor, &ours, &theirs, conflictIter) == 0) {
-        if (ours) {
-            conflictingFiles.push_back(ours->path);
+    err = git_signature_now(&sign, "Me", "me@example.com");
+    checkError(err, "Failed to create signature");
+
+    std::vector<git_commit*> commitParents;
+
+    for (auto& annotatedCommit : annotatedCommits) {
+        git_commit* commit;
+        err = git_commit_lookup(&commit, _repo->_repo, git_annotated_commit_id(annotatedCommit));
+        if (err != 0) {
+            throw std::runtime_error("Failed to lookup commit");
         }
+        commitParents.push_back(commit);
     }
 
-    git_index_conflict_iterator_free(conflictIter);
-    git_index_free(index);
+    err = git_commit_create(
+        &commitOid,
+        _repo->_repo,
+        git_reference_name(headRef),
+        sign,
+        sign,
+        nullptr,
+        "Merge commit",
+        tree,
+        commitParents.size(),
+        const_cast<const git_commit**>(commitParents.data())
+    );
+    if (err != 0) {
+        throw std::runtime_error("Failed to create commit");
+    }
 
-    return conflictingFiles;
+    git_reference_free(headRef);
+    git_tree_free(tree);
 }
+
+void git::Branch::outputConflicts(git_index* index) {
+    git_index_conflict_iterator* conflicts;
+    const git_index_entry *ancestor, *our, *their;
+    int err = git_index_conflict_iterator_new(&conflicts, index);
+    checkError(err, "Failed to create conflict iterator");
+
+    while ((err = git_index_conflict_next(&ancestor, &our, &their, conflicts)) == 0) {
+        std::cout << "Conflict: a: " << (ancestor ? ancestor->path : "NULL")
+                  << " o: " << (our ? our->path : "NULL")
+                  << " t: " << (their ? their->path : "NULL") << std::endl;
+    }
+
+    if (err != GIT_ITEROVER) {
+        throw std::runtime_error("Error iterating conflicts");
+    }
+
+    git_index_conflict_iterator_free(conflicts);
+}
+
+void git::Branch::checkError(int err, const std::string& msg) {
+    if (err != 0) {
+        throw std::runtime_error(msg + ": " + git_error_last()->message);
+    }
+}
+
+
 

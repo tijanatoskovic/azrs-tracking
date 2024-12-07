@@ -24,6 +24,7 @@ class GitViewWindow : public QMainWindow {
     void setDarkTheme();
     void setLightTheme();
     void createCommit();
+    void executeMerge();
 
 
    private:
