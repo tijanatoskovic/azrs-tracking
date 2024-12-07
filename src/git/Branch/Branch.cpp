@@ -2,13 +2,14 @@
 
 #include <stdexcept>
 
+#include "git/git.hpp"
+
 git::Branch::Branch(git_reference* branch, Repository* repo) : _repo(repo) {
     _branch = branch;
 
     git_object* commit = nullptr;
-    if (git_reference_peel(&commit, _branch, GIT_OBJECT_COMMIT) != 0) {
-        throw std::runtime_error("Failed to peel the reference to commit object.");
-    }
+    check(git_reference_peel(&commit, _branch, GIT_OBJECT_COMMIT),
+          "Failed to get commit reference");
 
     _lastCommit = Commit::create(reinterpret_cast<git_commit*>(commit), repo);
 }
@@ -16,9 +17,8 @@ git::Branch::Branch(git_reference* branch, Repository* repo) : _repo(repo) {
 git::Branch::Branch(const Branch& other) : _repo(other._repo), _lastCommit(other._lastCommit) {
     _branch = other._branch;
 
-    if (git_reference_dup(&_branch, other._branch) != 0) {
-        throw std::runtime_error("Failed to duplicate git_reference");
-    }
+    check(git_reference_dup(&_branch, other._branch),
+          "Failed to duplicate the reference to the branch");
 }
 
 git::Branch::Branch(Branch&& other) noexcept : _repo(other._repo), _lastCommit(other._lastCommit) {
@@ -66,21 +66,20 @@ git::Branch& git::Branch::operator=(Branch&& other) noexcept {
 }
 
 std::vector<std::unique_ptr<git::Branch>> git::Branch::getAllBranches(Repository* repo) {
-    std::vector<std::unique_ptr<Branch>> branches;
+    Deferer defer;
 
     git_branch_iterator* iterator = nullptr;
-    if (git_branch_iterator_new(&iterator, repo->_repo, GIT_BRANCH_ALL) != 0) {
-        throw std::runtime_error("Failed to create branch iterator.");
-    }
+    check(git_branch_iterator_new(&iterator, repo->_repo, GIT_BRANCH_ALL),
+          "Failed to create branch iterator");
+    defer([&iterator]() { git_branch_iterator_free(iterator); });
 
     git_reference* branchRef = nullptr;
     git_branch_t branchType  = GIT_BRANCH_LOCAL;
+    std::vector<std::unique_ptr<Branch>> branches;
 
     while (git_branch_next(&branchRef, &branchType, iterator) == 0) {
         branches.push_back(create(branchRef, repo));
     }
-
-    git_branch_iterator_free(iterator);
 
     return branches;
 }
@@ -98,35 +97,18 @@ git::Repository* git::Branch::getRepository() const {
 }
 
 void git::Branch::checkout() const {
-    git_reference* branchRef = _branch;
-    if (!branchRef) {
-        throw std::invalid_argument("Target branch reference is null.");
-    }
-
-    // azuriranje HEAD na novu granu
-    int error = git_repository_set_head(_repo->_repo, git_reference_name(branchRef));
-    if (error != 0) {
-        throw std::runtime_error("Could not update HEAD to target branch: " +
-                                 std::string(git_error_last()->message));
-    }
+    check(git_repository_set_head(_repo->_repo, git_reference_name(_branch)),
+          "Could not update HEAD to target branch");
 
     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
     opts.checkout_strategy    = GIT_CHECKOUT_SAFE;
 
-    // prebacivanje radnog direktorijuma
-    error = git_checkout_head(_repo->_repo, &opts);
-    if (error != 0) {
-        throw std::runtime_error("Checkout failed: " + std::string(git_error_last()->message));
-    }
+    check(git_checkout_head(_repo->_repo, &opts), "Checkout failed");
 }
+
 std::string git::Branch::getBranchName() const {
     const char* branch_name = nullptr;
+    check(git_branch_name(&branch_name, _branch), "Failed to get branch name");
 
-    // Koristi git_branch_name da dobije ime grane
-    if (git_branch_name(&branch_name, _branch) != 0) {
-        throw std::runtime_error("Failed to get branch name: " +
-                                 std::string(git_error_last()->message));
-    }
-
-    return std::string(branch_name);
+    return {branch_name};
 }

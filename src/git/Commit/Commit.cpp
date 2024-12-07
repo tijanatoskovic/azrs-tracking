@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <cstring>
 
+#include "git/git.hpp"
+
 bool git::Commit::Comparator::operator()(const Commit *lhs, const Commit *rhs) const {
     return *lhs < *rhs;
 }
@@ -47,9 +49,7 @@ git::Commit *git::Commit::create(git_commit *commit, Repository *repo) {
     size_t parentCount = git_commit_parentcount(commit);
     for (size_t i = 0; i < parentCount; ++i) {
         git_commit *parent = nullptr;
-        if (git_commit_parent(&parent, commit, i) != 0) {
-            throw std::runtime_error("Failed to get parent commit");
-        }
+        check(git_commit_parent(&parent, commit, i), "Failed to get parent commit");
 
         auto parentCommit = create(parent, repo);
         newCommit->_parents.insert(parentCommit);
