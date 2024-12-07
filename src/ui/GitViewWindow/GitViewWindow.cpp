@@ -12,6 +12,7 @@
 #include "ui/palette.hpp"
 
 #include "ui_CommitDialog.h"
+#include "ui_BranchDialog.h"
 
 GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     : QMainWindow(parent),
@@ -47,6 +48,7 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     connect(ui.actionDark, &QAction::triggered, this, &GitViewWindow::setDarkTheme);
     connect(ui.actionLight, &QAction::triggered, this, &GitViewWindow::setLightTheme);
     connect(ui.commitButton, &QPushButton::clicked, this, &GitViewWindow::createCommit);
+    connect(ui.branchButton, &QPushButton::clicked, this, &GitViewWindow::createNewBranch);
 }
 
 void GitViewWindow::backToMainWindow() {
@@ -126,5 +128,30 @@ void GitViewWindow::createCommit() {
 
     } catch (const std::runtime_error &e) {
         QMessageBox::critical(this, tr("Error"), tr(e.what())); // TODO: fix text wrapping
+    }
+}
+
+void GitViewWindow::createNewBranch() {
+    QDialog branchDialog = QDialog(this);
+    Ui::BranchDialog dialog;
+
+    dialog.setupUi(&branchDialog);
+    branchDialog.exec();
+    bool ok = branchDialog.result() == QDialog::Accepted;
+
+    if (!ok) {
+        return;
+    }
+
+    try {
+        std::string branchName = dialog.leBranch->text().toStdString();
+
+        if (branchName.empty()) {
+            throw std::runtime_error("Branch must have a name");
+        }
+
+        _repo.addBranch(branchName);
+    } catch (const std::runtime_error &e) {
+        QMessageBox::critical(this, tr("Error"), tr(e.what()));
     }
 }

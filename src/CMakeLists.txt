@@ -2,7 +2,8 @@ set(PROJECT_SOURCES
         main.cpp
 )
 
-qt_add_executable(GitMosaic ${PROJECT_SOURCES})
+qt_add_executable(GitMosaic ${PROJECT_SOURCES}
+    ui/GitViewWindow/BranchDialog.ui)
 
 add_subdirectory(ui)
 add_subdirectory(git)
