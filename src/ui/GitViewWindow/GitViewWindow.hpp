@@ -25,7 +25,6 @@ class GitViewWindow : public QMainWindow {
     void setLightTheme();
     void createCommit();
     void createNewBranch();
-    void testAmend();
 
    private:
     static void populateTree(QStandardItem *parentItem, const git::Directory &directory);
