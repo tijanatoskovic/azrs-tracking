@@ -48,7 +48,6 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     connect(ui.actionLight, &QAction::triggered, this, &GitViewWindow::setLightTheme);
     connect(ui.commitButton, &QPushButton::clicked, this, &GitViewWindow::createCommit);
     connect(ui.branchButton, &QPushButton::clicked, this, &GitViewWindow::createNewBranch);
-    connect(ui.pbTest, &QPushButton::clicked, this, &GitViewWindow::testAmend);
 }
 
 void GitViewWindow::backToMainWindow() {
