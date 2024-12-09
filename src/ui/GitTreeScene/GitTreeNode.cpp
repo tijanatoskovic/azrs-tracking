@@ -70,16 +70,15 @@ void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     QAction *headAction   = contextMenu.addAction("Set HEAD");
     QAction *revertAction = contextMenu.addAction("Revert");
 
-    // TODO: connect
-    //  connect(headAction, &QAction::triggered, this, &GitTreeNode::setHead);
+    connect(headAction, &QAction::triggered, this, &GitTreeNode::setHead);
     //  connect(revertAction, &QAction::triggered, this, &GitTreeNode::revert);
 
-    // Prikazi meni
     contextMenu.exec(event->screenPos());
 }
 
 void GitTreeNode::setHead() {
     // TODO: Implementacija za postavljanje HEADa
+    _commit->setHead();
 }
 
 void GitTreeNode::revert() {

@@ -6,7 +6,9 @@
 #include <QObject>
 #include <git/Commit/Commit.hpp>
 
-class GitTreeNode : public QGraphicsEllipseItem {
+class GitTreeNode : public QObject, public QGraphicsEllipseItem {
+    Q_OBJECT
+
    public:
     GitTreeNode(git::Commit *commit, int x, int y, QGraphicsItem *parent = nullptr);
     GitTreeNode(const GitTreeNode &other);
