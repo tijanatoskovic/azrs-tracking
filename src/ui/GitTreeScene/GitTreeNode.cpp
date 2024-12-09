@@ -7,6 +7,8 @@
 #include <QToolTip>
 
 #include "git/Author/Author.hpp"
+#include "git/Commit/Commit.hpp"
+
 
 namespace {
     constexpr int r = 10;
@@ -17,6 +19,7 @@ GitTreeNode::GitTreeNode(git::Commit *commit, const int x, const int y, QGraphic
     setPen(Qt::NoPen);
     setBrush(Qt::green);
     setAcceptHoverEvents(true);
+
 }
 
 GitTreeNode::GitTreeNode(const GitTreeNode &other)
@@ -74,10 +77,20 @@ void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     //  connect(revertAction, &QAction::triggered, this, &GitTreeNode::revert);
 
     contextMenu.exec(event->screenPos());
+
+    qDebug() << "Signal triggered on" << &_commit;
 }
 
+GitTreeNode *GitTreeNode::currentHead = nullptr;
 void GitTreeNode::setHead() {
+    if (currentHead != nullptr) {
+        currentHead->setBrush(Qt::green);
+    }
+
     _commit->setHead();
+
+    setBrush(Qt::darkYellow);
+    currentHead = this;
 }
 
 void GitTreeNode::revert() {

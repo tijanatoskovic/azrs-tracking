@@ -27,6 +27,8 @@ class GitTreeNode : public QObject, public QGraphicsEllipseItem {
     void hoverLeaveEvent(QGraphicsSceneHoverEvent *event);
     void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
 
+    static GitTreeNode *currentHead;
+
    private slots:
     void setHead();
     void revert();
