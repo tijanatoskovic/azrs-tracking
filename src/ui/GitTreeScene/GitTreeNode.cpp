@@ -89,7 +89,7 @@ void GitTreeNode::setHead() {
 
     _commit->setHead();
 
-    setBrush(Qt::darkYellow);
+    setBrush(Qt::blue);
     currentHead = this;
 }
 
