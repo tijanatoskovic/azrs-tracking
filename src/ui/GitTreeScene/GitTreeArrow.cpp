@@ -16,19 +16,16 @@ namespace {
 }
 
 void GitTreeArrow::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
-    // Kreiraj meni
     QMenu menu;
     QAction *checkoutAction = menu.addAction("Checkout");
 
-    // TODO:connect
-    // connect(checkoutAction, &QAction::triggered, this, &GitTreeArrow::checkout);
+    connect(checkoutAction, &QAction::triggered, this, &GitTreeArrow::checkout);
 
     menu.exec(event->screenPos());
 }
 
-// Slot koji poziva checkout na grani
 void GitTreeArrow::checkout() {
-    // TODO:implementiraj
+    _branch->checkout();
 }
 
 void GitTreeArrow::updateArrowShape() {
