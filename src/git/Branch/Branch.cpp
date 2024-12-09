@@ -96,14 +96,15 @@ git::Repository* git::Branch::getRepository() const {
     return _repo;
 }
 
-void git::Branch::checkout() const {
-    check(git_repository_set_head(_repo->_repo, git_reference_name(_branch)),
-          "Could not update HEAD to target branch");
 
+void git::Branch::checkout() const {
     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
     opts.checkout_strategy    = GIT_CHECKOUT_SAFE;
 
     check(git_checkout_head(_repo->_repo, &opts), "Checkout failed");
+
+    check(git_repository_set_head(_repo->_repo, git_reference_name(_branch)),
+          "Could not update HEAD to target branch");
 }
 
 std::string git::Branch::getBranchName() const {
