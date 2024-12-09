@@ -8,7 +8,9 @@
 
 #include "git/Branch/Branch.hpp"
 
-class GitTreeArrow : public QGraphicsPolygonItem {
+class GitTreeArrow : public QObject, public QGraphicsPolygonItem {
+    Q_OBJECT
+
    public:
     GitTreeArrow(git::Branch *branch, const int x, const int y, QGraphicsItem *parent = nullptr);
     void updateArrowShape();
