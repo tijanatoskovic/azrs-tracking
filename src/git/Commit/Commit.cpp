@@ -109,3 +109,17 @@ void git::Commit::amend(const Author &author, const std::string &msg) {
     git_tree_free(tree);
     git_signature_free(signature);
 }
+
+void git::Commit::setHead() {
+    git_oid commit_oid;
+    check(git_oid_fromstr(&commit_oid, getHash(_commit).c_str()), "Invalid commit hash format");
+
+    check(git_repository_set_head_detached(_repo->_repo, &commit_oid), "Could not set HEAD to target commit");
+
+    git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
+    check(git_checkout_head(_repo->_repo, &opts), "Could not checkout HEAD to target commit");
+}
+
+
+
+

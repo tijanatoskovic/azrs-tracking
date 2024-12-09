@@ -77,10 +77,9 @@ void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
 }
 
 void GitTreeNode::setHead() {
-    // TODO: Implementacija za postavljanje HEADa
     _commit->setHead();
 }
 
 void GitTreeNode::revert() {
-    // TODO: Implementacija reverta
+    // TODO: Implementacija reverta slota
 }
