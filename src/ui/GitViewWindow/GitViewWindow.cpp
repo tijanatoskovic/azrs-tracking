@@ -137,18 +137,17 @@ void GitViewWindow::executeMerge() {
             refs.push_back(currentBranch->getBranchName());
             currentBranchName = QString::fromStdString(currentBranch->getBranchName());
         }
-        else if (branchObject.getBranchName() == "c") {
+        else if (branchObject.getBranchName() == "proba1") {
             targetBranch = branch.get();
             refs.push_back(targetBranch->getBranchName());
             targetBranchName = QString::fromStdString(targetBranch->getBranchName());
         }
     }
 
-    // Get references for the branches to merge using getBranchReference()
     std::vector<git_reference*> branchRefs;
     for (const auto& branch : refs) {
         git::Branch* branchObject = nullptr;
-        if (branch == "c") {
+        if (branch == "proba1") {
             branchObject = targetBranch;
         }
 
@@ -167,18 +166,13 @@ void GitViewWindow::executeMerge() {
         return;
     }
 
-    // Merge using references
     std::vector<std::string> refStrings;
     for (auto& ref : branchRefs) {
         refStrings.push_back(git_reference_name(ref));
     }
 
-    for (const auto &ref : refStrings) {
-        std::cout << ref << std::endl;
-    }
-
     currentBranch->checkout(currentBranch);
-    currentBranch->merge(refStrings, false);
+    currentBranch->merge();
 
     QMessageBox::information(this, tr("Merge Success"),
                              tr("Branch '%1' has been successfully merged into '%2'.")
