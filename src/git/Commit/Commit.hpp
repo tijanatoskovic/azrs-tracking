@@ -7,9 +7,9 @@
 #include <set>
 #include <string>
 
-#include "git/Object/Object.hpp"
 #include "git/Author/Author.hpp"
 #include "git/Branch/Branch.hpp"
+#include "git/Object/Object.hpp"
 
 namespace git {
     class Commit : public Object {

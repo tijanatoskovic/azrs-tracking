@@ -156,7 +156,7 @@ void GitViewWindow::createNewBranch() {
 }
 
 void GitViewWindow::testAmend() {
-    auto deca = _repo.getInitialCommit()->getChildren();
+    auto deca  = _repo.getInitialCommit()->getChildren();
     auto dete1 = *deca.begin();
     auto dete2 = *dete1->getChildren().begin();
     dete2->amend(dete2->getAuthor(), "test!");

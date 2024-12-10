@@ -1,8 +1,7 @@
 #include "Branch.hpp"
 
-#include <stdexcept>
-#include "git/git.hpp"
 #include <iostream>
+#include <stdexcept>
 
 #include "git/git.hpp"
 
@@ -98,27 +97,6 @@ git::Repository* git::Branch::getRepository() const {
     return _repo;
 }
 
-// void git::Branch::checkout() const {
-//     Deferer defer;
-//     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
-//     opts.checkout_strategy    = GIT_CHECKOUT_SAFE;
-//
-//     git_object *target_tree = nullptr;
-//     check(git_revparse_single(&target_tree, _repo->_repo, git_reference_name(_branch)),
-//           "Could not resolve branch to a tree");
-//
-//     // checkout na ciljni objekat
-//     check(git_checkout_tree(_repo->_repo, target_tree, &opts), "Checkout failed");
-//     defer([&target_tree]() { git_object_free(target_tree); });
-//
-//
-//     // azuriranje HEAD na ciljnu granu
-//     check(git_repository_set_head(_repo->_repo, git_reference_name(_branch)),
-//           "Could not update HEAD to target branch");
-// }
-
-
-
 void git::Branch::checkout() const {
     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
     opts.checkout_strategy    = GIT_CHECKOUT_SAFE;
@@ -128,53 +106,41 @@ void git::Branch::checkout() const {
     status_opts.show               = GIT_STATUS_SHOW_INDEX_AND_WORKDIR;
     status_opts.flags              = GIT_STATUS_OPT_INCLUDE_UNTRACKED;
 
-    git_status_list *status_list = nullptr;
-    check(git_status_list_new(&status_list, _repo->_repo, &status_opts), "Failed to get status list");
+    git_status_list* status_list = nullptr;
+    check(git_status_list_new(&status_list, _repo->_repo, &status_opts),
+          "Failed to get status list");
 
     size_t changes_count = git_status_list_entrycount(status_list);
 
     std::string error_message;
     if (changes_count > 0) {
         error_message = "Cannot checkout branch: You have " + std::to_string(changes_count) +
-                                    " uncommitted changes. Please commit or stash them.\n";
+                        " uncommitted changes. Please commit or stash them.\n";
 
-        // for (size_t i = 0; i < changes_count; ++i) {
-        //     const git_status_entry *entry = git_status_byindex(status_list, i);
-        //
-        //     std::cout << "Status for file: " << entry->head_to_index->old_file.path << " is: " << entry->status << std::endl;
-        //
-        //
-        //     //Proveri status i pristupi odgovarajućim poljima
-        //     if (entry->status & GIT_STATUS_WT_NEW) {
-        //         if (entry->head_to_index != nullptr && entry->head_to_index->old_file.path != nullptr) {
-        //             error_message += "[NEW] " + std::string(entry->head_to_index->old_file.path) + "\n";
-        //         }
-        //     } else if (entry->status & GIT_STATUS_WT_MODIFIED) {
-        //         if (entry->index_to_workdir != nullptr && entry->index_to_workdir->old_file.path != nullptr) {
-        //             error_message += "[MODIFIED] " + std::string(entry->index_to_workdir->old_file.path) + "\n";
-        //         }
-        //     } else if (entry->status & GIT_STATUS_WT_DELETED) {
-        //         if (entry->index_to_workdir != nullptr && entry->index_to_workdir->old_file.path != nullptr) {
-        //             error_message += "[DELETED] " + std::string(entry->index_to_workdir->old_file.path) + "\n";
-        //         }
-        //     } else if (entry->status & GIT_STATUS_INDEX_NEW) {
-        //         if (entry->index_to_workdir != nullptr && entry->index_to_workdir->old_file.path != nullptr) {
-        //             error_message += "[STAGED NEW] " + std::string(entry->index_to_workdir->old_file.path) + "\n";
-        //         }
-        //     } else if (entry->status & GIT_STATUS_INDEX_MODIFIED) {
-        //         if (entry->index_to_workdir != nullptr && entry->index_to_workdir->old_file.path != nullptr) {
-        //             error_message += "[STAGED MODIFIED] " + std::string(entry->index_to_workdir->old_file.path) + "\n";
-        //         }
-        //     } else if (entry->status & GIT_STATUS_INDEX_DELETED) {
-        //         if (entry->index_to_workdir != nullptr && entry->index_to_workdir->old_file.path != nullptr) {
-        //             error_message += "[STAGED DELETED] " + std::string(entry->index_to_workdir->old_file.path) + "\n";
-        //         }
-        //     }
-        //
-        //
-        //
-        //
-        // }
+        for (size_t i = 0; i < changes_count; ++i) {
+            const git_status_entry* entry = git_status_byindex(status_list, i);
+
+            // Proveri status i pristupi odgovarajućim poljima
+            if (entry->status & GIT_STATUS_WT_NEW) {
+                if (entry->index_to_workdir != nullptr &&
+                    entry->index_to_workdir->old_file.path != nullptr) {
+                    error_message +=
+                        "[NEW] " + std::string(entry->index_to_workdir->old_file.path) + "\n";
+                }
+            } else if (entry->status & GIT_STATUS_WT_MODIFIED) {
+                if (entry->index_to_workdir != nullptr &&
+                    entry->index_to_workdir->old_file.path != nullptr) {
+                    error_message +=
+                        "[MODIFIED] " + std::string(entry->index_to_workdir->old_file.path) + "\n";
+                }
+            } else if (entry->status & GIT_STATUS_WT_DELETED) {
+                if (entry->index_to_workdir != nullptr &&
+                    entry->index_to_workdir->old_file.path != nullptr) {
+                    error_message +=
+                        "[DELETED] " + std::string(entry->index_to_workdir->old_file.path) + "\n";
+                }
+            }
+        }
 
         git_status_list_free(status_list);
         throw std::runtime_error(error_message);
@@ -183,15 +149,16 @@ void git::Branch::checkout() const {
     git_status_list_free(status_list);
 
     // Izvrsiti checkout
-    git_object *target_tree = nullptr;
-    check(git_reference_peel(&target_tree, _branch, GIT_OBJECT_TREE), "Failed to peel reference to tree");
+    git_object* target_tree = nullptr;
+    check(git_reference_peel(&target_tree, _branch, GIT_OBJECT_TREE),
+          "Failed to peel reference to tree");
     check(git_checkout_tree(_repo->_repo, target_tree, &opts), "Checkout failed");
     git_object_free(target_tree);
 
     // azurirati HEAD na ciljnu granu
-    check(git_repository_set_head(_repo->_repo, git_reference_name(_branch)), "Could not update HEAD to target branch");
+    check(git_repository_set_head(_repo->_repo, git_reference_name(_branch)),
+          "Could not update HEAD to target branch");
 }
-
 
 std::string git::Branch::getBranchName() const {
     const char* branch_name = nullptr;
