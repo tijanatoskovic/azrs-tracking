@@ -1,6 +1,7 @@
 #include "Branch.hpp"
 
 #include <stdexcept>
+#include "git/git.hpp"
 
 #include "git/git.hpp"
 
@@ -97,6 +98,7 @@ git::Repository* git::Branch::getRepository() const {
 }
 
 void git::Branch::checkout() const {
+    Deferer defer;
     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
     opts.checkout_strategy    = GIT_CHECKOUT_SAFE;
 
@@ -106,7 +108,8 @@ void git::Branch::checkout() const {
 
     // checkout na ciljni objekat
     check(git_checkout_tree(_repo->_repo, target_tree, &opts), "Checkout failed");
-    git_object_free(target_tree);
+    defer([&target_tree]() { git_object_free(target_tree); });
+
 
     // azuriranje HEAD na ciljnu granu
     check(git_repository_set_head(_repo->_repo, git_reference_name(_branch)),
