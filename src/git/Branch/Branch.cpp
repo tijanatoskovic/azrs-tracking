@@ -96,13 +96,19 @@ git::Repository* git::Branch::getRepository() const {
     return _repo;
 }
 
-
 void git::Branch::checkout() const {
     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
     opts.checkout_strategy    = GIT_CHECKOUT_SAFE;
 
-    check(git_checkout_head(_repo->_repo, &opts), "Checkout failed");
+    git_object *target_tree = nullptr;
+    check(git_revparse_single(&target_tree, _repo->_repo, git_reference_name(_branch)),
+          "Could not resolve branch to a tree");
 
+    // checkout na ciljni objekat
+    check(git_checkout_tree(_repo->_repo, target_tree, &opts), "Checkout failed");
+    git_object_free(target_tree);
+
+    // azuriranje HEAD na ciljnu granu
     check(git_repository_set_head(_repo->_repo, git_reference_name(_branch)),
           "Could not update HEAD to target branch");
 }
