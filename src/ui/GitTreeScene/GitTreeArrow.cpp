@@ -10,10 +10,12 @@
 #include <QPen>
 #include <QPolygonF>
 #include <cmath>
+#include <QMessageBox>
 
 namespace {
     constexpr int factor = 3;
 }
+
 
 void GitTreeArrow::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     QMenu menu;
@@ -25,7 +27,12 @@ void GitTreeArrow::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
 }
 
 void GitTreeArrow::checkout() {
-    _branch->checkout();
+    try {
+        _branch->checkout();
+    } catch (const std::runtime_error &e) {
+        //QMessageBox::critical(nullptr, tr("Error"), tr(e.what()));
+        QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
+    }
 }
 
 void GitTreeArrow::updateArrowShape() {
