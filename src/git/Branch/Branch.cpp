@@ -116,32 +116,7 @@ void git::Branch::checkout() const {
     if (changes_count > 0) {
         error_message = "Cannot checkout branch: You have " + std::to_string(changes_count) +
                         " uncommitted changes. Please commit or stash them.\n";
-
-        for (size_t i = 0; i < changes_count; ++i) {
-            const git_status_entry* entry = git_status_byindex(status_list, i);
-
-            // Proveri status i pristupi odgovarajućim poljima
-            if (entry->status & GIT_STATUS_WT_NEW) {
-                if (entry->index_to_workdir != nullptr &&
-                    entry->index_to_workdir->old_file.path != nullptr) {
-                    error_message +=
-                        "[NEW] " + std::string(entry->index_to_workdir->old_file.path) + "\n";
-                }
-            } else if (entry->status & GIT_STATUS_WT_MODIFIED) {
-                if (entry->index_to_workdir != nullptr &&
-                    entry->index_to_workdir->old_file.path != nullptr) {
-                    error_message +=
-                        "[MODIFIED] " + std::string(entry->index_to_workdir->old_file.path) + "\n";
-                }
-            } else if (entry->status & GIT_STATUS_WT_DELETED) {
-                if (entry->index_to_workdir != nullptr &&
-                    entry->index_to_workdir->old_file.path != nullptr) {
-                    error_message +=
-                        "[DELETED] " + std::string(entry->index_to_workdir->old_file.path) + "\n";
-                }
-            }
-        }
-
+        
         git_status_list_free(status_list);
         throw std::runtime_error(error_message);
     }
