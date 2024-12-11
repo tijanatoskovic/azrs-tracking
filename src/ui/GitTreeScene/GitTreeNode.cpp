@@ -9,7 +9,6 @@
 #include "git/Author/Author.hpp"
 #include "git/Commit/Commit.hpp"
 
-
 namespace {
     constexpr int r = 10;
 }
@@ -20,6 +19,13 @@ GitTreeNode::GitTreeNode(git::Commit *commit, const int x, const int y, QGraphic
     setBrush(Qt::green);
     setAcceptHoverEvents(true);
 
+    //
+    git::Commit *head = _commit->getRepository()->findCurrentHead();
+    if (head != nullptr && (head->getHash() == _commit->getHash())) {
+        setBrush(Qt::blue);
+    }
+
+    //
 }
 
 GitTreeNode::GitTreeNode(const GitTreeNode &other)
@@ -73,25 +79,25 @@ void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     QAction *headAction   = contextMenu.addAction("Set HEAD");
     QAction *revertAction = contextMenu.addAction("Revert");
 
-    connect(headAction, &QAction::triggered, this, &GitTreeNode::setHead);
-    //  connect(revertAction, &QAction::triggered, this, &GitTreeNode::revert);
+    // connect(headAction, &QAction::triggered, this, &GitTreeNode::setHead);
+    //   connect(revertAction, &QAction::triggered, this, &GitTreeNode::revert);
 
     contextMenu.exec(event->screenPos());
 
     qDebug() << "Signal triggered on" << &_commit;
 }
 
-GitTreeNode *GitTreeNode::currentHead = nullptr;
-void GitTreeNode::setHead() {
-    if (currentHead != nullptr) {
-        currentHead->setBrush(Qt::green);
-    }
-
-    _commit->setHead();
-
-    setBrush(Qt::blue);
-    currentHead = this;
-}
+// GitTreeNode *GitTreeNode::currentHead = nullptr;
+// void GitTreeNode::setHead() {
+//     if (currentHead != nullptr) {
+//         currentHead->setBrush(Qt::green);
+//     }
+//
+//     _commit->setHead();
+//
+//     setBrush(Qt::blue);
+//     currentHead = this;
+// }
 
 void GitTreeNode::revert() {
     // TODO: Implementacija reverta slota

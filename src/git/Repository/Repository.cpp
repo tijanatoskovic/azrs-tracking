@@ -1,5 +1,6 @@
 #include "Repository.hpp"
 
+#include <iostream>
 #include <ranges>
 #include <stdexcept>
 
@@ -209,4 +210,79 @@ std::map<std::string, std::unique_ptr<git::Commit>> &git::Repository::getCommits
 
 std::map<std::string, git::File::Status> git::Repository::getFileStatus() const {
     return _statuses;
+}
+
+git::Commit *git::Repository::findCommitByOid(const std::string &oid) {
+    auto it = _allCommits.find(oid);
+    if (it != _allCommits.end()) {
+        return it->second.get();
+    }
+    return nullptr;
+}
+
+git::Commit *git::Repository::findCurrentHead() {
+    // Deferer defer;
+    //  Get the current HEAD reference
+    git_reference *headRef;
+    if (_repo != nullptr) {
+        // check(git_repository_head(&headRef, _repo), "Failed to get repository HEAD");
+        int err = git_repository_head(&headRef, _repo);
+        if (err != 0) {
+            std::cout << "sve uzs";
+        }
+        // defer([&headRef]() { git_reference_free(headRef); });
+        //  git_reference_free(headRef);
+    }
+
+    // Determine if HEAD points to a branch or a specific commit
+    git_object *headObj;
+    // check(git_reference_peel(&headObj, headRef, GIT_OBJECT_COMMIT), "Failed to peel HEAD
+    // reference");
+    int err = git_reference_peel(&headObj, headRef, GIT_OBJECT_COMMIT);
+    if (err != 0) {
+        std::cout << "sve uzs";
+    }
+    // defer([&headObj]() { git_object_free(headObj); });
+    git_object_free(headObj);
+    Commit *currentHead = nullptr;
+
+    // If HEAD points to a branch
+    if (git_reference_is_branch(headRef)) {
+        // Get the commit pointed to by the branch
+        git_commit *commit;
+        // check(git_reference_peel((git_object**)&commit, headRef, GIT_OBJECT_COMMIT), "Failed to
+        // get commit from branch");
+        int err = git_reference_peel((git_object **)&commit, headRef, GIT_OBJECT_COMMIT);
+        if (err != 0) {
+            std::cout << "sve uzs";
+        }
+        // defer([&commit]() { git_commit_free(commit); });
+        git_commit_free(_commit);
+
+        // Find the corresponding Commit object
+
+        const git_oid *oid = git_commit_id(commit);
+        if (err != 0) {
+            std::cout << "sve uzs";
+        }
+        char oid_str[41];
+
+        git_oid_tostr(oid_str, sizeof(oid_str), oid);
+
+        // Sada koristi oid_str kao std::string
+        std::cout << oid_str << " ";
+
+        std::string oidString(oid_str);
+        std::cout << oidString << " ";
+
+        currentHead = findCommitByOid(oidString);
+        git_reference_free(headRef);
+    }
+    // If HEAD points to a specific commit
+    else {
+        // Find the corresponding Commit object
+        currentHead = findCommitByOid(git_oid_tostr_s(git_object_id(headObj)));
+    }
+
+    return currentHead;
 }
