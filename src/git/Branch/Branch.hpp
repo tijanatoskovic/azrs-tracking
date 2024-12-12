@@ -15,7 +15,7 @@ namespace git {
     class Branch {
         friend class Repository;
 
-       public:
+    public:
         Branch(const Branch &other);
         Branch(const Branch &other, Repository *repo);
         Branch(Branch &&other) noexcept;
@@ -30,11 +30,24 @@ namespace git {
 
         static std::vector<std::unique_ptr<Branch>> getAllBranches(Repository *repo);
 
-        Repository *getRepository() const;
-        void checkout(const git::Branch *targetBranch);
-        std::string getBranchName() const;
+        [[nodiscard]] Repository *getRepository() const;
+        void checkout(const Branch *targetBranch) const;
+        [[nodiscard]] std::string getBranchName() const;
+        [[nodiscard]] git_reference* getBranchReference() const;
 
-       private:
+        void merge() const;
+
+        struct merge_options {
+            const char **heads;
+            size_t heads_count;
+
+            git_annotated_commit **annotated;
+            size_t annotated_count;
+
+            unsigned int no_commit : 1;
+        };
+
+    private:
         git_reference *_branch;
         Repository *_repo;
         Commit *_lastCommit;
@@ -42,6 +55,13 @@ namespace git {
         Branch(git_reference *branch, Repository *repo);
 
         static std::unique_ptr<Branch> create(git_reference *branch, Repository *repo);
+        void resolveHeads(merge_options* opts) const;
+        void performFastforward(const git_oid* target_oid, int isUnborn) const;
+        void createMergeCommit(git_index* index, const merge_options *opts) const;
+        static void outputConflicts(git_index* index) ;
+        static void checkError(int err, const std::string& msg) ;
+        int resolveRefish(git_annotated_commit **commit, const char *refish) const;
+
     };
 }  // namespace git
 

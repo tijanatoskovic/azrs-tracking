@@ -34,11 +34,17 @@ namespace git {
         const std::vector<std::unique_ptr<Branch>> &getBranches() const;
         Commit *getInitialCommit() const;
         [[nodiscard]] std::map<std::string, File::Status> getFileStatus() const;
+        void stashPush() const;
+        void stashPop();
 
         friend class Branch;
 
        private:
         void updateFileStatus();
+        int listStashed(size_t index, const char *message);
+
+        static int listStashedStatic(size_t index, const char *message,
+                         const git_oid *stash_id, void *payload);
 
         git_repository *_repo;
         Directory _dir;
@@ -46,6 +52,7 @@ namespace git {
         Commit *_initialCommit;
         std::map<std::string, std::unique_ptr<Commit>> _allCommits;
         std::map<std::string, File::Status> _statuses;
+        std::vector<std::string> _listStashes;
 
         friend class Commit;
         friend class File;

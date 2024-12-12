@@ -24,6 +24,8 @@ class GitViewWindow : public QMainWindow {
     void setDarkTheme();
     void setLightTheme();
     void createCommit();
+    void stashPush();
+    void stashPop();
 
 
    private:

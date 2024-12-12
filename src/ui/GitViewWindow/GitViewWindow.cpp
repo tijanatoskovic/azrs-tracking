@@ -46,6 +46,9 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     connect(ui.actionDark, &QAction::triggered, this, &GitViewWindow::setDarkTheme);
     connect(ui.actionLight, &QAction::triggered, this, &GitViewWindow::setLightTheme);
     connect(ui.commitButton, &QPushButton::clicked, this, &GitViewWindow::createCommit);
+    connect(ui.stashPush, &QPushButton::clicked, this, &GitViewWindow::stashPush);
+
+    connect(ui.stashPush, &QPushButton::clicked, this, &GitViewWindow::stashPop);
 }
 
 void GitViewWindow::backToMainWindow() {
@@ -118,4 +121,12 @@ void GitViewWindow::createCommit() {
     }
 
     // TODO: dodati ažuriranje boje fajlovima
+}
+
+void GitViewWindow::stashPush() {
+    _repo.stashPush();
+}
+
+void GitViewWindow::stashPop() {
+    _repo.stashPop();
 }

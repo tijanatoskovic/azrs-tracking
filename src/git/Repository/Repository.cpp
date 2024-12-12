@@ -1,5 +1,6 @@
 #include "Repository.hpp"
 
+#include <iostream>
 #include <stdexcept>
 
 git::Repository::Repository(const std::string &path) : _dir(path, this) {
@@ -210,6 +211,74 @@ void git::Repository::updateFileStatus() {
     }
 
     git_status_list_free(statusList);
+}
+
+int git::Repository::listStashed(size_t index, const char *message)
+{
+    _listStashes.push_back("stash@{" + std::to_string(index) + "}: " + message);
+
+    return 0;
+}
+
+void git::Repository::stashPop() {
+    if (git_stash_pop(_repo, 0, nullptr)) {
+        throw std::runtime_error("Failed to pop stash");
+    }
+
+    if (!_listStashes.empty()) {
+        _listStashes.erase(_listStashes.begin());
+    }
+}
+
+int git::Repository::listStashedStatic(size_t index, const char *message, const git_oid *,
+                                       void *payload) {
+    auto *repo = static_cast<Repository *>(payload);
+    return repo->listStashed(index, message);
+}
+
+
+void git::Repository::stashPush() const {
+
+    git_signature *signature;
+    git_commit *stash;
+    git_oid stashid;
+
+    const char *name = getenv("GIT_AUTHOR_NAME");
+    const char *email = getenv("GIT_AUTHOR_EMAIL");
+
+    if (!name) {
+        name = "Default Name";  // Podrazumevano ime
+    }
+
+    if (!email) {
+        email = "default@example.com";  // Podrazumevani email
+    }
+
+    int error = git_signature_now(&signature, name, email);
+    if (error < 0) {
+        throw std::runtime_error("Failed to create stash");
+    }
+
+    int err = git_stash_save(&stashid, _repo, signature, nullptr, GIT_STASH_DEFAULT);
+    if (err != 0) {
+        const git_error *lastError = git_error_last();
+        if (lastError) {
+            std::string errorMessage = "Failed to save stash: " + std::string(lastError->message);
+            throw std::runtime_error(errorMessage);
+        }
+        throw std::runtime_error("Unknown error while saving stash");
+    }
+
+    if (git_commit_lookup(&stash, _repo, &stashid) != 0) {
+        throw std::runtime_error("Failed to lookup commit");
+    }
+
+    git_signature_free(signature);
+    git_commit_free(stash);
+
+    if (git_stash_foreach(_repo, listStashedStatic, const_cast<Repository *>(this)) != 0) {
+        throw std::runtime_error("Failed to list stash");
+    }
 }
 
 std::map<std::string, git::File::Status> git::Repository::getFileStatus() const {
