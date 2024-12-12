@@ -9,9 +9,11 @@
 #include "GitTreeNode.hpp"
 #include "git/Repository/Repository.hpp"
 
+class GitTreeNode;
 class GitTreeScene : public QGraphicsScene {
    public:
     explicit GitTreeScene(const git::Repository *repo, QObject *parent = nullptr);
+    void updateHead(GitTreeNode *node);
 
    private:
     void addLines(const git::Commit *commit);
@@ -21,6 +23,7 @@ class GitTreeScene : public QGraphicsScene {
     std::vector<std::unique_ptr<GitTreeNode>> _nodes;
     std::vector<std::unique_ptr<GitTreeLine>> _lines;
     std::vector<std::unique_ptr<GitTreeArrow>> _labels;
+    GitTreeNode *_head = nullptr;
 
     git::Commit::set _queue;
     std::map<std::string, int> _nodeX;

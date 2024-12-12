@@ -13,19 +13,11 @@ namespace {
     constexpr int r = 10;
 }
 
-GitTreeNode::GitTreeNode(git::Commit *commit, const int x, const int y, QGraphicsItem *parent)
-    : QGraphicsEllipseItem(x - (r / 2), y - (r / 2), r, r, parent), _commit(commit), _x(x), _y(y) {
+GitTreeNode::GitTreeNode(git::Commit *commit, const int x, const int y, GitTreeScene *scene, QGraphicsItem *parent)
+    : QGraphicsEllipseItem(x - (r / 2), y - (r / 2), r, r, parent), _commit(commit), _scene(scene), _x(x), _y(y) {
     setPen(Qt::NoPen);
     setBrush(Qt::green);
     setAcceptHoverEvents(true);
-
-    //
-    git::Commit *head = _commit->getRepository()->findCurrentHead();
-    if (head != nullptr && (head->getHash() == _commit->getHash())) {
-        setBrush(Qt::blue);
-    }
-
-    //
 }
 
 GitTreeNode::GitTreeNode(const GitTreeNode &other)
@@ -79,7 +71,9 @@ void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     QAction *headAction   = contextMenu.addAction("Set HEAD");
     QAction *revertAction = contextMenu.addAction("Revert");
 
-    // connect(headAction, &QAction::triggered, this, &GitTreeNode::setHead);
+    connect(headAction, &QAction::triggered, this, &GitTreeNode::setHeadColor);
+    connect(headAction, &QAction::triggered, this, &GitTreeNode::setHeadCallback);
+
     //   connect(revertAction, &QAction::triggered, this, &GitTreeNode::revert);
 
     contextMenu.exec(event->screenPos());
@@ -87,17 +81,18 @@ void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     qDebug() << "Signal triggered on" << &_commit;
 }
 
-// GitTreeNode *GitTreeNode::currentHead = nullptr;
-// void GitTreeNode::setHead() {
-//     if (currentHead != nullptr) {
-//         currentHead->setBrush(Qt::green);
-//     }
-//
-//     _commit->setHead();
-//
-//     setBrush(Qt::blue);
-//     currentHead = this;
-// }
+void GitTreeNode::setHeadColor() {
+    setBrush(Qt::blue);
+}
+
+void GitTreeNode::resetHeadColor() {
+    setBrush(Qt::green);
+}
+
+void GitTreeNode::setHeadCallback() {
+    _commit->setHead();
+    _scene->updateHead(this);
+}
 
 void GitTreeNode::revert() {
     // TODO: Implementacija reverta slota

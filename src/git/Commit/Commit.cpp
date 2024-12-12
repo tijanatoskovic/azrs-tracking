@@ -114,12 +114,83 @@ void git::Commit::amend(const Author &author, const std::string &msg) {
 //     git_oid commit_oid;
 //     check(git_oid_fromstr(&commit_oid, getHash(_commit).c_str()), "Invalid commit hash format");
 //
-//     check(git_repository_set_head_detached(_repo->_repo, &commit_oid), "Could not set HEAD to
-//     target commit");
+//     check(git_repository_set_head_detached(_repo->_repo, &commit_oid), "Could not set HEAD target commit");
 //
 //     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
 //     check(git_checkout_head(_repo->_repo, &opts), "Could not checkout HEAD to target commit");
 // }
+
+// void git::Commit::setHead() {
+//     git_oid commit_oid;
+//     check(git_oid_fromstr(&commit_oid, getHash(_commit).c_str()), "Invalid commit hash format");
+//
+//     check(git_repository_set_head_detached(_repo->_repo, &commit_oid), "Could not set HEAD target commit");
+//
+//     // Konfigurišite checkout opcije za promenu radnog direktorijuma
+//     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
+//     opts.checkout_strategy = GIT_CHECKOUT_FORCE; // Prisilna promena sadržaja radnog direktorijuma
+//
+//     // Dodatne opcije koje garantuju promenu radnog direktorijuma
+//     opts.checkout_strategy |= GIT_CHECKOUT_REMOVE_UNTRACKED; // Uklanja netrackovane fajlove
+//     opts.checkout_strategy |= GIT_CHECKOUT_UPDATE_SUBMODULES; // Ažurira submodule
+//     opts.checkout_strategy |= GIT_CHECKOUT_UPDATE_SUBMODULES_IF_CHANGED; // Ažurira submodule samo ako su promenjeni
+//
+//     check(git_checkout_head(_repo->_repo, &opts), "Could not checkout HEAD to target commit");
+// }
+
+#include <iostream>
+void git::Commit::setHead() {
+    git_reference *current_head = nullptr;
+    int result = git_repository_head(&current_head, _repo->_repo);
+
+    //oslobadjanje starog heada
+    if (result == GIT_OK) {
+        git_reference_free(current_head);
+    }
+
+    // postavljanje novog heada
+    git_oid commit_oid;
+    check(git_oid_fromstr(&commit_oid, getHash(_commit).c_str()),
+          "Invalid commit hash format");
+
+    // provera statusa radnog direktorijuma
+    git_status_options status_opts = GIT_STATUS_OPTIONS_INIT;
+    git_status_list *status_list = NULL;
+
+    check(git_status_list_new(&status_list, _repo->_repo, &status_opts),
+          "Could not get repository status");
+
+    size_t changes_count = git_status_list_entrycount(status_list);
+    if (changes_count > 0) {
+        std::cerr << "WARNING: You have " << changes_count
+                  << " uncommited changes!" << std::endl;
+
+        git_status_list_free(status_list);
+        throw std::runtime_error("Checkout prekinut zbog lokalnih promena");
+    }
+    git_status_list_free(status_list);
+
+    check(git_repository_set_head_detached(_repo->_repo, &commit_oid),
+          "Could not set HEAD target commit");
+
+    // checkout opcije
+    git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
+    opts.checkout_strategy = GIT_CHECKOUT_FORCE |
+                             GIT_CHECKOUT_REMOVE_UNTRACKED |
+                             GIT_CHECKOUT_UPDATE_SUBMODULES;
+
+    check(git_checkout_head(_repo->_repo, &opts),
+          "Could not checkout HEAD to target commit");
+
+    // dodatna provera da li je head ok postavljen
+    git_reference *new_head = nullptr;
+    check(git_repository_head(&new_head, _repo->_repo),
+          "Could not verify new HEAD");
+
+    git_reference_free(new_head);
+}
+
+
 
 git::Repository *git::Commit::getRepository() const {
     return _repo;
