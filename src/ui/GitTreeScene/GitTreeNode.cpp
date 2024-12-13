@@ -2,6 +2,7 @@
 
 #include <QAction>
 #include <QGraphicsSceneHoverEvent>
+#include <QMessageBox>
 #include <QPainter>
 #include <QString>
 #include <QToolTip>
@@ -90,8 +91,13 @@ void GitTreeNode::resetHeadColor() {
 }
 
 void GitTreeNode::setHeadCallback() {
-    _commit->setHead();
-    _scene->updateHead(this);
+    try {
+        _commit->setHead();
+        _scene->updateHead(this);
+    }catch (const std::runtime_error &e) {
+        QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
+
+    }
 }
 
 void GitTreeNode::revert() {
