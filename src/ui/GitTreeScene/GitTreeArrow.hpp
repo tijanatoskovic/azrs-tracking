@@ -15,6 +15,8 @@ class GitTreeArrow : public QObject, public QGraphicsPolygonItem {
     GitTreeArrow(git::Branch *branch, const int x, const int y, QGraphicsItem *parent = nullptr);
     void updateArrowShape();
     void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
+    git::Branch *getBranch() const;
+    void setArrowColor();
 
    private slots:
     void checkout();

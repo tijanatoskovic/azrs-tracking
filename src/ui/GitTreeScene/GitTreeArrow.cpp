@@ -29,7 +29,6 @@ void GitTreeArrow::checkout() {
     try {
         _branch->checkout();
     } catch (const std::runtime_error &e) {
-        // QMessageBox::critical(nullptr, tr("Error"), tr(e.what()));
         QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
     }
 }
@@ -76,4 +75,12 @@ GitTreeArrow::GitTreeArrow(git::Branch *branch, const int x, const int y, QGraph
     new QGraphicsTextItem(_text, this);
 
     updateArrowShape();
+}
+
+void GitTreeArrow::setArrowColor() {
+    this->setBrush(Qt::blue);
+}
+
+git::Branch *GitTreeArrow::getBranch() const{
+    return _branch;
 }

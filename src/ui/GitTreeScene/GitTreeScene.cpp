@@ -89,8 +89,14 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
     }
 
     for (const auto &label : _labels) {
+        git::Branch *tmp = label->getBranch();
+        git::Commit *head = _head->getCommit();
+        if (head->getHash() == tmp->getLastCommit()->getHash()) {
+            _activeBranch = label.get();
+        }
         addItem(label.get());
     }
+    _activeBranch->setArrowColor();
 }
 
 void GitTreeScene::addLines(const git::Commit *commit) {
