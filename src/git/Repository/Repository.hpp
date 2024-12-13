@@ -35,6 +35,9 @@ namespace git {
 
         [[nodiscard]] std::map<std::string, std::unique_ptr<Commit>> &getCommits();
 
+        Commit *findCommitByOid(const std::string &oid);
+        Commit *findCurrentHead();
+
        private:
         Directory _dir;
         std::vector<std::unique_ptr<Branch>> _branches;

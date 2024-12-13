@@ -11,6 +11,7 @@ namespace {
     constexpr int margin  = 20;
 }  // namespace
 
+
 GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
     : QGraphicsScene(parent), _repo(repo) {
     auto *initCommit = _repo->getInitialCommit();
@@ -61,7 +62,7 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
         }
 
         _nodes.push_back(std::make_unique<GitTreeNode>(currNode, calcx(_nodeX[currHash]),
-                                                       calcy(_nodeY[currHash])));
+                                                       calcy(_nodeY[currHash]), this));
     }
 
     for (const auto &line : _lines) {
@@ -69,8 +70,15 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
     }
 
     for (const auto &node : _nodes) {
+        git::Commit *tmp = node->getCommit();
+        git::Commit *head = tmp->getRepository()->findCurrentHead();
+        if (head->getHash() == tmp->getHash()) {
+            _head = node.get();
+        }
+
         addItem(node.get());
     }
+    _head->setHeadColor();
 
     for (const auto &branch : _repo->getBranches()) {
         auto lastCommitHash = branch->getLastCommit()->getHash();
@@ -79,6 +87,7 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
 
         _labels.push_back(std::make_unique<GitTreeArrow>(branch.get(), calcx(x), calcy(y)));
     }
+
     for (const auto &label : _labels) {
         addItem(label.get());
     }
@@ -108,4 +117,10 @@ int GitTreeScene::nextX(const git::Commit *parent, const bool fstChild) {
     auto currXIterator = _returnedX.begin();
     _returnedX.erase(currXIterator);
     return *currXIterator;
+}
+
+void GitTreeScene::updateHead(GitTreeNode *node) {
+    _head->resetHeadColor();
+    _head = node;
+    _head->setHeadColor();
 }

@@ -161,3 +161,4 @@ void GitViewWindow::testAmend() {
     auto dete2 = *dete1->getChildren().begin();
     dete2->amend(dete2->getAuthor(), "test!");
 }
+}
