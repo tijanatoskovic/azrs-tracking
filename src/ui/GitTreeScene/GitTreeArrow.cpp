@@ -6,6 +6,7 @@
 #include <QBrush>
 #include <QFontMetrics>
 #include <QGraphicsTextItem>
+#include <QMessageBox>
 #include <QPainter>
 #include <QPen>
 #include <QPolygonF>
@@ -25,7 +26,12 @@ void GitTreeArrow::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
 }
 
 void GitTreeArrow::checkout() {
-    _branch->checkout();
+    try {
+        _branch->checkout();
+    } catch (const std::runtime_error &e) {
+        // QMessageBox::critical(nullptr, tr("Error"), tr(e.what()));
+        QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
+    }
 }
 
 void GitTreeArrow::updateArrowShape() {

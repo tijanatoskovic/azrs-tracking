@@ -1,5 +1,6 @@
 #include "Branch.hpp"
 
+#include <iostream>
 #include <stdexcept>
 
 #include "git/git.hpp"
@@ -96,13 +97,40 @@ git::Repository* git::Branch::getRepository() const {
     return _repo;
 }
 
-
 void git::Branch::checkout() const {
     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
     opts.checkout_strategy    = GIT_CHECKOUT_SAFE;
 
-    check(git_checkout_head(_repo->_repo, &opts), "Checkout failed");
+    // proveriti nekomitovane promene
+    git_status_options status_opts = GIT_STATUS_OPTIONS_INIT;
+    status_opts.show               = GIT_STATUS_SHOW_INDEX_AND_WORKDIR;
+    status_opts.flags              = GIT_STATUS_OPT_INCLUDE_UNTRACKED;
 
+    git_status_list* status_list = nullptr;
+    check(git_status_list_new(&status_list, _repo->_repo, &status_opts),
+          "Failed to get status list");
+
+    size_t changes_count = git_status_list_entrycount(status_list);
+
+    std::string error_message;
+    if (changes_count > 0) {
+        error_message = "Cannot checkout branch: You have " + std::to_string(changes_count) +
+                        " uncommitted changes. Please commit or stash them.\n";
+        
+        git_status_list_free(status_list);
+        throw std::runtime_error(error_message);
+    }
+
+    git_status_list_free(status_list);
+
+    // Izvrsiti checkout
+    git_object* target_tree = nullptr;
+    check(git_reference_peel(&target_tree, _branch, GIT_OBJECT_TREE),
+          "Failed to peel reference to tree");
+    check(git_checkout_tree(_repo->_repo, target_tree, &opts), "Checkout failed");
+    git_object_free(target_tree);
+
+    // azurirati HEAD na ciljnu granu
     check(git_repository_set_head(_repo->_repo, git_reference_name(_branch)),
           "Could not update HEAD to target branch");
 }
