@@ -44,7 +44,7 @@ namespace git {
         set _parents;
         set _children;
 
-        Commit(git_commit *commit, Repository *);
+        Commit(git_commit *commit, Repository *repo);
 
         static Commit *create(git_commit *commit, Repository *repo);
         static std::string getHash(const git_commit *commit);
