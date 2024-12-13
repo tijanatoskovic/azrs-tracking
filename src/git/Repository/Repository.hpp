@@ -30,21 +30,17 @@ namespace git {
         static std::string newRepository(const std::string &path);
         void commit(const std::string &message, const Author &author);
         void addBranch(const std::string &branchName);
-        const Directory &getDirectory() const;
-        const std::vector<std::unique_ptr<Branch>> &getBranches() const;
-        Commit *getInitialCommit() const;
+        [[nodiscard]] const Directory &getDirectory() const;
+        [[nodiscard]] const std::vector<std::unique_ptr<Branch>> &getBranches() const;
+        [[nodiscard]] Commit *getInitialCommit() const;
         [[nodiscard]] std::map<std::string, File::Status> getFileStatus() const;
         void stashPush() const;
-        void stashPop();
+        void stashPop() const;
 
         friend class Branch;
 
        private:
         void updateFileStatus();
-        int listStashed(size_t index, const char *message);
-
-        static int listStashedStatic(size_t index, const char *message,
-                         const git_oid *stash_id, void *payload);
 
         git_repository *_repo;
         Directory _dir;
