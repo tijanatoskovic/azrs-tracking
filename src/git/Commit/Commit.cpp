@@ -109,3 +109,62 @@ void git::Commit::amend(const Author &author, const std::string &msg) {
     git_tree_free(tree);
     git_signature_free(signature);
 }
+
+
+void git::Commit::setHead() {
+    git_reference* current_head = nullptr;
+    int result = git_repository_head(&current_head, _repo->_repo);
+
+    // oslobadjanje starog heada
+    if (result == GIT_OK) {
+        git_reference_free(current_head);
+    }
+
+    //postavljanje novog heada
+    git_oid commit_oid;
+    check(git_oid_fromstr(&commit_oid, getHash(_commit).c_str()),
+          "Invalid commit hash format");
+
+    //provera statusa radnog direktorijuma i staging area
+    git_status_options status_opts = GIT_STATUS_OPTIONS_INIT;
+    status_opts.show = GIT_STATUS_SHOW_INDEX_AND_WORKDIR;
+    status_opts.flags = GIT_STATUS_OPT_INCLUDE_UNTRACKED;
+
+    git_status_list* status_list = nullptr;
+    check(git_status_list_new(&status_list, _repo->_repo, &status_opts),
+          "Failed to get status list");
+
+    size_t changes_count = git_status_list_entrycount(status_list);
+
+    if (changes_count > 0) {
+        std::string error_message = "Cannot set HEAD: You have " + std::to_string(changes_count) +
+                                    " uncommitted changes. Please commit or stash them.\n";
+        git_status_list_free(status_list);
+        throw std::runtime_error(error_message);
+    }
+
+    git_status_list_free(status_list);
+
+    check(git_repository_set_head_detached(_repo->_repo, &commit_oid),
+          "Could not set HEAD target commit");
+
+    //checkout opcije
+    git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
+    opts.checkout_strategy = GIT_CHECKOUT_FORCE |
+                             GIT_CHECKOUT_REMOVE_UNTRACKED |
+                             GIT_CHECKOUT_UPDATE_SUBMODULES;
+
+    check(git_checkout_head(_repo->_repo, &opts),
+          "Could not checkout HEAD to target commit");
+
+    //dodatna provera da li je head pravilno postavljen
+    git_reference* new_head = nullptr;
+    check(git_repository_head(&new_head, _repo->_repo),
+          "Could not verify new HEAD");
+
+    git_reference_free(new_head);
+}
+
+git::Repository *git::Commit::getRepository() const {
+    return _repo;
+}

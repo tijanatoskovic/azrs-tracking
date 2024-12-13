@@ -7,9 +7,9 @@
 #include <set>
 #include <string>
 
-#include "git/Object/Object.hpp"
 #include "git/Author/Author.hpp"
 #include "git/Branch/Branch.hpp"
+#include "git/Object/Object.hpp"
 
 namespace git {
     class Commit : public Object {
@@ -36,6 +36,8 @@ namespace git {
         [[nodiscard]] std::string getMessage() const;
 
         void amend(const Author &author, const std::string &msg);
+        void setHead();
+        Repository *getRepository() const;
 
        private:
         git_commit *_commit;
