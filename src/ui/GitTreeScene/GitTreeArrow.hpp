@@ -1,7 +1,6 @@
 #ifndef GITTREEARROW_HPP
 #define GITTREEARROW_HPP
 
-#include <QGraphicsItem>
 #include <QGraphicsPolygonItem>
 #include <QMenu>
 #include <QString>
@@ -12,12 +11,12 @@ class GitTreeArrow : public QObject, public QGraphicsPolygonItem {
     Q_OBJECT
 
    public:
-    GitTreeArrow(git::Branch *branch, const int x, const int y, QGraphicsItem *parent = nullptr);
+    GitTreeArrow(git::Branch *branch, int x, int y, QGraphicsItem *parent = nullptr);
     void updateArrowShape();
     void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
 
    private slots:
-    void checkout();
+    void checkout() const;
 
    private:
     QString _text;

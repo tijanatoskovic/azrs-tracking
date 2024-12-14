@@ -11,7 +11,6 @@ namespace {
     constexpr int margin  = 20;
 }  // namespace
 
-
 GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
     : QGraphicsScene(parent), _repo(repo) {
     auto *initCommit = _repo->getInitialCommit();
@@ -69,9 +68,9 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
         addItem(line.get());
     }
 
+    const git::Commit *head = _repo->findCurrentHead();
     for (const auto &node : _nodes) {
-        git::Commit *tmp = node->getCommit();
-        git::Commit *head = tmp->getRepository()->findCurrentHead();
+        const git::Commit *tmp = node->getCommit();
         if (head->getHash() == tmp->getHash()) {
             _head = node.get();
         }

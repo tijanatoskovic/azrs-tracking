@@ -35,8 +35,8 @@ namespace git {
         [[nodiscard]] Author getAuthor() const;
         [[nodiscard]] std::string getMessage() const;
 
-        void amend(const Author &author, const std::string &msg);
-        void setHead();
+        void amend(const Author &author, const std::string &msg) const;
+        void setHead() const;
         Repository *getRepository() const;
 
        private:

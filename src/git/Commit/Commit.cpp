@@ -11,14 +11,13 @@ bool git::Commit::Comparator::operator()(const Commit *lhs, const Commit *rhs) c
     return *lhs < *rhs;
 }
 
-git::Commit::Commit(git_commit *commit, Repository *repo) : _repo(repo) {
-    _commit = commit;  //?
+git::Commit::Commit(git_commit *commit, Repository *repo) : _commit(commit), _repo(repo) {
     if (_commit == nullptr) {
         throw std::invalid_argument("Error! Commit pointer cannot be null.");
     }
 }
 
-bool git::Commit::operator<(const git::Commit &other) const {
+bool git::Commit::operator<(const Commit &other) const {
     const std::chrono::system_clock::time_point timestamp      = getTimestamp();
     const std::chrono::system_clock::time_point otherTimestamp = other.getTimestamp();
 
@@ -34,8 +33,8 @@ std::string git::Commit::getHash() const {
 }
 
 git::Commit *git::Commit::create(git_commit *commit, Repository *repo) {
-    std::string _hash = getHash(commit);
-    auto &commits     = repo->getCommits();
+    const std::string _hash = getHash(commit);
+    auto &commits           = repo->getCommits();
 
     if (commits.contains(_hash)) {
         git_commit_free(commit);
@@ -84,61 +83,57 @@ git::Author git::Commit::getAuthor() const {
 }
 
 std::string git::Commit::getMessage() const {
-    const char *message = git_commit_message(_commit);
-
-    return {message};
+    return {git_commit_message(_commit)};
 }
 
-void git::Commit::amend(const Author &author, const std::string &msg) {
-    git_oid oid;
+void git::Commit::amend(const Author &author, const std::string &msg) const {
+    Deferer defer;
+
     git_signature *signature;
+    check(git_signature_new(&signature, author.getName().c_str(), author.getEmail().c_str(),
+                            time(nullptr), 0),
+          "Error! Failed to create a new author");
+    defer([&signature] { git_signature_free(signature); });
+
+    // TODO: Kada budemo imali podesavanja, treba voditi racuna da amendovan komit mozda ima
+    // novog autora
+
+    git_oid oid;
     git_tree *tree = nullptr;
-
-    if (git_signature_new(&signature, author.getName().c_str(), author.getEmail().c_str(),
-                          time(nullptr), 0) != 0) {
-        throw std::runtime_error("Error! Failed to create a new author");
-    }
-
-    // TO DO: Kada budemo imali podesavanja, treba voditi racuna da amendovan komit mozda ima novog
-    // autora
-    if (git_commit_amend(&oid, _commit, "HEAD", signature, signature, "UTF-8", msg.c_str(),
-                         nullptr) != 0) {
-        throw std::runtime_error("Error! Failed to amend");
-    }
-
-    git_tree_free(tree);
-    git_signature_free(signature);
+    check(git_commit_amend(&oid, _commit, "HEAD", signature, signature, "UTF-8", msg.c_str(), tree),
+          "Error! Failed to amend");
+    defer([&tree] { git_tree_free(tree); });
 }
 
+void git::Commit::setHead() const {
+    Deferer defer;
 
-void git::Commit::setHead() {
-    git_reference* current_head = nullptr;
-    int result = git_repository_head(&current_head, _repo->_repo);
+    git_reference *current_head = nullptr;
 
     // oslobadjanje starog heada
-    if (result == GIT_OK) {
+    if (git_repository_head(&current_head, _repo->_repo) == GIT_OK) {
         git_reference_free(current_head);
     }
 
-    //postavljanje novog heada
+    // postavljanje novog heada
     git_oid commit_oid;
-    check(git_oid_fromstr(&commit_oid, getHash(_commit).c_str()),
-          "Invalid commit hash format");
+    check(git_oid_fromstr(&commit_oid, getHash(_commit).c_str()), "Invalid commit hash format");
 
-    //provera statusa radnog direktorijuma i staging area
+    // provera statusa radnog direktorijuma i staging area
     git_status_options status_opts = GIT_STATUS_OPTIONS_INIT;
-    status_opts.show = GIT_STATUS_SHOW_INDEX_AND_WORKDIR;
-    status_opts.flags = GIT_STATUS_OPT_INCLUDE_UNTRACKED;
+    status_opts.show               = GIT_STATUS_SHOW_INDEX_AND_WORKDIR;
+    status_opts.flags              = GIT_STATUS_OPT_INCLUDE_UNTRACKED;
 
-    git_status_list* status_list = nullptr;
+    git_status_list *status_list = nullptr;
     check(git_status_list_new(&status_list, _repo->_repo, &status_opts),
           "Failed to get status list");
 
     size_t changes_count = git_status_list_entrycount(status_list);
 
     if (changes_count > 0) {
-        std::string error_message = "Cannot set HEAD: You have " + std::to_string(changes_count) +
-                                    " uncommitted changes. Please commit or stash them.\n";
+        const std::string error_message = "Cannot set HEAD: You have " +
+                                          std::to_string(changes_count) +
+                                          " uncommitted changes. Please commit or stash them.\n";
         git_status_list_free(status_list);
         throw std::runtime_error(error_message);
     }
@@ -148,21 +143,17 @@ void git::Commit::setHead() {
     check(git_repository_set_head_detached(_repo->_repo, &commit_oid),
           "Could not set HEAD target commit");
 
-    //checkout opcije
+    // checkout opcije
     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
-    opts.checkout_strategy = GIT_CHECKOUT_FORCE |
-                             GIT_CHECKOUT_REMOVE_UNTRACKED |
-                             GIT_CHECKOUT_UPDATE_SUBMODULES;
+    opts.checkout_strategy =
+        GIT_CHECKOUT_FORCE | GIT_CHECKOUT_REMOVE_UNTRACKED | GIT_CHECKOUT_UPDATE_SUBMODULES;
 
-    check(git_checkout_head(_repo->_repo, &opts),
-          "Could not checkout HEAD to target commit");
+    check(git_checkout_head(_repo->_repo, &opts), "Could not checkout HEAD to target commit");
 
-    //dodatna provera da li je head pravilno postavljen
-    git_reference* new_head = nullptr;
-    check(git_repository_head(&new_head, _repo->_repo),
-          "Could not verify new HEAD");
-
-    git_reference_free(new_head);
+    // dodatna provera da li je head pravilno postavljen
+    git_reference *new_head = nullptr;
+    check(git_repository_head(&new_head, _repo->_repo), "Could not verify new HEAD");
+    defer([&new_head] { git_reference_free(new_head); });
 }
 
 git::Repository *git::Commit::getRepository() const {

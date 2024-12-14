@@ -37,7 +37,7 @@ void palette::set(const std::string& theme) {
         auto const scheme = QGuiApplication::styleHints()->colorScheme();
         selectedPalette   = (scheme == Qt::ColorScheme::Dark) ? dark::palette : light::palette;
         QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged,
-                         [theme]() { set(theme); });
+                         [theme] { set(theme); });
     }
 
     QApplication::setPalette(selectedPalette);

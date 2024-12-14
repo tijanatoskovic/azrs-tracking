@@ -20,9 +20,6 @@ class GitViewWindow : public QMainWindow {
 
    private slots:
     void backToMainWindow();
-    void setSystemTheme();
-    void setDarkTheme();
-    void setLightTheme();
     void createCommit();
     void createNewBranch();
 
