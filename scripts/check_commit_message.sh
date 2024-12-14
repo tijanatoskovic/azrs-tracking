@@ -2,7 +2,7 @@
 
 set -e
 
-commit_types="(feature|bugfix|refactor|style|chore|wip)"
+commit_types="(feat|bugfix|refactor|style|chore|wip)"
 commit_regex="^${commit_types}"': .{10,500}'
 
 if ! grep -E "$commit_regex" "$1" > /dev/null; then
