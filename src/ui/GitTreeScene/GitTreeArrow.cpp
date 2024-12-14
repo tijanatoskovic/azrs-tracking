@@ -7,9 +7,6 @@
 #include <QFontMetrics>
 #include <QGraphicsTextItem>
 #include <QMessageBox>
-#include <QPainter>
-#include <QPen>
-#include <QPolygonF>
 #include <cmath>
 
 namespace {
@@ -18,14 +15,14 @@ namespace {
 
 void GitTreeArrow::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     QMenu menu;
-    QAction *checkoutAction = menu.addAction("Checkout");
+    const QAction *checkoutAction = menu.addAction("Checkout");
 
     connect(checkoutAction, &QAction::triggered, this, &GitTreeArrow::checkout);
 
     menu.exec(event->screenPos());
 }
 
-void GitTreeArrow::checkout() {
+void GitTreeArrow::checkout() const {
     try {
         _branch->checkout();
     } catch (const std::runtime_error &e) {

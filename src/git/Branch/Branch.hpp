@@ -12,7 +12,7 @@
 
 namespace git {
     class Branch : public Object {
-       public:
+    public:
         Branch(const Branch &other);
         Branch(const Branch &other, Repository *repo);
         Branch(Branch &&other) noexcept;
@@ -31,7 +31,7 @@ namespace git {
         void checkout() const;
         std::string getBranchName() const;
 
-       private:
+    private:
         Repository *_repo;
         Commit *_lastCommit;
 

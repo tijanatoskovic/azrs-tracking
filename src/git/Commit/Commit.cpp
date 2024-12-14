@@ -11,14 +11,13 @@ bool git::Commit::Comparator::operator()(const Commit *lhs, const Commit *rhs) c
     return *lhs < *rhs;
 }
 
-git::Commit::Commit(git_commit *commit, Repository *repo) : _repo(repo) {
-    _commit = commit;  //?
+git::Commit::Commit(git_commit *commit, Repository *repo) : _commit(commit), _repo(repo) {
     if (_commit == nullptr) {
         throw std::invalid_argument("Error! Commit pointer cannot be null.");
     }
 }
 
-bool git::Commit::operator<(const git::Commit &other) const {
+bool git::Commit::operator<(const Commit &other) const {
     const std::chrono::system_clock::time_point timestamp      = getTimestamp();
     const std::chrono::system_clock::time_point otherTimestamp = other.getTimestamp();
 
@@ -34,8 +33,8 @@ std::string git::Commit::getHash() const {
 }
 
 git::Commit *git::Commit::create(git_commit *commit, Repository *repo) {
-    std::string _hash = getHash(commit);
-    auto &commits     = repo->getCommits();
+    const std::string _hash = getHash(commit);
+    auto &commits           = repo->getCommits();
 
     if (commits.contains(_hash)) {
         git_commit_free(commit);
@@ -84,38 +83,35 @@ git::Author git::Commit::getAuthor() const {
 }
 
 std::string git::Commit::getMessage() const {
-    const char *message = git_commit_message(_commit);
-
-    return {message};
+    return {git_commit_message(_commit)};
 }
 
-void git::Commit::amend(const Author &author, const std::string &msg) {
-    git_oid oid;
+void git::Commit::amend(const Author &author, const std::string &msg) const {
+    Deferer defer;
+
     git_signature *signature;
+    check(git_signature_new(&signature, author.getName().c_str(), author.getEmail().c_str(),
+                            time(nullptr), 0),
+          "Error! Failed to create a new author");
+    defer([&signature] { git_signature_free(signature); });
+
+    // TODO: Kada budemo imali podesavanja, treba voditi racuna da amendovan komit mozda ima
+    // novog autora
+
+    git_oid oid;
     git_tree *tree = nullptr;
-
-    if (git_signature_new(&signature, author.getName().c_str(), author.getEmail().c_str(),
-                          time(nullptr), 0) != 0) {
-        throw std::runtime_error("Error! Failed to create a new author");
-    }
-
-    // TO DO: Kada budemo imali podesavanja, treba voditi racuna da amendovan komit mozda ima novog
-    // autora
-    if (git_commit_amend(&oid, _commit, "HEAD", signature, signature, "UTF-8", msg.c_str(),
-                         nullptr) != 0) {
-        throw std::runtime_error("Error! Failed to amend");
-    }
-
-    git_tree_free(tree);
-    git_signature_free(signature);
+    check(git_commit_amend(&oid, _commit, "HEAD", signature, signature, "UTF-8", msg.c_str(), tree),
+          "Error! Failed to amend");
+    defer([&tree] { git_tree_free(tree); });
 }
 
-void git::Commit::setHead() {
+void git::Commit::setHead() const {
+    Deferer defer;
+
     git_reference *current_head = nullptr;
-    int result                  = git_repository_head(&current_head, _repo->_repo);
 
     // oslobadjanje starog heada
-    if (result == GIT_OK) {
+    if (git_repository_head(&current_head, _repo->_repo) == GIT_OK) {
         git_reference_free(current_head);
     }
 
@@ -135,8 +131,9 @@ void git::Commit::setHead() {
     size_t changes_count = git_status_list_entrycount(status_list);
 
     if (changes_count > 0) {
-        std::string error_message = "Cannot set HEAD: You have " + std::to_string(changes_count) +
-                                    " uncommitted changes. Please commit or stash them.\n";
+        const std::string error_message = "Cannot set HEAD: You have " +
+                                          std::to_string(changes_count) +
+                                          " uncommitted changes. Please commit or stash them.\n";
         git_status_list_free(status_list);
         throw std::runtime_error(error_message);
     }
@@ -156,8 +153,7 @@ void git::Commit::setHead() {
     // dodatna provera da li je head pravilno postavljen
     git_reference *new_head = nullptr;
     check(git_repository_head(&new_head, _repo->_repo), "Could not verify new HEAD");
-
-    git_reference_free(new_head);
+    defer([&new_head] { git_reference_free(new_head); });
 }
 
 git::Repository *git::Commit::getRepository() const {

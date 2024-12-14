@@ -72,7 +72,7 @@ std::vector<std::unique_ptr<git::Branch>> git::Branch::getAllBranches(Repository
     git_branch_iterator* iterator = nullptr;
     check(git_branch_iterator_new(&iterator, repo->_repo, GIT_BRANCH_ALL),
           "Failed to create branch iterator");
-    defer([&iterator]() { git_branch_iterator_free(iterator); });
+    defer([&iterator] { git_branch_iterator_free(iterator); });
 
     git_reference* branchRef = nullptr;
     git_branch_t branchType  = GIT_BRANCH_LOCAL;

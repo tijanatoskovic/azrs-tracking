@@ -28,6 +28,7 @@ namespace git {
             return 2;
         }
 
+       protected:
         std::filesystem::path _path;
         Repository *_repo;
     };

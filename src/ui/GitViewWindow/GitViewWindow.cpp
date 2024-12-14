@@ -1,11 +1,8 @@
 #include "GitViewWindow.hpp"
 
-#include <QDialog>
 #include <QMessageBox>
-#include <QScrollBar>
 #include <QStandardItemModel>
 #include <QTreeView>
-#include <iostream>
 
 #include "git/File/File.hpp"
 #include "ui/GitTreeScene/GitTreeScene.hpp"
@@ -23,13 +20,12 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     ui.setupUi(this);
 
     ui.gitGraphicsView->setScene(&_gitTreeScene);
-    auto rect        = _gitTreeScene.itemsBoundingRect();
-    auto rectOriginX = rect.x();
-    auto rectOriginY = rect.y();
-    rect.setWidth(rect.width() + rectOriginX);
-    rect.setHeight(rect.height() + rectOriginY);
-    rect.setX(0);
-    rect.setY(0);
+
+    auto rect             = _gitTreeScene.itemsBoundingRect();
+    const auto rectOrigin = rect.topLeft();
+    rect.setTopLeft(QPoint(0, 0));
+    rect.setSize(rect.size() + QSizeF(rectOrigin.x(), rectOrigin.y()));
+
     _gitTreeScene.setSceneRect(rect);
     ui.gitGraphicsView->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     ui.gitGraphicsView->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
@@ -43,9 +39,11 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     populateTree(_model.invisibleRootItem(), _currentDirectory);
 
     connect(ui.actionBack, &QAction::triggered, this, &GitViewWindow::backToMainWindow);
-    connect(ui.actionSystem, &QAction::triggered, this, &GitViewWindow::setSystemTheme);
-    connect(ui.actionDark, &QAction::triggered, this, &GitViewWindow::setDarkTheme);
-    connect(ui.actionLight, &QAction::triggered, this, &GitViewWindow::setLightTheme);
+
+    connect(ui.actionSystem, &QAction::triggered, [] { palette::set("system"); });
+    connect(ui.actionDark, &QAction::triggered, [] { palette::set("dark"); });
+    connect(ui.actionLight, &QAction::triggered, [] { palette::set("light"); });
+
     connect(ui.commitButton, &QPushButton::clicked, this, &GitViewWindow::createCommit);
     connect(ui.branchButton, &QPushButton::clicked, this, &GitViewWindow::createNewBranch);
 }
@@ -54,15 +52,6 @@ void GitViewWindow::backToMainWindow() {
     _mainWindow = std::make_unique<MainWindow>();
     _mainWindow->show();
     close();
-}
-void GitViewWindow::setSystemTheme() {
-    palette::set("system");
-}
-void GitViewWindow::setDarkTheme() {
-    palette::set("dark");
-}
-void GitViewWindow::setLightTheme() {
-    palette::set("light");
 }
 
 QColor GitViewWindow::textBrush(const git::File::Status status) {
@@ -131,19 +120,18 @@ void GitViewWindow::createCommit() {
 }
 
 void GitViewWindow::createNewBranch() {
-    QDialog branchDialog = QDialog(this);
+    QDialog branchDialog(this);
     Ui::BranchDialog dialog;
 
     dialog.setupUi(&branchDialog);
     branchDialog.exec();
-    bool ok = branchDialog.result() == QDialog::Accepted;
 
-    if (!ok) {
+    if (branchDialog.result() != QDialog::Accepted) {
         return;
     }
 
     try {
-        std::string branchName = dialog.leBranch->text().toStdString();
+        const std::string branchName = dialog.leBranch->text().toStdString();
 
         if (branchName.empty()) {
             throw std::runtime_error("Branch must have a name");

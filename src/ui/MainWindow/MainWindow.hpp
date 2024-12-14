@@ -10,7 +10,7 @@ class MainWindow : public QMainWindow {
     Q_OBJECT
 
    public:
-    MainWindow(QWidget *parent = nullptr);
+    explicit MainWindow(QWidget *parent = nullptr);
 
     void openNewWindow(const std::string &path);
 
@@ -23,4 +23,5 @@ class MainWindow : public QMainWindow {
     Ui::MainWindow ui;
     std::unique_ptr<GitViewWindow> _gitViewWindow;
 };
+
 #endif  // MAINWINDOW_HPP
