@@ -37,6 +37,7 @@ namespace git {
 
         void amend(const Author &author, const std::string &msg) const;
         void setHead() const;
+        void revert(const Author &author);
         Repository *getRepository() const;
 
        private:

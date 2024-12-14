@@ -78,12 +78,12 @@ void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     QMenu contextMenu;
 
     const QAction *headAction                    = contextMenu.addAction("Set HEAD");
-    [[maybe_unused]] const QAction *revertAction = contextMenu.addAction("Revert");
+    const QAction *revertAction = contextMenu.addAction("Revert");
 
     connect(headAction, &QAction::triggered, this, &GitTreeNode::setHeadColor);
     connect(headAction, &QAction::triggered, this, &GitTreeNode::setHeadCallback);
 
-    //   connect(revertAction, &QAction::triggered, this, &GitTreeNode::revert);
+    connect(revertAction, &QAction::triggered, this, &GitTreeNode::revert);
 
     contextMenu.exec(event->screenPos());
 }
@@ -106,5 +106,5 @@ void GitTreeNode::setHeadCallback() {
 }
 
 void GitTreeNode::revert() {
-    // TODO: Implementacija reverta slota
+    _commit->revert(_commit->getAuthor());
 }

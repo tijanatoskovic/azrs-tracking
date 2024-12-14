@@ -156,6 +156,46 @@ void git::Commit::setHead() const {
     defer([&new_head] { git_reference_free(new_head); });
 }
 
+void git::Commit::revert(const Author &author) {
+    Deferer defer;
+    git_oid treeOid;
+    git_tree* revertTree = nullptr;
+    git_index *index = nullptr;
+    git_signature *signature = nullptr;
+    git_commit *headCommit = nullptr;
+    git_commit *revertCommit = _commit;
+
+    git_reference *head = nullptr;
+    check(git_repository_head(&head, _repo->_repo), "Error retrieving HEAD");
+    defer([&head]() { git_reference_free(head); });
+
+    git_object *headObject = nullptr;
+    check(git_reference_peel(&headObject, head, GIT_OBJECT_COMMIT), "Error peeling HEAD");
+
+    headCommit = reinterpret_cast<git_commit *>(headObject);
+    defer([&headCommit]() { git_commit_free(headCommit); });
+
+    check(git_repository_index(&index, _repo->_repo), "Failed to retrieve the index of a repository.");
+    defer([&index]() { git_index_free(index); });
+
+    check(git_index_write_tree(&treeOid, index), "Failed to write the index of the repository.");
+
+    check(git_tree_lookup(&revertTree, _repo->_repo, &treeOid), "Failed to retrieve the revert tree");
+    defer([&revertTree]() { git_tree_free(revertTree); });
+
+    check(git_revert_commit(&index, _repo->_repo, revertCommit, headCommit, 0, nullptr), "Failed to revert commit.");
+
+
+    check(git_signature_now(&signature, author.getName().c_str(), author.getEmail().c_str()), "Failed to create signature");
+
+    std::string commitMessage = "Revert " + getMessage();
+
+    git_oid commitId;
+    check(git_commit_create_v(&commitId, _repo->_repo, std::string("HEAD").c_str(), signature, signature,
+                              nullptr, commitMessage.c_str(), revertTree, headCommit ? 1 : 0, headCommit), "Failed to create new commit.");
+
+}
+
 git::Repository *git::Commit::getRepository() const {
     return _repo;
 }
