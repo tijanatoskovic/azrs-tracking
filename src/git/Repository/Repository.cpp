@@ -270,50 +270,47 @@ git::Commit *git::Repository::findCommitByOid(const std::string &oid) const {
 
 git::Commit *git::Repository::findCurrentHead() const {
     if (_repo == nullptr) {
-        std::cerr << "Repository is null" << std::endl;
-        return nullptr;
+        throw std::runtime_error("Repository is null");
     }
+
+    Deferer defer;
 
     git_reference *headRef = nullptr;
-    if (git_repository_head(&headRef, _repo) != 0) {
-        const git_error *error = git_error_last();
-        std::cerr << "Failed to get repository HEAD: " << (error ? error->message : "Unknown error")
-                  << std::endl;
-        return nullptr;
-    }
+    check(git_repository_head(&headRef, _repo), "Failed to retrieve repository HEAD");
+    defer([&headRef]() { git_reference_free(headRef); });
 
     git_object *headObj = nullptr;
-    if (git_reference_peel(&headObj, headRef, GIT_OBJECT_COMMIT) != 0) {
-        const git_error *error = git_error_last();
-        std::cerr << "Failed to peel HEAD reference: " << (error ? error->message : "Unknown error")
-                  << std::endl;
-        git_reference_free(headRef);
-        return nullptr;
-    }
+    check(git_reference_peel(&headObj, headRef, GIT_OBJECT_COMMIT),
+          "Failed to peel HEAD reference");
+    defer([&headObj]() { git_object_free(headObj); });
 
     Commit *currentHead = nullptr;
 
     if (git_reference_is_branch(headRef)) {
         git_commit *commit = nullptr;
-        if (git_reference_peel(reinterpret_cast<git_object **>(&commit), headRef,
-                               GIT_OBJECT_COMMIT) != 0) {
-            const git_error *error = git_error_last();
-            std::cerr << "Failed to get commit from branch: "
-                      << (error ? error->message : "Unknown error") << std::endl;
-        } else {
-            const git_oid *oid = git_commit_id(commit);
-            char oid_str[GIT_OID_HEXSZ + 1];
-            git_oid_tostr(oid_str, sizeof(oid_str), oid);
-            currentHead = findCommitByOid(std::string(oid_str));
-            git_commit_free(commit);
-        }
+        check(git_reference_peel(reinterpret_cast<git_object **>(&commit), headRef,
+                                 GIT_OBJECT_COMMIT),
+              "Failed to get commit from branch");
+        defer([&commit]() { git_commit_free(commit); });
+
+        const git_oid *oid = git_commit_id(commit);
+        char oid_str[GIT_OID_HEXSZ + 1];
+        git_oid_tostr(oid_str, sizeof(oid_str), oid);
+        currentHead = findCommitByOid(std::string(oid_str));
     } else {
         const git_oid *oid = git_object_id(headObj);
         currentHead        = findCommitByOid(std::string(git_oid_tostr_s(oid)));
     }
 
-    git_object_free(headObj);
-    git_reference_free(headRef);
-
     return currentHead;
+}
+
+git::Branch *git::Repository::findCurrentBranch() const {
+    git::Commit *head = findCurrentHead();
+    for (const auto &branch : _branches) {
+        if (branch->getLastCommit()->getHash() == head->getHash()) {
+            return branch.get();
+        }
+    }
+    return nullptr;
 }

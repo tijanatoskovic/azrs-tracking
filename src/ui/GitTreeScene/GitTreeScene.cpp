@@ -87,8 +87,16 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
         _labels.push_back(std::make_unique<GitTreeArrow>(branch.get(), calcx(x), calcy(y)));
     }
 
+    const git::Branch *activeBranch = _repo->findCurrentBranch();
     for (const auto &label : _labels) {
+        git::Branch *tmp = label->getBranch();
+        if (activeBranch != nullptr && (activeBranch == tmp)) {
+            _activeBranch = label.get();
+        }
         addItem(label.get());
+    }
+    if (_activeBranch != nullptr) {
+        _activeBranch->setArrowColor();
     }
 }
 

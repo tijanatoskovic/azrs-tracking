@@ -37,6 +37,7 @@ namespace git {
 
         Commit *findCommitByOid(const std::string &oid) const;
         Commit *findCurrentHead() const;
+        Branch *findCurrentBranch() const;
 
         void stashPush() const;
         void stashPop() const;
