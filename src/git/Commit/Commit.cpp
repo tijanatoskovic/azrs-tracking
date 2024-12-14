@@ -110,27 +110,25 @@ void git::Commit::amend(const Author &author, const std::string &msg) {
     git_signature_free(signature);
 }
 
-
 void git::Commit::setHead() {
-    git_reference* current_head = nullptr;
-    int result = git_repository_head(&current_head, _repo->_repo);
+    git_reference *current_head = nullptr;
+    int result                  = git_repository_head(&current_head, _repo->_repo);
 
     // oslobadjanje starog heada
     if (result == GIT_OK) {
         git_reference_free(current_head);
     }
 
-    //postavljanje novog heada
+    // postavljanje novog heada
     git_oid commit_oid;
-    check(git_oid_fromstr(&commit_oid, getHash(_commit).c_str()),
-          "Invalid commit hash format");
+    check(git_oid_fromstr(&commit_oid, getHash(_commit).c_str()), "Invalid commit hash format");
 
-    //provera statusa radnog direktorijuma i staging area
+    // provera statusa radnog direktorijuma i staging area
     git_status_options status_opts = GIT_STATUS_OPTIONS_INIT;
-    status_opts.show = GIT_STATUS_SHOW_INDEX_AND_WORKDIR;
-    status_opts.flags = GIT_STATUS_OPT_INCLUDE_UNTRACKED;
+    status_opts.show               = GIT_STATUS_SHOW_INDEX_AND_WORKDIR;
+    status_opts.flags              = GIT_STATUS_OPT_INCLUDE_UNTRACKED;
 
-    git_status_list* status_list = nullptr;
+    git_status_list *status_list = nullptr;
     check(git_status_list_new(&status_list, _repo->_repo, &status_opts),
           "Failed to get status list");
 
@@ -148,19 +146,16 @@ void git::Commit::setHead() {
     check(git_repository_set_head_detached(_repo->_repo, &commit_oid),
           "Could not set HEAD target commit");
 
-    //checkout opcije
+    // checkout opcije
     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
-    opts.checkout_strategy = GIT_CHECKOUT_FORCE |
-                             GIT_CHECKOUT_REMOVE_UNTRACKED |
-                             GIT_CHECKOUT_UPDATE_SUBMODULES;
+    opts.checkout_strategy =
+        GIT_CHECKOUT_FORCE | GIT_CHECKOUT_REMOVE_UNTRACKED | GIT_CHECKOUT_UPDATE_SUBMODULES;
 
-    check(git_checkout_head(_repo->_repo, &opts),
-          "Could not checkout HEAD to target commit");
+    check(git_checkout_head(_repo->_repo, &opts), "Could not checkout HEAD to target commit");
 
-    //dodatna provera da li je head pravilno postavljen
-    git_reference* new_head = nullptr;
-    check(git_repository_head(&new_head, _repo->_repo),
-          "Could not verify new HEAD");
+    // dodatna provera da li je head pravilno postavljen
+    git_reference *new_head = nullptr;
+    check(git_repository_head(&new_head, _repo->_repo), "Could not verify new HEAD");
 
     git_reference_free(new_head);
 }

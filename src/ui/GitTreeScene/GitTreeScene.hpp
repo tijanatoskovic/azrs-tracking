@@ -23,7 +23,7 @@ class GitTreeScene : public QGraphicsScene {
     std::vector<std::unique_ptr<GitTreeNode>> _nodes;
     std::vector<std::unique_ptr<GitTreeLine>> _lines;
     std::vector<std::unique_ptr<GitTreeArrow>> _labels;
-    GitTreeNode *_head = nullptr;
+    GitTreeNode *_head          = nullptr;
     GitTreeArrow *_activeBranch = nullptr;
 
     git::Commit::set _queue;

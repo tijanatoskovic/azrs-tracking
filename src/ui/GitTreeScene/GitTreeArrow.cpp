@@ -81,6 +81,6 @@ void GitTreeArrow::setArrowColor() {
     this->setBrush(Qt::blue);
 }
 
-git::Branch *GitTreeArrow::getBranch() const{
+git::Branch *GitTreeArrow::getBranch() const {
     return _branch;
 }

@@ -10,7 +10,8 @@ class GitTreeNode : public QObject, public QGraphicsEllipseItem {
     Q_OBJECT
 
    public:
-    GitTreeNode(git::Commit *commit, int x, int y, GitTreeScene *scene, QGraphicsItem *parent = nullptr);
+    GitTreeNode(git::Commit *commit, int x, int y, GitTreeScene *scene,
+                QGraphicsItem *parent = nullptr);
     GitTreeNode(const GitTreeNode &other);
     GitTreeNode(GitTreeNode &&other) noexcept;
 
@@ -28,7 +29,6 @@ class GitTreeNode : public QObject, public QGraphicsEllipseItem {
     void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
     void setHeadColor();
     void resetHeadColor();
-
 
    private slots:
     void setHeadCallback();

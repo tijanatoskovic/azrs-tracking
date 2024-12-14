@@ -116,14 +116,14 @@ void git::Branch::checkout() const {
     if (changes_count > 0) {
         error_message = "Cannot checkout branch: You have " + std::to_string(changes_count) +
                         " uncommitted changes. Please commit or stash them.\n";
-        
+
         git_status_list_free(status_list);
         throw std::runtime_error(error_message);
     }
 
     git_status_list_free(status_list);
 
-    //izvrsiti checkout
+    // izvrsiti checkout
     git_object* target_tree = nullptr;
     check(git_reference_peel(&target_tree, _branch, GIT_OBJECT_TREE),
           "Failed to peel reference to tree");

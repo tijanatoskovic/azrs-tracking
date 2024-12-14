@@ -14,8 +14,13 @@ namespace {
     constexpr int r = 10;
 }
 
-GitTreeNode::GitTreeNode(git::Commit *commit, const int x, const int y, GitTreeScene *scene, QGraphicsItem *parent)
-    : QGraphicsEllipseItem(x - (r / 2), y - (r / 2), r, r, parent), _commit(commit), _scene(scene), _x(x), _y(y) {
+GitTreeNode::GitTreeNode(git::Commit *commit, const int x, const int y, GitTreeScene *scene,
+                         QGraphicsItem *parent)
+    : QGraphicsEllipseItem(x - (r / 2), y - (r / 2), r, r, parent),
+      _commit(commit),
+      _scene(scene),
+      _x(x),
+      _y(y) {
     setPen(Qt::NoPen);
     setBrush(Qt::green);
     setAcceptHoverEvents(true);
@@ -78,8 +83,6 @@ void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     //   connect(revertAction, &QAction::triggered, this, &GitTreeNode::revert);
 
     contextMenu.exec(event->screenPos());
-
-    qDebug() << "Signal triggered on" << &_commit;
 }
 
 void GitTreeNode::setHeadColor() {
@@ -94,9 +97,8 @@ void GitTreeNode::setHeadCallback() {
     try {
         _commit->setHead();
         _scene->updateHead(this);
-    }catch (const std::runtime_error &e) {
+    } catch (const std::runtime_error &e) {
         QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
-
     }
 }
 

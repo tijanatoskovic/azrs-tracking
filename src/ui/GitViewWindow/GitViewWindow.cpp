@@ -154,6 +154,3 @@ void GitViewWindow::createNewBranch() {
         QMessageBox::critical(this, tr("Error"), tr(e.what()));
     }
 }
-
-
-
