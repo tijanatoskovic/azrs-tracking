@@ -12,7 +12,7 @@
 
 namespace git {
     class Repository : public Object {
-       public:
+    public:
         explicit Repository(const std::string &path);
         Repository(const Repository &other) = delete;
         Repository(Repository &&other) noexcept;
@@ -38,7 +38,10 @@ namespace git {
         Commit *findCommitByOid(const std::string &oid) const;
         Commit *findCurrentHead() const;
 
-       private:
+        void stashPush() const;
+        void stashPop() const;
+
+    private:
         Directory _dir;
         std::vector<std::unique_ptr<Branch>> _branches;
         Commit *_initialCommit;
