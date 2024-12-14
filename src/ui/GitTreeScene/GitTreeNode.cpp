@@ -14,7 +14,6 @@ namespace {
     constexpr float r = 10;
 }
 
-
 GitTreeNode::GitTreeNode(git::Commit *commit, const float x, const float y, GitTreeScene *scene,
                          QGraphicsItem *parent)
     : QGraphicsEllipseItem(x - (r / 2), y - (r / 2), r, r, parent),

@@ -238,7 +238,7 @@ void git::Repository::stashPush() const {
     }
 
     std::string stashMessage = "WIP on " + currentBranch + ": ";
-    for (const auto& file : modifiedFiles) {
+    for (const auto &file : modifiedFiles) {
         stashMessage += file + " ";
     }
 
@@ -248,12 +248,12 @@ void git::Repository::stashPush() const {
     }
 
     if (git_stash_save(&stashId, _repo, signature, stashMessage.c_str(), GIT_STASH_DEFAULT) != 0) {
-        const git_error* err = git_error_last();
-        throw std::runtime_error("Error stashing changes: " + std::string(err ? err->message : "Unknown error"));
+        const git_error *err = git_error_last();
+        throw std::runtime_error("Error stashing changes: " +
+                                 std::string(err ? err->message : "Unknown error"));
     }
 
     std::cout << "Saved working directory and index state: " << stashMessage << std::endl;
-
 }
 
 std::map<std::string, git::File::Status> git::Repository::getFileStatus() const {

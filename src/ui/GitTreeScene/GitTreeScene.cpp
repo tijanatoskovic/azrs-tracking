@@ -68,17 +68,6 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
         addItem(line.get());
     }
 
-    const git::Commit *head = _repo->findCurrentHead();
-    for (const auto &node : _nodes) {
-        const git::Commit *tmp = node->getCommit();
-        if (head->getHash() == tmp->getHash()) {
-            _head = node.get();
-        }
-
-        addItem(node.get());
-    }
-    _head->setHeadColor();
-
     for (const auto &branch : _repo->getBranches()) {
         auto lastCommitHash = branch->getLastCommit()->getHash();
         int x               = _nodeX[lastCommitHash];
@@ -97,6 +86,19 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
     }
     if (_activeBranch != nullptr) {
         _activeBranch->setArrowColor();
+    }
+
+    const git::Commit *head = _repo->findCurrentHead();
+    for (const auto &node : _nodes) {
+        const git::Commit *tmp = node->getCommit();
+        if (head->getHash() == tmp->getHash()) {
+            _head = node.get();
+        }
+
+        addItem(node.get());
+    }
+    if (_activeBranch == nullptr) {
+        _head->setHeadColor();
     }
 }
 
