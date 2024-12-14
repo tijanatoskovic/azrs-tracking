@@ -88,15 +88,17 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
         _labels.push_back(std::make_unique<GitTreeArrow>(branch.get(), calcx(x), calcy(y)));
     }
 
+    const git::Branch *activeBranch = _repo->findCurrentBranch();
     for (const auto &label : _labels) {
         git::Branch *tmp = label->getBranch();
-        git::Commit *head = _head->getCommit();
-        if (head->getHash() == tmp->getLastCommit()->getHash()) {
+        if (activeBranch != nullptr && (activeBranch == tmp)) {
             _activeBranch = label.get();
         }
         addItem(label.get());
     }
-    _activeBranch->setArrowColor();
+    if (_activeBranch != nullptr) {
+        _activeBranch->setArrowColor();
+    }
 }
 
 void GitTreeScene::addLines(const git::Commit *commit) {

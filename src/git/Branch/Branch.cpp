@@ -123,14 +123,14 @@ void git::Branch::checkout() const {
 
     git_status_list_free(status_list);
 
-    // Izvrsiti checkout
+    //izvrsiti checkout
     git_object* target_tree = nullptr;
     check(git_reference_peel(&target_tree, _branch, GIT_OBJECT_TREE),
           "Failed to peel reference to tree");
     check(git_checkout_tree(_repo->_repo, target_tree, &opts), "Checkout failed");
     git_object_free(target_tree);
 
-    // azurirati HEAD na ciljnu granu
+    // azurirati head na ciljnu granu
     check(git_repository_set_head(_repo->_repo, git_reference_name(_branch)),
           "Could not update HEAD to target branch");
 }

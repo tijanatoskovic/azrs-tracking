@@ -212,7 +212,7 @@ std::map<std::string, git::File::Status> git::Repository::getFileStatus() const 
     return _statuses;
 }
 
-git::Commit *git::Repository::findCommitByOid(const std::string &oid) {
+git::Commit *git::Repository::findCommitByOid(const std::string &oid) const{
     auto it = _allCommits.find(oid);
     if (it != _allCommits.end()) {
         return it->second.get();
@@ -220,7 +220,7 @@ git::Commit *git::Repository::findCommitByOid(const std::string &oid) {
     return nullptr;
 }
 
-git::Commit *git::Repository::findCurrentHead() {
+git::Commit *git::Repository::findCurrentHead() const{
     if (_repo == nullptr) {
         std::cerr << "Repository is null" << std::endl;
         return nullptr;
@@ -268,3 +268,16 @@ git::Commit *git::Repository::findCurrentHead() {
 
     return currentHead;
 }
+
+git::Branch *git::Repository::findCurrentBranch() const {
+    git::Commit *head = findCurrentHead();
+    for (const auto &branch : _branches) {
+        if (branch->getLastCommit()->getHash() == head->getHash()) {
+            return branch.get();
+        }
+    }
+    return nullptr;
+}
+
+
+
