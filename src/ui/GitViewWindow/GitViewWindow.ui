@@ -24,20 +24,6 @@
     <item>
      <layout class="QHBoxLayout" name="gitCommandsHLayout">
       <item>
-       <widget class="QPushButton" name="stashPop">
-        <property name="text">
-         <string>Stash Pop</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="stashPush">
-        <property name="text">
-         <string>Stash</string>
-        </property>
-       </widget>
-      </item>
-      <item>
        <widget class="QPushButton" name="commitButton">
         <property name="minimumSize">
          <size>

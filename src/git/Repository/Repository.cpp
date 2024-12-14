@@ -245,7 +245,6 @@ void git::Repository::stashPush() const {
         stashMessage += file + " ";
     }
 
-    // TODO: Da li ovde treba da ide pravi signature
     git_signature *signature = nullptr;
     if (git_signature_now(&signature, "Your Name", "your.email@example.com") != 0) {
         throw std::runtime_error("Failed to create signature");
@@ -253,12 +252,11 @@ void git::Repository::stashPush() const {
 
     if (git_stash_save(&stashId, _repo, signature, stashMessage.c_str(), GIT_STASH_DEFAULT) != 0) {
         const git_error* err = git_error_last();
-        std::cerr << "Error stashing changes: " << (err ? err->message : "Unknown error") << std::endl;
+        throw std::runtime_error("Error stashing changes: " + std::string(err ? err->message : "Unknown error"));
     }
 
     std::cout << "Saved working directory and index state: " << stashMessage << std::endl;
 
-    git_reference_free(head);
 }
 
 std::map<std::string, git::File::Status> git::Repository::getFileStatus() const {
