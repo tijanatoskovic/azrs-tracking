@@ -218,6 +218,73 @@ void git::Repository::stashPop() const {
     std::cout << "Stashed pop" << std::endl;
 }
 
+int cred_acquire_cb(git_credential **out,
+                const char *,
+                const char *,
+                unsigned int allowed_types,
+                void *) {
+    //TODO: ovo ne sme hardcodirano...
+    const char *username = "...";
+    const char *password = "...";
+
+    if (allowed_types & GIT_CREDENTIAL_USERPASS_PLAINTEXT) {
+        return git_credential_userpass_plaintext_new(out, username, password);
+    }
+
+    return GIT_PASSTHROUGH;
+}
+
+void git::Repository::push() const {
+    git_push_options options;
+    git_remote_callbacks callbacks;
+    git_remote* remote = nullptr;
+    std::string refspec = "refs/heads/";
+
+    std::string currentBranch = findCurrentBranch()->getBranchName();
+
+    refspec += currentBranch;
+
+    const char* refspecArray[] = { refspec.c_str() };
+    git_strarray refspecs = {
+        const_cast<char**>(refspecArray),
+        1
+    };
+
+    git_strarray remotes;
+    if (git_remote_list(&remotes, _repo) != 0) {
+        throw std::runtime_error("Failed to list remotes");
+    }
+
+    const char* remoteName = remotes.count > 0 ? remotes.strings[0] : nullptr;
+
+    if (remoteName == nullptr) {
+        throw std::runtime_error("No remotes found in the repository");
+    }
+
+    if (git_remote_lookup(&remote, _repo, remoteName) != 0) {
+        throw std::runtime_error("Failed to get remote handle");
+    }
+
+    git_strarray_free(&remotes);
+
+    if (git_remote_init_callbacks(&callbacks, GIT_REMOTE_CALLBACKS_VERSION) != 0) {
+        throw std::runtime_error("Failed to initialize callbacks");
+    }
+    callbacks.credentials = cred_acquire_cb;
+
+    if (git_push_options_init(&options, GIT_PUSH_OPTIONS_VERSION) != GIT_OK) {
+        throw std::runtime_error("Failed to initialize push options");
+    }
+    options.callbacks = callbacks;
+
+    if (git_remote_push(remote, &refspecs, &options) != 0) {
+        throw std::runtime_error("Failed to push refspec");
+    }
+
+    git_remote_free(remote);
+}
+
+
 void git::Repository::stashPush() const {
     git_oid stashId;
 

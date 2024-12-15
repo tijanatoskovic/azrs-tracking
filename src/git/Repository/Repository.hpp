@@ -47,6 +47,8 @@ namespace git {
         void stashPush() const;
         void stashPop() const;
 
+        void push() const;
+
         void addFileCallback(const FileCallback &callback);
         void loop();
         void stop();
