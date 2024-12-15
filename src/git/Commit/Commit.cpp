@@ -156,7 +156,7 @@ void git::Commit::setHead() const {
     defer([&new_head] { git_reference_free(new_head); });
 }
 
-void git::Commit::revert(const Author &author) {
+void git::Commit::revert(const Author &author) const {
     Deferer defer;
     git_oid treeOid;
     git_tree* revertTree = nullptr;
@@ -164,35 +164,58 @@ void git::Commit::revert(const Author &author) {
     git_signature *signature = nullptr;
     git_commit *headCommit = nullptr;
     git_commit *revertCommit = _commit;
+    git_commit *parentCommit = nullptr;
 
     git_reference *head = nullptr;
-    check(git_repository_head(&head, _repo->_repo), "Error retrieving HEAD");
+    check(git_repository_head(&head, _repo->_repo), "Failed to retrieve HEAD");
     defer([&head]() { git_reference_free(head); });
 
     git_object *headObject = nullptr;
-    check(git_reference_peel(&headObject, head, GIT_OBJECT_COMMIT), "Error peeling HEAD");
-
+    check(git_reference_peel(&headObject, head, GIT_OBJECT_COMMIT), "Failed to peel HEAD");
     headCommit = reinterpret_cast<git_commit *>(headObject);
     defer([&headCommit]() { git_commit_free(headCommit); });
 
-    check(git_repository_index(&index, _repo->_repo), "Failed to retrieve the index of a repository.");
+    check(git_repository_index(&index, _repo->_repo), "Failed to retrieve the index of the repository.");
     defer([&index]() { git_index_free(index); });
 
-    check(git_index_write_tree(&treeOid, index), "Failed to write the index of the repository.");
+    unsigned int parentCount = git_commit_parentcount(revertCommit);
+    unsigned int mainline = 0;
+    if (parentCount > 1) {
+        check(git_commit_parent(&parentCommit, revertCommit, 0), "Failed to find first parent of merge commit.");
+        mainline = 1;
+    }
+
+    git_index* revertIndex = nullptr;
+    check(git_revert_commit(&revertIndex, _repo->_repo, revertCommit, mainline ? parentCommit: headCommit, mainline, nullptr), "Failed to revert commit.");
+    defer([&revertIndex]() { git_index_free(revertIndex); });
+
+    check(git_index_clear(index), "Failed to clear repository index");
+
+    size_t entryCount = git_index_entrycount(revertIndex);
+    for (size_t i = 0; i < entryCount; ++i) {
+        const git_index_entry *entry = git_index_get_byindex(revertIndex, i);
+        check(git_index_add(index, entry), "Failed to add entry to repository index");
+    }
+
+    check(git_index_write(index), "Failed to write repository index");
+
+    check(git_index_write_tree(&treeOid, index), "Failed to write tree");
 
     check(git_tree_lookup(&revertTree, _repo->_repo, &treeOid), "Failed to retrieve the revert tree");
     defer([&revertTree]() { git_tree_free(revertTree); });
-
-    check(git_revert_commit(&index, _repo->_repo, revertCommit, headCommit, 0, nullptr), "Failed to revert commit.");
-
 
     check(git_signature_now(&signature, author.getName().c_str(), author.getEmail().c_str()), "Failed to create signature");
 
     std::string commitMessage = "Revert " + getMessage();
 
     git_oid commitId;
-    check(git_commit_create_v(&commitId, _repo->_repo, std::string("HEAD").c_str(), signature, signature,
-                              nullptr, commitMessage.c_str(), revertTree, headCommit ? 1 : 0, headCommit), "Failed to create new commit.");
+    const git_commit *parents[] = { headCommit };
+    check(git_commit_create(&commitId, _repo->_repo, "HEAD", signature, signature,
+                            nullptr, commitMessage.c_str(), revertTree, 1, parents), "Failed to create new commit.");
+
+    git_checkout_options checkout_opts = GIT_CHECKOUT_OPTIONS_INIT;
+    checkout_opts.checkout_strategy = GIT_CHECKOUT_FORCE | GIT_CHECKOUT_RECREATE_MISSING;
+    check(git_checkout_tree(_repo->_repo, reinterpret_cast<git_object*>(revertTree), &checkout_opts), "Failed to checkout updated tree to working directory");
 
 }
 
