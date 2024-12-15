@@ -7,7 +7,7 @@
 #include "git/git.hpp"
 
 git::Repository::Repository(const std::string &path)
-    : _dir(path, this), _initialCommit(nullptr), _author() {
+    : _dir(path, this), _initialCommit(nullptr), _author(), _uvEvent(nullptr) {
     Deferer defer;
     check(git_repository_open(&_repo, path.c_str()), "Failed to open a repository");
 
@@ -40,7 +40,8 @@ git::Repository::Repository(Repository &&other) noexcept
       _branches(std::move(other._branches)),
       _initialCommit(other._initialCommit),
       _allCommits(std::move(other._allCommits)),
-      _author(std::move(other._author)) {
+      _author(std::move(other._author)),
+      _uvEvent(other._uvEvent) {
     _repo = other._repo;
 }
 
@@ -313,4 +314,52 @@ git::Branch *git::Repository::findCurrentBranch() const {
         }
     }
     return nullptr;
+}
+
+void git::Repository::addFileCallback(const FileCallback &callback) {
+    _fileCallbacks.push_back(callback);
+}
+
+void git::Repository::handle(const std::string &filename) {
+    for (auto &callback : _fileCallbacks) {
+        callback(filename);
+    }
+}
+
+void git::Repository::loop() {
+    const auto loop = uv_default_loop();
+
+    if (_uvEvent != nullptr) {
+        throw std::runtime_error("Loop already running");
+    }
+
+    _uvEvent       = new uv_fs_event_t;
+    _uvEvent->data = this;
+    uv_fs_event_init(loop, _uvEvent);
+    uv_fs_event_start(
+        _uvEvent,
+        [](uv_fs_event_t *handle, const char *filename, const int events, const int status) {
+            const auto repo = static_cast<Repository *>(handle->data);
+            repo->handle(filename);
+        },
+        _dir.getPath().c_str(), UV_FS_EVENT_RECURSIVE);
+
+    if (uv_run(loop, UV_RUN_DEFAULT) != 0) {
+        throw std::runtime_error("Error running loop");
+    }
+}
+
+void git::Repository::stop() {
+    if (_uvEvent == nullptr) {
+        return;
+    }
+
+    uv_fs_event_stop(_uvEvent);
+    delete _uvEvent;
+    _uvEvent = nullptr;
+}
+
+void git::Repository::updateFiles() {
+    _dir = Directory(_dir.getPath(), this);
+    updateFileStatus();
 }

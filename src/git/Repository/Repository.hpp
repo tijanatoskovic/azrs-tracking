@@ -1,6 +1,9 @@
 #ifndef REPOSITORY_HPP
 #define REPOSITORY_HPP
 
+#include <uv.h>
+
+#include <functional>
 #include <map>
 #include <string>
 #include <vector>
@@ -12,6 +15,8 @@
 
 namespace git {
     class Repository : public Object {
+        using FileCallback = std::function<void(const std::string &filename)>;
+
        public:
         explicit Repository(const std::string &path);
         Repository(const Repository &other) = delete;
@@ -42,6 +47,11 @@ namespace git {
         void stashPush() const;
         void stashPop() const;
 
+        void addFileCallback(const FileCallback &callback);
+        void loop();
+        void stop();
+        void updateFiles();
+
        private:
         Directory _dir;
         std::vector<std::unique_ptr<Branch>> _branches;
@@ -49,6 +59,11 @@ namespace git {
         std::map<std::string, std::unique_ptr<Commit>> _allCommits;
         std::map<std::string, File::Status> _statuses;
         Author _author;
+        std::vector<FileCallback> _fileCallbacks;
+
+        uv_fs_event_t *_uvEvent;
+
+        void handle(const std::string &filename);
     };
 }  // namespace git
 

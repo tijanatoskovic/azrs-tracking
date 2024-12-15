@@ -3,6 +3,7 @@
 
 #include <QStandardItemModel>
 #include <filesystem>
+#include <thread>
 
 #include "git/Directory/Directory.hpp"
 #include "git/Repository/Repository.hpp"
@@ -32,6 +33,7 @@ class GitViewWindow : public QMainWindow {
     QStandardItemModel _model;
     GitTreeScene _gitTreeScene;
     std::unique_ptr<MainWindow> _mainWindow;
+    std::unique_ptr<std::thread> _watcherThread;
 };
 
 #endif  // GITVIEWWINDOW_HPP

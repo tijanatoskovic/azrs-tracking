@@ -33,10 +33,20 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     ui.gitGraphicsView->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     ui.gitFilesView->setModel(&_model);
 
-    const git::Directory &_currentDirectory = _repo.getDirectory();
+    auto drawDir = [this] {
+        const git::Directory &_currentDirectory = _repo.getDirectory();
+        _model.setHorizontalHeaderLabels({QString::fromStdString(_currentDirectory.getName())});
+        populateTree(_model.invisibleRootItem(), _currentDirectory);
+    };
 
-    _model.setHorizontalHeaderLabels({QString::fromStdString(_currentDirectory.getName())});
-    populateTree(_model.invisibleRootItem(), _currentDirectory);
+    drawDir();
+    _repo.addFileCallback([this, drawDir](const std::string &) {
+        _repo.updateFiles();
+        _model.clear();
+        drawDir();
+    });
+
+    _watcherThread = std::make_unique<std::thread>([&] { _repo.loop(); });
 
     connect(ui.actionBack, &QAction::triggered, this, &GitViewWindow::backToMainWindow);
 
