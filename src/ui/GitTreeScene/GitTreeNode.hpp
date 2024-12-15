@@ -33,6 +33,7 @@ class GitTreeNode : public QObject, public QGraphicsEllipseItem {
    private slots:
     void setHeadCallback();
     void revert();
+    void amendCommit();
 
    private:
     git::Commit *_commit;
