@@ -9,6 +9,7 @@
 
 #include "git/Author/Author.hpp"
 #include "git/Commit/Commit.hpp"
+#include "ui_AmendDialog.h"
 
 namespace {
     constexpr float r = 10;
@@ -79,9 +80,15 @@ void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
 
     const QAction *headAction                    = contextMenu.addAction("Set HEAD");
     [[maybe_unused]] const QAction *revertAction = contextMenu.addAction("Revert");
+    QAction *amendAction = contextMenu.addAction("Amend");
+
+    if (!_commit->getChildren().empty()) {
+        contextMenu.removeAction(amendAction);
+    }
 
     connect(headAction, &QAction::triggered, this, &GitTreeNode::setHeadColor);
     connect(headAction, &QAction::triggered, this, &GitTreeNode::setHeadCallback);
+    connect(amendAction, &QAction::triggered, this, &GitTreeNode::amendCommit);
 
     //   connect(revertAction, &QAction::triggered, this, &GitTreeNode::revert);
 
@@ -107,4 +114,39 @@ void GitTreeNode::setHeadCallback() {
 
 void GitTreeNode::revert() {
     // TODO: Implementacija reverta slota
+}
+
+void GitTreeNode::amendCommit() {
+    QDialog amendDialog = QDialog(nullptr);
+    Ui::AmendDialog dialogUi;
+
+    dialogUi.setupUi(&amendDialog);
+
+    dialogUi.teAmend->setText(QString::fromStdString(_commit->getMessage()));
+    dialogUi.teAmend->setFocus();
+    QTextCursor cursor = dialogUi.teAmend->textCursor();
+    cursor.movePosition(QTextCursor::End);
+    dialogUi.teAmend->setTextCursor(cursor);
+
+    amendDialog.exec();
+
+    bool ok = amendDialog.result() == QDialog::Accepted;
+
+    if (!ok) {
+        return;
+    }
+
+    try {
+        std::string msg    = dialogUi.teAmend->toPlainText().toStdString();
+        git::Author author = _commit->getAuthor();
+
+        if (msg.empty()) {
+            throw std::runtime_error("Commit message cannot be empty.");
+        }
+
+        _commit->amend(author, msg);
+
+    } catch (const std::runtime_error &e) {
+        QMessageBox::critical(nullptr, tr("Error"), tr(e.what()));  // TODO: fix text wrapping
+    }
 }
