@@ -106,5 +106,9 @@ void GitTreeNode::setHeadCallback() {
 }
 
 void GitTreeNode::revert() {
-    _commit->revert(_commit->getAuthor());
+    try {
+        _commit->revert(_commit->getAuthor());
+    } catch (const std::runtime_error &e) {
+        QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
+    }
 }

@@ -6,7 +6,6 @@
 #include <stdexcept>
 
 #include "git/git.hpp"
-
 bool git::Commit::Comparator::operator()(const Commit *lhs, const Commit *rhs) const {
     return *lhs < *rhs;
 }
@@ -178,6 +177,15 @@ void git::Commit::revert(const Author &author) const {
     check(git_repository_index(&index, _repo->_repo), "Failed to retrieve the index of the repository.");
     defer([&index]() { git_index_free(index); });
 
+    git_oid mergeBaseOid;
+    const git_oid* headCommitOid = git_commit_id(headCommit);
+    const git_oid* revertCommitOid = git_commit_id(revertCommit);
+    check(git_merge_base(&mergeBaseOid, _repo->_repo, headCommitOid, revertCommitOid), "Failed to find merge base");
+
+    if (git_oid_cmp(&mergeBaseOid, revertCommitOid) != 0) {
+        throw std::runtime_error("Error: The commit to revert is not on the currently active branch. Please checkout the branch containing the commit first.");
+    }
+
     unsigned int parentCount = git_commit_parentcount(revertCommit);
     unsigned int mainline = 0;
     if (parentCount > 1) {
@@ -214,7 +222,7 @@ void git::Commit::revert(const Author &author) const {
                             nullptr, commitMessage.c_str(), revertTree, 1, parents), "Failed to create new commit.");
 
     git_checkout_options checkout_opts = GIT_CHECKOUT_OPTIONS_INIT;
-    checkout_opts.checkout_strategy = GIT_CHECKOUT_FORCE | GIT_CHECKOUT_RECREATE_MISSING;
+    checkout_opts.checkout_strategy = GIT_CHECKOUT_FORCE | GIT_CHECKOUT_RECREATE_MISSING | GIT_CHECKOUT_REMOVE_UNTRACKED;
     check(git_checkout_tree(_repo->_repo, reinterpret_cast<git_object*>(revertTree), &checkout_opts), "Failed to checkout updated tree to working directory");
 
 }
