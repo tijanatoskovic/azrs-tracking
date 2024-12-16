@@ -37,6 +37,7 @@ namespace git {
         Commit *getInitialCommit() const;
         [[nodiscard]] std::map<std::string, File::Status> getFileStatus() const;
         void updateFileStatus();
+        std::vector<std::string> getDeletedFiles();
 
         [[nodiscard]] std::map<std::string, std::unique_ptr<Commit>> &getCommits();
 
@@ -62,6 +63,7 @@ namespace git {
         std::map<std::string, File::Status> _statuses;
         Author _author;
         std::vector<FileCallback> _fileCallbacks;
+        std::vector<std::string> _deletedFiles;
 
         uv_fs_event_t *_uvEvent;
 

@@ -180,31 +180,45 @@ void git::Repository::updateFileStatus() {
     const size_t count = git_status_list_entrycount(statusList);
     for (size_t i = 0; i < count; ++i) {
         if (const git_status_entry *entry = git_status_byindex(statusList, i)) {
-            const char *path = entry->head_to_index ? entry->head_to_index->new_file.path
-                                                    : entry->index_to_workdir->new_file.path;
-            auto canonical   = std::filesystem::canonical(getDirectory().getPath() + "/" + path);
+            const char *path      = entry->head_to_index ? entry->head_to_index->new_file.path
+                                                         : entry->index_to_workdir->new_file.path;
             const unsigned status = entry->status;
 
             constexpr unsigned ADDED = GIT_STATUS_INDEX_NEW | GIT_STATUS_INDEX_MODIFIED |
-                                       GIT_STATUS_INDEX_DELETED | GIT_STATUS_INDEX_RENAMED |
-                                       GIT_STATUS_INDEX_TYPECHANGE;
+                                       GIT_STATUS_INDEX_RENAMED | GIT_STATUS_INDEX_TYPECHANGE;
 
             constexpr unsigned MODIFIED = GIT_STATUS_WT_NEW | GIT_STATUS_WT_MODIFIED |
-                                          GIT_STATUS_WT_DELETED | GIT_STATUS_WT_TYPECHANGE |
-                                          GIT_STATUS_WT_RENAMED | GIT_STATUS_WT_UNREADABLE |
-                                          GIT_STATUS_CONFLICTED;
+                                          GIT_STATUS_WT_TYPECHANGE | GIT_STATUS_WT_RENAMED |
+                                          GIT_STATUS_WT_UNREADABLE | GIT_STATUS_CONFLICTED;
 
-            if (status & MODIFIED) {
-                _statuses[canonical] = File::Status::MODIFIED;
-            } else if (status & ADDED) {
-                _statuses[canonical] = File::Status::ADDED;
-            } else if (status & GIT_STATUS_IGNORED) {
-                _statuses[canonical] = File::Status::IGNORED;
-            } else {
-                _statuses[canonical] = File::Status::CURRENT;
+            constexpr unsigned DELETED = GIT_STATUS_INDEX_DELETED | GIT_STATUS_WT_DELETED;
+
+            try {
+                auto canonical = std::filesystem::canonical(getDirectory().getPath() + "/" + path);
+
+                if (status & MODIFIED) {
+                    _statuses[canonical] = File::Status::MODIFIED;
+                } else if (status & ADDED) {
+                    _statuses[canonical] = File::Status::ADDED;
+                } else if (status & GIT_STATUS_IGNORED) {
+                    _statuses[canonical] = File::Status::IGNORED;
+                } else {
+                    _statuses[canonical] = File::Status::CURRENT;
+                }
+            } catch (const std::filesystem::filesystem_error &) {
+                if (status & DELETED) {
+                    _deletedFiles.emplace_back(path);
+                }
+                else {
+                    throw std::runtime_error("Failed to determine file status");
+                }
             }
         }
     }
+}
+
+std::vector<std::string> git::Repository::getDeletedFiles() {
+    return _deletedFiles;
 }
 
 std::map<std::string, std::unique_ptr<git::Commit>> &git::Repository::getCommits() {

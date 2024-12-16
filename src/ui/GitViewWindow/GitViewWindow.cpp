@@ -3,6 +3,7 @@
 #include <QMessageBox>
 #include <QStandardItemModel>
 #include <QTreeView>
+#include <iostream>
 
 #include "git/File/File.hpp"
 #include "ui/GitTreeScene/GitTreeScene.hpp"
@@ -33,10 +34,18 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     ui.gitGraphicsView->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     ui.gitFilesView->setModel(&_model);
 
+    _deletedFiles = _repo.getDeletedFiles();
+
     auto drawDir = [this] {
         const git::Directory &_currentDirectory = _repo.getDirectory();
         _model.setHorizontalHeaderLabels({QString::fromStdString(_currentDirectory.getName())});
         populateTree(_model.invisibleRootItem(), _currentDirectory);
+
+        for (const auto &file : _deletedFiles) {
+            auto *nameItem = new QStandardItem(QString::fromStdString(file));
+            nameItem->setForeground(Qt::red);
+            _model.appendRow(nameItem);
+        }
     };
 
     drawDir();
@@ -80,13 +89,19 @@ QColor GitViewWindow::textBrush(const git::File::Status status) {
 }
 
 void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory &directory) {
+    QString displayText = nullptr;
+    QStandardItem *nameItem = nullptr;
     for (const auto &file : directory.getFiles()) {
         QColor color        = textBrush(file->getStatus());
-        QString displayText = QString::fromStdString(file->getName());
+        displayText = QString::fromStdString(file->getName());
 
-        auto *nameItem = new QStandardItem(displayText);
-        nameItem->setForeground(color);
-        parentItem->appendRow(nameItem);
+        nameItem = new QStandardItem(displayText);
+        if (file->getStatus() == git::File::Status::CURRENT) {
+            parentItem->appendRow(nameItem);
+        } else {
+            nameItem->setForeground(color);
+            parentItem->appendRow(nameItem);
+        }
 
         if (const auto *dir = dynamic_cast<const git::Directory *>(file.get())) {
             populateTree(nameItem, *dir);
