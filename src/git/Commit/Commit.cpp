@@ -189,7 +189,7 @@ std::string git::Commit::getBranch() const {
     defer([&branch]() { git_reference_free(branch);});
     return {foundBranch};
 }
-void git::Commit::revert(const Author &author) const {
+void git::Commit::revert(const Author &author, const std::string &msg) const {
     Deferer defer;
     git_oid treeOid;
     git_tree* revertTree = nullptr;
@@ -210,14 +210,14 @@ void git::Commit::revert(const Author &author) const {
 
     check(git_repository_index(&index, _repo->_repo), "Failed to retrieve the index of the repository.");
     defer([&index]() { git_index_free(index); });
-    // if headCommit and revertCommit aren't on the same branch but share a merge commit (their branches are merged) its ok not to checkout to the branch where commit for revert is.
-    // if however branch isn't merged to the currently active branch then the checkout is needed.
+    // if headCommit and revertCommit aren't on the same branch but share a merge commit (their branches are merged) it is not necessary to checkout the branch containg the commit to revert.
+    // however, if the branch (of commit to revert) isn't merged to the currently active branch, then the checkout is needed.
 
     std::string revertBranchName = getBranch();
     std::string activeBranchName = git_reference_name(head);
 
     if (!Branch::isMerged(activeBranchName, revertBranchName, _repo)) {
-        throw std::runtime_error("Error: The commit to revert is on the branch that isn't merged with the currently active branch. Please checkout the branch containing the commit first.");
+        throw std::runtime_error("The commit to revert is on the branch that isn't merged with the currently active branch. Please checkout the branch containing the commit first.");
     }
 
     unsigned int parentCount = git_commit_parentcount(revertCommit);
@@ -249,12 +249,10 @@ void git::Commit::revert(const Author &author) const {
 
     check(git_signature_now(&signature, author.getName().c_str(), author.getEmail().c_str()), "Failed to create signature");
 
-    std::string commitMessage = "Revert " + getMessage();
-
     git_oid commitId;
     const git_commit *parents[] = { headCommit };
     check(git_commit_create(&commitId, _repo->_repo, "HEAD", signature, signature,
-                            nullptr, commitMessage.c_str(), revertTree, 1, parents), "Failed to create new commit.");
+                            nullptr, msg.c_str(), revertTree, 1, parents), "Failed to create new commit.");
 
     git_checkout_options checkout_opts = GIT_CHECKOUT_OPTIONS_INIT;
     checkout_opts.checkout_strategy = GIT_CHECKOUT_FORCE | GIT_CHECKOUT_RECREATE_MISSING | GIT_CHECKOUT_REMOVE_UNTRACKED;
