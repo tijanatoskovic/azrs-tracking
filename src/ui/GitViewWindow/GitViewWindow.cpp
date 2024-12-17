@@ -1,6 +1,7 @@
 #include "GitViewWindow.hpp"
-#include <QScrollBar>
+
 #include <QMessageBox>
+#include <QScrollBar>
 #include <QStandardItemModel>
 #include <QTreeView>
 #include <iostream>
@@ -8,7 +9,6 @@
 #include "git/File/File.hpp"
 #include "ui/GitTreeScene/GitTreeScene.hpp"
 #include "ui/palette.hpp"
-
 #include "ui_BranchDialog.h"
 #include "ui_CommitDialog.h"
 
@@ -90,11 +90,11 @@ QColor GitViewWindow::textBrush(const git::File::Status status) {
 }
 
 void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory &directory) {
-    QString displayText = nullptr;
+    QString displayText     = nullptr;
     QStandardItem *nameItem = nullptr;
     for (const auto &file : directory.getFiles()) {
-        QColor color        = textBrush(file->getStatus());
-        displayText = QString::fromStdString(file->getName());
+        QColor color = textBrush(file->getStatus());
+        displayText  = QString::fromStdString(file->getName());
 
         nameItem = new QStandardItem(displayText);
         if (file->getStatus() == git::File::Status::CURRENT) {
@@ -141,7 +141,7 @@ void GitViewWindow::createCommit() {
         populateTree(_model.invisibleRootItem(), _currentDirectory);
 
     } catch (const std::runtime_error &e) {
-        QMessageBox::critical(this, tr("Error"), tr(e.what()));  //TODO: fix text wrapping
+        QMessageBox::critical(this, tr("Error"), tr(e.what()));  // TODO: fix text wrapping
     }
 }
 
@@ -168,52 +168,3 @@ void GitViewWindow::createNewBranch() {
         QMessageBox::critical(this, tr("Error"), tr(e.what()));
     }
 }
-
-void GitViewWindow::executeMerge() {
-    const std::vector<std::unique_ptr<git::Branch>>& branches = _repo.getBranches();
-    git::Branch* currentBranch = nullptr;
-    git::Branch* targetBranch = nullptr;
-    QString currentBranchName;
-    QString targetBranchName;
-    std::vector<std::string> refs;
-
-    for (const auto &branch : branches) {
-        const git::Branch &branchObject = *branch.get();
-        if (branchObject.getBranchName() == "main") {
-            currentBranch = branch.get();
-            refs.push_back(currentBranch->getBranchName());
-            currentBranchName = QString::fromStdString(currentBranch->getBranchName());
-        }
-        else if (branchObject.getBranchName() == "dev") {
-            targetBranch = branch.get();
-            refs.push_back(targetBranch->getBranchName());
-            targetBranchName = QString::fromStdString(targetBranch->getBranchName());
-        }
-    }
-
-    std::vector<git_reference*> branchRefs;
-    for (const auto& branch : refs) {
-        git::Branch* branchObject = nullptr;
-        if (branch == "dev") {
-            branchObject = targetBranch;
-        }
-
-        if (branchObject) {
-            git_reference* ref = branchObject->getBranchReference();
-            branchRefs.push_back(ref);
-        }
-    }
-
-    std::vector<std::string> refStrings;
-    for (auto& ref : branchRefs) {
-        refStrings.push_back(git_reference_name(ref));
-    }
-
-    currentBranch->checkout(currentBranch);
-    currentBranch->merge();
-
-    QMessageBox::information(this, tr("Merge Success"),
-                             tr("Branch '%1' has been successfully merged into '%2'.")
-                                 .arg(targetBranchName, currentBranchName));
-}
-

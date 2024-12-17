@@ -208,8 +208,7 @@ void git::Repository::updateFileStatus() {
             } catch (const std::filesystem::filesystem_error &) {
                 if (status & DELETED) {
                     _deletedFiles.emplace_back(path);
-                }
-                else {
+                } else {
                     throw std::runtime_error("Failed to determine file status");
                 }
             }
@@ -232,12 +231,9 @@ void git::Repository::stashPop() const {
     std::cout << "Stashed pop" << std::endl;
 }
 
-int cred_acquire_cb(git_credential **out,
-                const char *,
-                const char *,
-                unsigned int allowed_types,
-                void *) {
-    //TODO: ovo ne sme hardcodirano...
+int cred_acquire_cb(git_credential **out, const char *, const char *, unsigned int allowed_types,
+                    void *) {
+    // TODO: ovo ne sme hardcodirano...
     const char *username = "...";
     const char *password = "...";
 
@@ -251,25 +247,22 @@ int cred_acquire_cb(git_credential **out,
 void git::Repository::push() const {
     git_push_options options;
     git_remote_callbacks callbacks;
-    git_remote* remote = nullptr;
+    git_remote *remote  = nullptr;
     std::string refspec = "refs/heads/";
 
     std::string currentBranch = findCurrentBranch()->getBranchName();
 
     refspec += currentBranch;
 
-    const char* refspecArray[] = { refspec.c_str() };
-    git_strarray refspecs = {
-        const_cast<char**>(refspecArray),
-        1
-    };
+    const char *refspecArray[] = {refspec.c_str()};
+    git_strarray refspecs      = {const_cast<char **>(refspecArray), 1};
 
     git_strarray remotes;
     if (git_remote_list(&remotes, _repo) != 0) {
         throw std::runtime_error("Failed to list remotes");
     }
 
-    const char* remoteName = remotes.count > 0 ? remotes.strings[0] : nullptr;
+    const char *remoteName = remotes.count > 0 ? remotes.strings[0] : nullptr;
 
     if (remoteName == nullptr) {
         throw std::runtime_error("No remotes found in the repository");
@@ -297,7 +290,6 @@ void git::Repository::push() const {
 
     git_remote_free(remote);
 }
-
 
 void git::Repository::stashPush() const {
     git_oid stashId;

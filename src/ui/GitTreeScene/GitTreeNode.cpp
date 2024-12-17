@@ -80,7 +80,7 @@ void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
 
     const QAction *headAction                    = contextMenu.addAction("Set HEAD");
     [[maybe_unused]] const QAction *revertAction = contextMenu.addAction("Revert");
-    QAction *amendAction = contextMenu.addAction("Amend");
+    QAction *amendAction                         = contextMenu.addAction("Amend");
 
     if (!_commit->getChildren().empty()) {
         contextMenu.removeAction(amendAction);

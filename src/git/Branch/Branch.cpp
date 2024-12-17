@@ -99,7 +99,6 @@ git::Repository* git::Branch::getRepository() const {
     return _repo;
 }
 
-
 void git::Branch::checkout() const {
     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
     opts.checkout_strategy    = GIT_CHECKOUT_SAFE;
@@ -159,32 +158,30 @@ git_reference* git::Branch::getBranchReference() const {
     return ref;
 }
 
-static void mergeOptsInit(git::Branch::merge_options *opts)
-{
+static void mergeOptsInit(git::Branch::merge_options* opts) {
     memset(opts, 0, sizeof(*opts));
 
-    opts->heads = nullptr;
-    opts->heads_count = 0;
-    opts->annotated = nullptr;
+    opts->heads           = nullptr;
+    opts->heads_count     = 0;
+    opts->annotated       = nullptr;
     opts->annotated_count = 0;
 }
 
-void *xrealloc(void *oldp, size_t newsz) {
-    void *p = realloc(oldp, newsz);
+void* xrealloc(void* oldp, size_t newsz) {
+    void* p = realloc(oldp, newsz);
     if (p == nullptr) {
         throw std::bad_alloc();
     }
     return p;
 }
 
-static void optsAddRefish(git::Branch::merge_options *opts, const char *refish) {
+static void optsAddRefish(git::Branch::merge_options* opts, const char* refish) {
     assert(opts != nullptr);
 
-    size_t sz   = ++opts->heads_count * sizeof(opts->heads[0]);
-    opts->heads = static_cast<const char**>(xrealloc(opts->heads, sz));
+    size_t sz                          = ++opts->heads_count * sizeof(opts->heads[0]);
+    opts->heads                        = static_cast<const char**>(xrealloc(opts->heads, sz));
     opts->heads[opts->heads_count - 1] = refish;
 }
-
 
 void git::Branch::merge() const {
     merge_options opts;
@@ -204,7 +201,8 @@ void git::Branch::merge() const {
 
     git_merge_analysis_t analysis;
     git_merge_preference_t preference;
-    int err = git_merge_analysis(&analysis, &preference, _repo->_repo, const_cast<const git_annotated_commit**>(opts.annotated),
+    int err = git_merge_analysis(&analysis, &preference, _repo->_repo,
+                                 const_cast<const git_annotated_commit**>(opts.annotated),
                                  opts.annotated_count);
     checkError(err, "merge analysis failed");
 
@@ -217,29 +215,27 @@ void git::Branch::merge() const {
          !(preference & GIT_MERGE_PREFERENCE_NO_FASTFORWARD))) {
         const git_oid* targetOid = git_annotated_commit_id(opts.annotated[0]);
         performFastforward(targetOid, (analysis & GIT_MERGE_ANALYSIS_UNBORN));
-    }
-    else if (analysis & GIT_MERGE_ANALYSIS_NORMAL) {
-        git_merge_options merge_opts = GIT_MERGE_OPTIONS_INIT;
+    } else if (analysis & GIT_MERGE_ANALYSIS_NORMAL) {
+        git_merge_options merge_opts       = GIT_MERGE_OPTIONS_INIT;
         git_checkout_options checkout_opts = GIT_CHECKOUT_OPTIONS_INIT;
 
-        merge_opts.flags = 0;
+        merge_opts.flags      = 0;
         merge_opts.file_flags = GIT_MERGE_FILE_STYLE_DIFF3;
 
-        checkout_opts.checkout_strategy = GIT_CHECKOUT_FORCE|GIT_CHECKOUT_ALLOW_CONFLICTS;
+        checkout_opts.checkout_strategy = GIT_CHECKOUT_FORCE | GIT_CHECKOUT_ALLOW_CONFLICTS;
 
         if (preference & GIT_MERGE_PREFERENCE_FASTFORWARD_ONLY) {
             throw std::invalid_argument("FastForward only option already set");
         }
 
-        err = git_merge(_repo->_repo,
-                        const_cast<const git_annotated_commit**>(opts.annotated), opts.annotated_count,
-                        &merge_opts, &checkout_opts);
+        err = git_merge(_repo->_repo, const_cast<const git_annotated_commit**>(opts.annotated),
+                        opts.annotated_count, &merge_opts, &checkout_opts);
         checkError(err, "merge options failed");
     }
 
     // ako smo stigli do ovde onda znaci da smo zapravo uradili merge
 
-    git_index *index;
+    git_index* index;
     err = git_repository_index(&index, _repo->_repo);
     checkError(err, "Git repository index failed");
 
@@ -253,18 +249,19 @@ void git::Branch::merge() const {
     free(opts.heads);
     free(opts.annotated);
     git_index_free(index);
-
 }
 
 void git::Branch::resolveHeads(merge_options* opts) const {
-    auto **annotated = static_cast<git_annotated_commit**>(calloc(opts->heads_count, sizeof(git_annotated_commit *)));
+    auto** annotated = static_cast<git_annotated_commit**>(
+        calloc(opts->heads_count, sizeof(git_annotated_commit*)));
     size_t annotated_count = 0;
-    int err = 0;
+    int err                = 0;
 
     for (size_t i = 0; i < opts->heads_count; i++) {
         err = resolveRefish(&annotated[annotated_count++], opts->heads[i]);
         if (err != 0) {
-            fprintf(stderr, "failed to resolve refish %s: %s\n", opts->heads[i], git_error_last()->message);
+            fprintf(stderr, "failed to resolve refish %s: %s\n", opts->heads[i],
+                    git_error_last()->message);
             annotated_count--;
         }
     }
@@ -273,17 +270,17 @@ void git::Branch::resolveHeads(merge_options* opts) const {
         throw std::invalid_argument("Failed to resolve refish refish count");
     }
 
-    opts->annotated = annotated;
+    opts->annotated       = annotated;
     opts->annotated_count = annotated_count;
 }
 
 void git::Branch::performFastforward(const git_oid* targetOid, const int isUnborn) const {
     git_checkout_options ff_checkout_options = GIT_CHECKOUT_OPTIONS_INIT;
-    git_reference *target_ref;
-    git_reference *new_target_ref;
-    git_object *target = nullptr;
-    git_index *index = nullptr;
-    int err = 0;
+    git_reference* target_ref;
+    git_reference* new_target_ref;
+    git_object* target = nullptr;
+    git_index* index   = nullptr;
+    int err            = 0;
 
     err = git_repository_index(&index, _repo->_repo);
     checkError(err, "Failed to get repository index");
@@ -304,7 +301,7 @@ void git::Branch::performFastforward(const git_oid* targetOid, const int isUnbor
     }
 
     if (isUnborn) {
-        git_reference *head_ref;
+        git_reference* head_ref;
         err = git_reference_lookup(&head_ref, _repo->_repo, "HEAD");
         checkError(err, "Failed to lookup HEAD reference");
 
@@ -326,11 +323,9 @@ void git::Branch::performFastforward(const git_oid* targetOid, const int isUnbor
     git_object_free(target);
 }
 
-
-int git::Branch::resolveRefish(git_annotated_commit **commit, const char *refish) const
-{
-    git_reference *ref;
-    git_object *obj;
+int git::Branch::resolveRefish(git_annotated_commit** commit, const char* refish) const {
+    git_reference* ref;
+    git_object* obj;
     int err = 0;
 
     err = git_reference_dwim(&ref, _repo->_repo, refish);
@@ -349,21 +344,21 @@ int git::Branch::resolveRefish(git_annotated_commit **commit, const char *refish
     return err;
 }
 
-void git::Branch::createMergeCommit(git_index *index,
-                                    const git::Branch::merge_options *opts) const {
+void git::Branch::createMergeCommit(git_index* index,
+                                    const git::Branch::merge_options* opts) const {
     git_oid tree_oid, commit_oid;
-    git_tree *tree = nullptr;
-    git_signature *sign = nullptr;
-    git_annotated_commit *merge_commit = nullptr;
-    git_reference *merge_ref = nullptr;
-    git_reference *head_ref = nullptr;
+    git_tree* tree                     = nullptr;
+    git_signature* sign                = nullptr;
+    git_annotated_commit* merge_commit = nullptr;
+    git_reference* merge_ref           = nullptr;
+    git_reference* head_ref            = nullptr;
 
-    constexpr const char *MERGE_COMMIT_MSG = "Merge %s '%s'";
+    constexpr const char* MERGE_COMMIT_MSG = "Merge %s '%s'";
 
     auto parents = std::unique_ptr<git_commit*[]>(new git_commit*[opts->annotated_count + 1]);
 
-    const char *msg_target = nullptr;
-    size_t msglen = 0;
+    const char* msg_target = nullptr;
+    size_t msglen          = 0;
 
     int err = git_repository_head(&head_ref, _repo->_repo);
     checkError(err, "failed to get repo HEAD");
@@ -378,32 +373,37 @@ void git::Branch::createMergeCommit(git_index *index,
     checkError(git_signature_now(&sign, "Me", "me@example.com"), "failed to create signature");
 
     if (merge_ref != nullptr) {
-        checkError(git_branch_name(&msg_target, merge_ref), "failed to get branch name of merged ref");
+        checkError(git_branch_name(&msg_target, merge_ref),
+                   "failed to get branch name of merged ref");
     } else {
         msg_target = git_oid_tostr_s(git_annotated_commit_id(merge_commit));
     }
 
-    msglen = snprintf(nullptr, 0, MERGE_COMMIT_MSG, (merge_ref ? "branch" : "commit"), msg_target) + 1;
+    msglen =
+        snprintf(nullptr, 0, MERGE_COMMIT_MSG, (merge_ref ? "branch" : "commit"), msg_target) + 1;
     auto msg = std::unique_ptr<char[]>(new char[msglen]);
-    err = snprintf(msg.get(), msglen, MERGE_COMMIT_MSG, (merge_ref ? "branch" : "commit"), msg_target);
+    err      = snprintf(msg.get(), msglen, MERGE_COMMIT_MSG, (merge_ref ? "branch" : "commit"),
+                        msg_target);
     if (err < 0) {
         throw std::runtime_error("Failed to generate commit message");
     }
 
-    err = git_reference_peel(reinterpret_cast<git_object**>(&parents[0]), head_ref, GIT_OBJECT_COMMIT);
+    err = git_reference_peel(reinterpret_cast<git_object**>(&parents[0]), head_ref,
+                             GIT_OBJECT_COMMIT);
     checkError(err, "failed to peel head reference");
 
     for (size_t i = 0; i < opts->annotated_count; i++) {
-        checkError(git_commit_lookup(&parents[i + 1], _repo->_repo, git_annotated_commit_id(opts->annotated[i])),
+        checkError(git_commit_lookup(&parents[i + 1], _repo->_repo,
+                                     git_annotated_commit_id(opts->annotated[i])),
                    "failed to lookup commit");
     }
 
     checkError(git_index_write_tree(&tree_oid, index), "failed to write merged tree");
     checkError(git_tree_lookup(&tree, _repo->_repo, &tree_oid), "failed to lookup tree");
 
-    err = git_commit_create(&commit_oid, _repo->_repo, git_reference_name(head_ref),
-                            sign, sign, nullptr, msg.get(), tree,
-                            opts->annotated_count + 1, const_cast<const git_commit**>(parents.get()));
+    err = git_commit_create(&commit_oid, _repo->_repo, git_reference_name(head_ref), sign, sign,
+                            nullptr, msg.get(), tree, opts->annotated_count + 1,
+                            const_cast<const git_commit**>(parents.get()));
     checkError(err, "failed to create commit");
 
     git_tree_free(tree);
@@ -411,7 +411,6 @@ void git::Branch::createMergeCommit(git_index *index,
     git_reference_free(merge_ref);
     git_reference_free(head_ref);
 }
-
 
 void git::Branch::outputConflicts(git_index* index) {
     git_index_conflict_iterator* conflicts;
