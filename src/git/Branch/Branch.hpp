@@ -26,6 +26,7 @@ namespace git {
         [[nodiscard]] Commit *getLastCommit() const;
 
         static std::vector<std::unique_ptr<Branch>> getAllBranches(Repository *repo);
+        void merge() const;
 
         Repository *getRepository() const;
         void checkout() const;
@@ -38,6 +39,13 @@ namespace git {
         Branch(git_reference *branch, Repository *repo);
 
         static std::unique_ptr<Branch> create(git_reference *branch, Repository *repo);
+        void resolveHeads(merge_options* opts) const;
+        void performFastforward(const git_oid* target_oid, int isUnborn) const;
+        void createMergeCommit(git_index* index, const merge_options *opts) const;
+        static void outputConflicts(git_index* index) ;
+        static void checkError(int err, const std::string& msg) ;
+        int resolveRefish(git_annotated_commit **commit, const char *refish) const;
+
     };
 }  // namespace git
 
