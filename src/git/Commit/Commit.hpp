@@ -8,15 +8,11 @@
 #include <string>
 
 #include "git/Author/Author.hpp"
-#include "git/Repository/Repository.hpp"
+#include "git/Branch/Branch.hpp"
+#include "git/Object/Object.hpp"
 
 namespace git {
-    class Branch;
-    class Repository;
-
-    class Commit {
-        friend class Branch;
-
+    class Commit : public Object {
        public:
         Commit(const Commit &other)  = delete;
         Commit(const Commit &&other) = delete;
@@ -39,16 +35,23 @@ namespace git {
         [[nodiscard]] Author getAuthor() const;
         [[nodiscard]] std::string getMessage() const;
 
+        void amend(const Author &author, const std::string &msg) const;
+        void setHead() const;
+        Repository *getRepository() const;
+
        private:
         git_commit *_commit;
+        Repository *_repo;
 
         set _parents;
         set _children;
 
-        explicit Commit(git_commit *commit);
+        Commit(git_commit *commit, Repository *repo);
 
         static Commit *create(git_commit *commit, Repository *repo);
         static std::string getHash(const git_commit *commit);
+
+        friend class Branch;
     };
 }  // namespace git
 

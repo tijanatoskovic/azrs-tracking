@@ -6,6 +6,7 @@
 namespace git {
     class Author {
        public:
+        Author();
         Author(std::string name, std::string email);
 
         std::string getName() const;

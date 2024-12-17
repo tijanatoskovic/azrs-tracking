@@ -1,17 +1,15 @@
 #ifndef FILE_HPP
 #define FILE_HPP
 
-#include <git2/status.h>
-
 #include <filesystem>
 #include <string>
-#include <unordered_map>
 
 namespace git {
     class Repository;
+
     class File {
        public:
-        enum class Status { CURRENT, IGNORED, ADDED, MODIFIED };
+        enum class Status { CURRENT, IGNORED, ADDED, MODIFIED, DELETED };
 
         File(const std::string &path, Repository *repo);
 
@@ -30,6 +28,7 @@ namespace git {
             return 2;
         }
 
+       protected:
         std::filesystem::path _path;
         Repository *_repo;
     };

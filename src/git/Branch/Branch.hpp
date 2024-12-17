@@ -7,14 +7,11 @@
 #include <vector>
 
 #include "git/Commit/Commit.hpp"
+#include "git/Object/Object.hpp"
 #include "git/Repository/Repository.hpp"
 
 namespace git {
-    class Commit;
-    class Repository;
-    class Branch {
-        friend class Repository;
-
+    class Branch : public Object {
        public:
         Branch(const Branch &other);
         Branch(const Branch &other, Repository *repo);
@@ -29,26 +26,13 @@ namespace git {
         [[nodiscard]] Commit *getLastCommit() const;
 
         static std::vector<std::unique_ptr<Branch>> getAllBranches(Repository *repo);
-
-        [[nodiscard]] Repository *getRepository() const;
-        void checkout(const Branch *targetBranch) const;
-        [[nodiscard]] std::string getBranchName() const;
-        [[nodiscard]] git_reference* getBranchReference() const;
-
         void merge() const;
 
-        struct merge_options {
-            const char **heads;
-            size_t heads_count;
-
-            git_annotated_commit **annotated;
-            size_t annotated_count;
-
-            unsigned int no_commit : 1;
-        };
+        Repository *getRepository() const;
+        void checkout() const;
+        std::string getBranchName() const;
 
        private:
-        git_reference *_branch;
         Repository *_repo;
         Commit *_lastCommit;
 

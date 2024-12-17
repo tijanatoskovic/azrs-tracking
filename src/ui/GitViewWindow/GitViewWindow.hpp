@@ -3,6 +3,7 @@
 
 #include <QStandardItemModel>
 #include <filesystem>
+#include <thread>
 
 #include "git/Directory/Directory.hpp"
 #include "git/Repository/Repository.hpp"
@@ -20,15 +21,11 @@ class GitViewWindow : public QMainWindow {
 
    private slots:
     void backToMainWindow();
-    void setSystemTheme();
-    void setDarkTheme();
-    void setLightTheme();
     void createCommit();
-    void executeMerge();
-
+    void createNewBranch();
 
    private:
-    static void populateTree(QStandardItem *parentItem, const git::Directory &directory);
+    void populateTree(QStandardItem *parentItem, const git::Directory &directory);
     static QColor textBrush(git::File::Status status);
 
     Ui::GitViewWindow ui;
@@ -36,6 +33,8 @@ class GitViewWindow : public QMainWindow {
     QStandardItemModel _model;
     GitTreeScene _gitTreeScene;
     std::unique_ptr<MainWindow> _mainWindow;
+    std::unique_ptr<std::thread> _watcherThread;
+    std::vector<std::string> _deletedFiles;
 };
 
 #endif  // GITVIEWWINDOW_HPP

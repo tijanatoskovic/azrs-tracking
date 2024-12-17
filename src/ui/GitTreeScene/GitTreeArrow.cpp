@@ -6,30 +6,28 @@
 #include <QBrush>
 #include <QFontMetrics>
 #include <QGraphicsTextItem>
-#include <QPainter>
-#include <QPen>
-#include <QPolygonF>
+#include <QMessageBox>
 #include <cmath>
 
 namespace {
     constexpr int factor = 3;
 }
 
-
 void GitTreeArrow::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
-    // Kreiraj meni
     QMenu menu;
-    QAction *checkoutAction = menu.addAction("Checkout");
+    const QAction *checkoutAction = menu.addAction("Checkout");
 
-    // TODO:connect
-    //connect(checkoutAction, &QAction::triggered, this, &GitTreeArrow::checkout);
+    connect(checkoutAction, &QAction::triggered, this, &GitTreeArrow::checkout);
 
     menu.exec(event->screenPos());
 }
 
-//Slot koji poziva checkout na grani
-void GitTreeArrow::checkout() {
-    //TODO:implementiraj
+void GitTreeArrow::checkout() const {
+    try {
+        _branch->checkout();
+    } catch (const std::runtime_error &e) {
+        QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
+    }
 }
 
 void GitTreeArrow::updateArrowShape() {
@@ -76,4 +74,10 @@ GitTreeArrow::GitTreeArrow(git::Branch *branch, const int x, const int y, QGraph
     updateArrowShape();
 }
 
+void GitTreeArrow::setArrowColor() {
+    this->setBrush(Qt::blue);
+}
 
+git::Branch *GitTreeArrow::getBranch() const {
+    return _branch;
+}

@@ -1,15 +1,17 @@
 #ifndef GITTREENODE_HPP
 #define GITTREENODE_HPP
 
-#include <QGraphicsEllipseItem>
 #include <git/Commit/Commit.hpp>
-#include <QMenu>
-#include <QObject>
 
+#include "GitTreeScene.hpp"
 
-class GitTreeNode : public QGraphicsEllipseItem {
+class GitTreeScene;
+class GitTreeNode : public QObject, public QGraphicsEllipseItem {
+    Q_OBJECT
+
    public:
-    GitTreeNode(git::Commit *commit, int x, int y, QGraphicsItem *parent = nullptr);
+    GitTreeNode(git::Commit *commit, float x, float y, GitTreeScene *scene,
+                QGraphicsItem *parent = nullptr);
     GitTreeNode(const GitTreeNode &other);
     GitTreeNode(GitTreeNode &&other) noexcept;
 
@@ -19,21 +21,24 @@ class GitTreeNode : public QGraphicsEllipseItem {
     GitTreeNode &operator=(GitTreeNode &&other) = delete;
 
     git::Commit *getCommit() const;
-    int getX() const;
-    int getY() const;
+    float getX() const;
+    float getY() const;
 
-    void hoverEnterEvent(QGraphicsSceneHoverEvent *event);
-    void hoverLeaveEvent(QGraphicsSceneHoverEvent *event);
+    void hoverEnterEvent(QGraphicsSceneHoverEvent *event) override;
+    void hoverLeaveEvent(QGraphicsSceneHoverEvent *event) override;
     void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
+    void setHeadColor();
+    void resetHeadColor();
 
-    private slots:
-        void setHead();
-        void revert();
-
+   private slots:
+    void setHeadCallback();
+    void revert();
+    void amendCommit();
 
    private:
     git::Commit *_commit;
-    int _x = 0, _y = 0;
+    GitTreeScene *_scene;
+    float _x = 0, _y = 0;
 };
 
 #endif  // GITTREENODE_HPP

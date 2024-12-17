@@ -2,6 +2,7 @@
 
 #include <QPainter>
 #include <iostream>
+#include <ranges>
 #include <set>
 
 namespace {
@@ -13,6 +14,9 @@ namespace {
 GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
     : QGraphicsScene(parent), _repo(repo) {
     auto *initCommit = _repo->getInitialCommit();
+    if (!initCommit) {
+        return;
+    }
     _queue.insert(initCommit);
     _nodeX[initCommit->getHash()] = 0;
     _nodeY[initCommit->getHash()] = 0;
@@ -34,8 +38,12 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
 
         bool fstChild = true;
         auto children = currNode->getChildren();
-        for (auto childIt = children.rbegin(); childIt != children.rend(); childIt++) {
-            auto child       = *childIt;
+
+        if (children.empty()) {
+            _returnedX.insert(_nodeX[currHash]);
+        }
+
+        for (auto child : std::ranges::reverse_view(children)) {
             auto childHash   = child->getHash();
             const int childX = nextX(currNode, fstChild);
 
@@ -53,26 +61,44 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
         }
 
         _nodes.push_back(std::make_unique<GitTreeNode>(currNode, calcx(_nodeX[currHash]),
-                                                       calcy(_nodeY[currHash])));
+                                                       calcy(_nodeY[currHash]), this));
     }
 
     for (const auto &line : _lines) {
         addItem(line.get());
     }
 
-    for (const auto &node : _nodes) {
-        addItem(node.get());
-    }
-
     for (const auto &branch : _repo->getBranches()) {
         auto lastCommitHash = branch->getLastCommit()->getHash();
         int x               = _nodeX[lastCommitHash];
         int y               = _nodeY[lastCommitHash];
-        //_labels.emplace_back(branch.get(), x, y);
+
         _labels.push_back(std::make_unique<GitTreeArrow>(branch.get(), calcx(x), calcy(y)));
     }
+
+    const git::Branch *activeBranch = _repo->findCurrentBranch();
     for (const auto &label : _labels) {
+        git::Branch *tmp = label->getBranch();
+        if (activeBranch != nullptr && (activeBranch == tmp)) {
+            _activeBranch = label.get();
+        }
         addItem(label.get());
+    }
+    if (_activeBranch != nullptr) {
+        _activeBranch->setArrowColor();
+    }
+
+    const git::Commit *head = _repo->findCurrentHead();
+    for (const auto &node : _nodes) {
+        const git::Commit *tmp = node->getCommit();
+        if (head->getHash() == tmp->getHash()) {
+            _head = node.get();
+        }
+
+        addItem(node.get());
+    }
+    if (_activeBranch == nullptr) {
+        _head->setHeadColor();
     }
 }
 
@@ -100,4 +126,10 @@ int GitTreeScene::nextX(const git::Commit *parent, const bool fstChild) {
     auto currXIterator = _returnedX.begin();
     _returnedX.erase(currXIterator);
     return *currXIterator;
+}
+
+void GitTreeScene::updateHead(GitTreeNode *node) {
+    _head->resetHeadColor();
+    _head = node;
+    _head->setHeadColor();
 }

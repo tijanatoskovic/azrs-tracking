@@ -1,8 +1,9 @@
 #ifndef REPOSITORY_HPP
 #define REPOSITORY_HPP
 
-#include <git2.h>
+#include <uv.h>
 
+#include <functional>
 #include <map>
 #include <string>
 #include <vector>
@@ -10,12 +11,12 @@
 #include "git/Branch/Branch.hpp"
 #include "git/Commit/Commit.hpp"
 #include "git/Directory/Directory.hpp"
+#include "git/Object/Object.hpp"
 
 namespace git {
-    class Commit;
-    class Branch;
-    class File;
-    class Repository {
+    class Repository : public Object {
+        using FileCallback = std::function<void(const std::string &filename)>;
+
        public:
         explicit Repository(const std::string &path);
         Repository(const Repository &other) = delete;
@@ -32,23 +33,41 @@ namespace git {
         void addBranch(const std::string &branchName);
         const Directory &getDirectory() const;
         const std::vector<std::unique_ptr<Branch>> &getBranches() const;
+        const Author &getAuthor() const;
         Commit *getInitialCommit() const;
         [[nodiscard]] std::map<std::string, File::Status> getFileStatus() const;
+        void updateFileStatus();
+        std::vector<std::string> getDeletedFiles();
 
-        friend class Branch;
+        [[nodiscard]] std::map<std::string, std::unique_ptr<Commit>> &getCommits();
+
+        Commit *findCommitByOid(const std::string &oid) const;
+        Commit *findCurrentHead() const;
+        Branch *findCurrentBranch() const;
+
+        void stashPush() const;
+        void stashPop() const;
+
+        void push() const;
+
+        void addFileCallback(const FileCallback &callback);
+        void loop();
+        void stop();
+        void updateFiles();
 
        private:
-        void updateFileStatus();
-
-        git_repository *_repo;
         Directory _dir;
         std::vector<std::unique_ptr<Branch>> _branches;
         Commit *_initialCommit;
         std::map<std::string, std::unique_ptr<Commit>> _allCommits;
         std::map<std::string, File::Status> _statuses;
+        Author _author;
+        std::vector<FileCallback> _fileCallbacks;
+        std::vector<std::string> _deletedFiles;
 
-        friend class Commit;
-        friend class File;
+        uv_fs_event_t *_uvEvent;
+
+        void handle(const std::string &filename);
     };
 }  // namespace git
 
