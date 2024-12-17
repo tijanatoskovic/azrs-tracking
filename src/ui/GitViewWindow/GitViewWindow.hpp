@@ -23,6 +23,7 @@ class GitViewWindow : public QMainWindow {
     void backToMainWindow();
     void createCommit();
     void createNewBranch();
+    void repoSettings();
 
    private:
     void populateTree(QStandardItem *parentItem, const git::Directory &directory);

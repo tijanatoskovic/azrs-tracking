@@ -10,6 +10,7 @@
 #include "ui/palette.hpp"
 #include "ui_BranchDialog.h"
 #include "ui_CommitDialog.h"
+#include "ui_SettingsDialog.h"
 
 GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     : QMainWindow(parent),
@@ -62,6 +63,7 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     connect(ui.actionSystem, &QAction::triggered, [] { palette::set("system"); });
     connect(ui.actionDark, &QAction::triggered, [] { palette::set("dark"); });
     connect(ui.actionLight, &QAction::triggered, [] { palette::set("light"); });
+    connect(ui.actionSettings, &QAction::triggered, this, &GitViewWindow::repoSettings);
 
     connect(ui.commitButton, &QPushButton::clicked, this, &GitViewWindow::createCommit);
     connect(ui.branchButton, &QPushButton::clicked, this, &GitViewWindow::createNewBranch);
@@ -165,5 +167,34 @@ void GitViewWindow::createNewBranch() {
         _repo.addBranch(branchName);
     } catch (const std::runtime_error &e) {
         QMessageBox::critical(this, tr("Error"), tr(e.what()));
+    }
+}
+
+void GitViewWindow::repoSettings() {
+    QDialog settingsDialog = QDialog(this);
+    Ui::SettingsDialog dialogUi;
+
+    dialogUi.setupUi(&settingsDialog);
+
+    dialogUi.leUsername->setText(QString::fromStdString(_repo.getAuthor().getName()));
+    dialogUi.leEmail->setText(QString::fromStdString(_repo.getAuthor().getEmail()));
+    // TODO: dodati da se u leUrl ispisuje trenutni URL
+
+    settingsDialog.exec();
+    bool ok = settingsDialog.result() == QDialog::Accepted;
+
+    if (!ok) {
+        return;
+    }
+
+    try {
+        std::string username = dialogUi.leUsername->text().toStdString();
+        std::string email = dialogUi.leEmail->text().toStdString();
+        std::string url = dialogUi.leUrl->text().toStdString();
+
+        // TODO: dodati poziv funkcije sa git dela
+
+    } catch (const std::runtime_error &e) {
+        QMessageBox::critical(this, tr("Error"), tr(e.what()));  // TODO: popravi text wrapping
     }
 }
