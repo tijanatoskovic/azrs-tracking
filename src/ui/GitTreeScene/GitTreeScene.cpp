@@ -68,6 +68,26 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
         addItem(line.get());
     }
 
+    for (const auto &branch : _repo->getBranches()) {
+        auto lastCommitHash = branch->getLastCommit()->getHash();
+        int x               = _nodeX[lastCommitHash];
+        int y               = _nodeY[lastCommitHash];
+
+        _labels.push_back(std::make_unique<GitTreeArrow>(branch.get(), calcx(x), calcy(y)));
+    }
+
+    const git::Branch *activeBranch = _repo->findCurrentBranch();
+    for (const auto &label : _labels) {
+        git::Branch *tmp = label->getBranch();
+        if (activeBranch != nullptr && (activeBranch == tmp)) {
+            _activeBranch = label.get();
+        }
+        addItem(label.get());
+    }
+    if (_activeBranch != nullptr) {
+        _activeBranch->setArrowColor();
+    }
+
     const git::Commit *head = _repo->findCurrentHead();
     for (const auto &node : _nodes) {
         const git::Commit *tmp = node->getCommit();
@@ -77,18 +97,8 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
 
         addItem(node.get());
     }
-    _head->setHeadColor();
-
-    for (const auto &branch : _repo->getBranches()) {
-        auto lastCommitHash = branch->getLastCommit()->getHash();
-        int x               = _nodeX[lastCommitHash];
-        int y               = _nodeY[lastCommitHash];
-
-        _labels.push_back(std::make_unique<GitTreeArrow>(branch.get(), calcx(x), calcy(y)));
-    }
-
-    for (const auto &label : _labels) {
-        addItem(label.get());
+    if (_activeBranch == nullptr) {
+        _head->setHeadColor();
     }
 }
 

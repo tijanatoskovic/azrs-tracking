@@ -21,6 +21,6 @@ target_sources(GitMosaic PRIVATE
         GitTreeScene/GitTreeLine.hpp
         GitTreeScene/GitTreeArrow.cpp
         GitTreeScene/GitTreeArrow.hpp
-
+        GitTreeScene/AmendDialog.ui
         GitTreeScene/RevertDialog.ui
 )

@@ -11,11 +11,13 @@ target_link_libraries(GitMosaic PRIVATE
         Qt6::Widgets
         ${LIBGIT2_LIBRARIES}
         ${LIBSSH2_LIBRARIES}
+        ${LIBUV_LIBRARIES}
 )
 
 target_include_directories(GitMosaic PRIVATE
         ${LIBGIT2_INCLUDE_DIRS}
         ${LIBSSH2_INCLUDE_DIRS}
+        ${LIBUV_INCLUDE_DIRS}
         ${CMAKE_CURRENT_SOURCE_DIR}
 )
 

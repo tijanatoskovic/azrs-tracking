@@ -7,7 +7,7 @@
 #include "git/git.hpp"
 
 git::Repository::Repository(const std::string &path)
-    : _dir(path, this), _initialCommit(nullptr), _author() {
+    : _dir(path, this), _initialCommit(nullptr), _author(), _uvEvent(nullptr) {
     Deferer defer;
     check(git_repository_open(&_repo, path.c_str()), "Failed to open a repository");
 
@@ -40,7 +40,8 @@ git::Repository::Repository(Repository &&other) noexcept
       _branches(std::move(other._branches)),
       _initialCommit(other._initialCommit),
       _allCommits(std::move(other._allCommits)),
-      _author(std::move(other._author)) {
+      _author(std::move(other._author)),
+      _uvEvent(other._uvEvent) {
     _repo = other._repo;
 }
 
@@ -179,35 +180,154 @@ void git::Repository::updateFileStatus() {
     const size_t count = git_status_list_entrycount(statusList);
     for (size_t i = 0; i < count; ++i) {
         if (const git_status_entry *entry = git_status_byindex(statusList, i)) {
-            const char *path = entry->head_to_index ? entry->head_to_index->new_file.path
-                                                    : entry->index_to_workdir->new_file.path;
-            auto canonical   = std::filesystem::canonical(getDirectory().getPath() + "/" + path);
+            const char *path      = entry->head_to_index ? entry->head_to_index->new_file.path
+                                                         : entry->index_to_workdir->new_file.path;
             const unsigned status = entry->status;
 
             constexpr unsigned ADDED = GIT_STATUS_INDEX_NEW | GIT_STATUS_INDEX_MODIFIED |
-                                       GIT_STATUS_INDEX_DELETED | GIT_STATUS_INDEX_RENAMED |
-                                       GIT_STATUS_INDEX_TYPECHANGE;
+                                       GIT_STATUS_INDEX_RENAMED | GIT_STATUS_INDEX_TYPECHANGE;
 
             constexpr unsigned MODIFIED = GIT_STATUS_WT_NEW | GIT_STATUS_WT_MODIFIED |
-                                          GIT_STATUS_WT_DELETED | GIT_STATUS_WT_TYPECHANGE |
-                                          GIT_STATUS_WT_RENAMED | GIT_STATUS_WT_UNREADABLE |
-                                          GIT_STATUS_CONFLICTED;
+                                          GIT_STATUS_WT_TYPECHANGE | GIT_STATUS_WT_RENAMED |
+                                          GIT_STATUS_WT_UNREADABLE | GIT_STATUS_CONFLICTED;
 
-            if (status & MODIFIED) {
-                _statuses[canonical] = File::Status::MODIFIED;
-            } else if (status & ADDED) {
-                _statuses[canonical] = File::Status::ADDED;
-            } else if (status & GIT_STATUS_IGNORED) {
-                _statuses[canonical] = File::Status::IGNORED;
-            } else {
-                _statuses[canonical] = File::Status::CURRENT;
+            constexpr unsigned DELETED = GIT_STATUS_INDEX_DELETED | GIT_STATUS_WT_DELETED;
+
+            try {
+                auto canonical = std::filesystem::canonical(getDirectory().getPath() + "/" + path);
+
+                if (status & MODIFIED) {
+                    _statuses[canonical] = File::Status::MODIFIED;
+                } else if (status & ADDED) {
+                    _statuses[canonical] = File::Status::ADDED;
+                } else if (status & GIT_STATUS_IGNORED) {
+                    _statuses[canonical] = File::Status::IGNORED;
+                } else {
+                    _statuses[canonical] = File::Status::CURRENT;
+                }
+            } catch (const std::filesystem::filesystem_error &) {
+                if (status & DELETED) {
+                    _deletedFiles.emplace_back(path);
+                } else {
+                    throw std::runtime_error("Failed to determine file status");
+                }
             }
         }
     }
 }
 
+std::vector<std::string> git::Repository::getDeletedFiles() {
+    return _deletedFiles;
+}
+
 std::map<std::string, std::unique_ptr<git::Commit>> &git::Repository::getCommits() {
     return _allCommits;
+}
+
+void git::Repository::stashPop() const {
+    if (git_stash_pop(_repo, 0, nullptr)) {
+        throw std::runtime_error("Failed to pop stash");
+    }
+    std::cout << "Stashed pop" << std::endl;
+}
+
+int cred_acquire_cb(git_credential **out, const char *, const char *, unsigned int allowed_types,
+                    void *) {
+    // TODO: ovo ne sme hardcodirano...
+    const char *username = "...";
+    const char *password = "...";
+
+    if (allowed_types & GIT_CREDENTIAL_USERPASS_PLAINTEXT) {
+        return git_credential_userpass_plaintext_new(out, username, password);
+    }
+
+    return GIT_PASSTHROUGH;
+}
+
+void git::Repository::push() const {
+    git_push_options options;
+    git_remote_callbacks callbacks;
+    git_remote *remote  = nullptr;
+    std::string refspec = "refs/heads/";
+
+    std::string currentBranch = findCurrentBranch()->getBranchName();
+
+    refspec += currentBranch;
+
+    const char *refspecArray[] = {refspec.c_str()};
+    git_strarray refspecs      = {const_cast<char **>(refspecArray), 1};
+
+    git_strarray remotes;
+    if (git_remote_list(&remotes, _repo) != 0) {
+        throw std::runtime_error("Failed to list remotes");
+    }
+
+    const char *remoteName = remotes.count > 0 ? remotes.strings[0] : nullptr;
+
+    if (remoteName == nullptr) {
+        throw std::runtime_error("No remotes found in the repository");
+    }
+
+    if (git_remote_lookup(&remote, _repo, remoteName) != 0) {
+        throw std::runtime_error("Failed to get remote handle");
+    }
+
+    git_strarray_free(&remotes);
+
+    if (git_remote_init_callbacks(&callbacks, GIT_REMOTE_CALLBACKS_VERSION) != 0) {
+        throw std::runtime_error("Failed to initialize callbacks");
+    }
+    callbacks.credentials = cred_acquire_cb;
+
+    if (git_push_options_init(&options, GIT_PUSH_OPTIONS_VERSION) != GIT_OK) {
+        throw std::runtime_error("Failed to initialize push options");
+    }
+    options.callbacks = callbacks;
+
+    if (git_remote_push(remote, &refspecs, &options) != 0) {
+        throw std::runtime_error("Failed to push refspec");
+    }
+
+    git_remote_free(remote);
+}
+
+void git::Repository::stashPush() const {
+    git_oid stashId;
+
+    std::vector<std::string> modifiedFiles;
+    for (const auto &file : _statuses) {
+        if (file.second == File::Status::MODIFIED) {
+            std::filesystem::path fullPath(file.first);
+            std::string fileName = fullPath.filename().string();
+
+            modifiedFiles.push_back(fileName);
+        }
+    }
+
+    std::string currentBranch;
+    git_reference *head = nullptr;
+    if (git_repository_head(&head, _repo) == 0) {
+        currentBranch = git_reference_shorthand(head);
+        git_reference_free(head);
+    }
+
+    std::string stashMessage = "WIP on " + currentBranch + ": ";
+    for (const auto &file : modifiedFiles) {
+        stashMessage += file + " ";
+    }
+
+    git_signature *signature = nullptr;
+    if (git_signature_now(&signature, "Your Name", "your.email@example.com") != 0) {
+        throw std::runtime_error("Failed to create signature");
+    }
+
+    if (git_stash_save(&stashId, _repo, signature, stashMessage.c_str(), GIT_STASH_DEFAULT) != 0) {
+        const git_error *err = git_error_last();
+        throw std::runtime_error("Error stashing changes: " +
+                                 std::string(err ? err->message : "Unknown error"));
+    }
+
+    std::cout << "Saved working directory and index state: " << stashMessage << std::endl;
 }
 
 std::map<std::string, git::File::Status> git::Repository::getFileStatus() const {
@@ -224,50 +344,95 @@ git::Commit *git::Repository::findCommitByOid(const std::string &oid) const {
 
 git::Commit *git::Repository::findCurrentHead() const {
     if (_repo == nullptr) {
-        std::cerr << "Repository is null" << std::endl;
-        return nullptr;
+        throw std::runtime_error("Repository is null");
     }
+
+    Deferer defer;
 
     git_reference *headRef = nullptr;
-    if (git_repository_head(&headRef, _repo) != 0) {
-        const git_error *error = git_error_last();
-        std::cerr << "Failed to get repository HEAD: " << (error ? error->message : "Unknown error")
-                  << std::endl;
-        return nullptr;
-    }
+    check(git_repository_head(&headRef, _repo), "Failed to retrieve repository HEAD");
+    defer([&headRef]() { git_reference_free(headRef); });
 
     git_object *headObj = nullptr;
-    if (git_reference_peel(&headObj, headRef, GIT_OBJECT_COMMIT) != 0) {
-        const git_error *error = git_error_last();
-        std::cerr << "Failed to peel HEAD reference: " << (error ? error->message : "Unknown error")
-                  << std::endl;
-        git_reference_free(headRef);
-        return nullptr;
-    }
+    check(git_reference_peel(&headObj, headRef, GIT_OBJECT_COMMIT),
+          "Failed to peel HEAD reference");
+    defer([&headObj]() { git_object_free(headObj); });
 
     Commit *currentHead = nullptr;
 
     if (git_reference_is_branch(headRef)) {
         git_commit *commit = nullptr;
-        if (git_reference_peel(reinterpret_cast<git_object **>(&commit), headRef,
-                               GIT_OBJECT_COMMIT) != 0) {
-            const git_error *error = git_error_last();
-            std::cerr << "Failed to get commit from branch: "
-                      << (error ? error->message : "Unknown error") << std::endl;
-        } else {
-            const git_oid *oid = git_commit_id(commit);
-            char oid_str[GIT_OID_HEXSZ + 1];
-            git_oid_tostr(oid_str, sizeof(oid_str), oid);
-            currentHead = findCommitByOid(std::string(oid_str));
-            git_commit_free(commit);
-        }
+        check(git_reference_peel(reinterpret_cast<git_object **>(&commit), headRef,
+                                 GIT_OBJECT_COMMIT),
+              "Failed to get commit from branch");
+        defer([&commit]() { git_commit_free(commit); });
+
+        const git_oid *oid = git_commit_id(commit);
+        char oid_str[GIT_OID_HEXSZ + 1];
+        git_oid_tostr(oid_str, sizeof(oid_str), oid);
+        currentHead = findCommitByOid(std::string(oid_str));
     } else {
         const git_oid *oid = git_object_id(headObj);
         currentHead        = findCommitByOid(std::string(git_oid_tostr_s(oid)));
     }
 
-    git_object_free(headObj);
-    git_reference_free(headRef);
-
     return currentHead;
+}
+
+git::Branch *git::Repository::findCurrentBranch() const {
+    git::Commit *head = findCurrentHead();
+    for (const auto &branch : _branches) {
+        if (branch->getLastCommit()->getHash() == head->getHash()) {
+            return branch.get();
+        }
+    }
+    return nullptr;
+}
+
+void git::Repository::addFileCallback(const FileCallback &callback) {
+    _fileCallbacks.push_back(callback);
+}
+
+void git::Repository::handle(const std::string &filename) {
+    for (auto &callback : _fileCallbacks) {
+        callback(filename);
+    }
+}
+
+void git::Repository::loop() {
+    const auto loop = uv_default_loop();
+
+    if (_uvEvent != nullptr) {
+        throw std::runtime_error("Loop already running");
+    }
+
+    _uvEvent       = new uv_fs_event_t;
+    _uvEvent->data = this;
+    uv_fs_event_init(loop, _uvEvent);
+    uv_fs_event_start(
+        _uvEvent,
+        [](uv_fs_event_t *handle, const char *filename, const int events, const int status) {
+            const auto repo = static_cast<Repository *>(handle->data);
+            repo->handle(filename);
+        },
+        _dir.getPath().c_str(), UV_FS_EVENT_RECURSIVE);
+
+    if (uv_run(loop, UV_RUN_DEFAULT) != 0) {
+        throw std::runtime_error("Error running loop");
+    }
+}
+
+void git::Repository::stop() {
+    if (_uvEvent == nullptr) {
+        return;
+    }
+
+    uv_fs_event_stop(_uvEvent);
+    delete _uvEvent;
+    _uvEvent = nullptr;
+}
+
+void git::Repository::updateFiles() {
+    _dir = Directory(_dir.getPath(), this);
+    updateFileStatus();
 }

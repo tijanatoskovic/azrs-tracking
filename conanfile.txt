@@ -1,0 +1,10 @@
+[requires]
+libgit2/1.8.4
+libuv/1.49.2
+
+[generators]
+CMakeDeps
+CMakeToolchain
+
+[options]
+qt/*:qttools=True

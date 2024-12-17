@@ -27,10 +27,22 @@ namespace git {
 
         static std::vector<std::unique_ptr<Branch>> getAllBranches(Repository *repo);
         static bool isMerged(const std::string& branch1, const std::string& branch2, Repository *repo);
+        void merge() const;
+
+        struct merge_options {
+            const char **heads;
+            size_t heads_count;
+
+            git_annotated_commit **annotated;
+            size_t annotated_count;
+
+            unsigned int no_commit : 1;
+        };
 
         Repository *getRepository() const;
         void checkout() const;
         std::string getBranchName() const;
+        git_reference *getBranchReference() const;
 
        private:
         Repository *_repo;
@@ -39,6 +51,12 @@ namespace git {
         Branch(git_reference *branch, Repository *repo);
 
         static std::unique_ptr<Branch> create(git_reference *branch, Repository *repo);
+        void resolveHeads(merge_options *opts) const;
+        void performFastforward(const git_oid *target_oid, int isUnborn) const;
+        void createMergeCommit(git_index *index, const merge_options *opts) const;
+        static void outputConflicts(git_index *index);
+        static void checkError(int err, const std::string &msg);
+        int resolveRefish(git_annotated_commit **commit, const char *refish) const;
     };
 }  // namespace git
 

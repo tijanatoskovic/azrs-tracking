@@ -73,3 +73,11 @@ GitTreeArrow::GitTreeArrow(git::Branch *branch, const int x, const int y, QGraph
 
     updateArrowShape();
 }
+
+void GitTreeArrow::setArrowColor() {
+    this->setBrush(Qt::blue);
+}
+
+git::Branch *GitTreeArrow::getBranch() const {
+    return _branch;
+}
