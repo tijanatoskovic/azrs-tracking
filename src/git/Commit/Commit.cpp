@@ -154,7 +154,41 @@ void git::Commit::setHead() const {
     check(git_repository_head(&new_head, _repo->_repo), "Could not verify new HEAD");
     defer([&new_head] { git_reference_free(new_head); });
 }
+std::string git::Commit::getBranch() const {
+    Deferer defer;
+    git_reference *branch = nullptr;
+    const char *foundBranch = nullptr;
+    git_commit *branchCommit = nullptr;
+    git_branch_iterator *iter = nullptr;
+    bool found = false;
+    git_branch_t branchType = GIT_BRANCH_LOCAL;
 
+    check(git_branch_iterator_new(&iter, _repo->_repo, GIT_BRANCH_LOCAL), "Failed to create branch iterator");
+    defer([&iter]() { git_branch_iterator_free(iter); });
+
+    while (git_branch_next(&branch, &branchType, iter) == 0) {
+        check(git_commit_lookup(&branchCommit, _repo->_repo, git_reference_target(branch)), "Failed to lookup commit for branch");
+        while (branchCommit != nullptr) {
+            if (git_commit_id(branchCommit) == git_commit_id(_commit)) {
+                found = true;
+                break;
+            }
+            git_commit *parentCommit = nullptr;
+            if (git_commit_parent(&parentCommit, branchCommit, 0) == 0) {
+                branchCommit = parentCommit;
+            } else {
+                break;
+            }
+        }
+        if (found) {
+            foundBranch = git_reference_name(branch);
+            break;
+        }
+    }
+    defer([&branchCommit] () { git_commit_free(branchCommit); });
+    defer([&branch]() { git_reference_free(branch);});
+    return {foundBranch};
+}
 void git::Commit::revert(const Author &author) const {
     Deferer defer;
     git_oid treeOid;
@@ -176,14 +210,14 @@ void git::Commit::revert(const Author &author) const {
 
     check(git_repository_index(&index, _repo->_repo), "Failed to retrieve the index of the repository.");
     defer([&index]() { git_index_free(index); });
+    // if headCommit and revertCommit aren't on the same branch but share a merge commit (their branches are merged) its ok not to checkout to the branch where commit for revert is.
+    // if however branch isn't merged to the currently active branch then the checkout is needed.
 
-    git_oid mergeBaseOid;
-    const git_oid* headCommitOid = git_commit_id(headCommit);
-    const git_oid* revertCommitOid = git_commit_id(revertCommit);
-    check(git_merge_base(&mergeBaseOid, _repo->_repo, headCommitOid, revertCommitOid), "Failed to find merge base");
+    std::string revertBranchName = getBranch();
+    std::string activeBranchName = git_reference_name(head);
 
-    if (git_oid_cmp(&mergeBaseOid, revertCommitOid) != 0) {
-        throw std::runtime_error("Error: The commit to revert is not on the currently active branch. Please checkout the branch containing the commit first.");
+    if (!Branch::isMerged(activeBranchName, revertBranchName, _repo)) {
+        throw std::runtime_error("Error: The commit to revert is on the branch that isn't merged with the currently active branch. Please checkout the branch containing the commit first.");
     }
 
     unsigned int parentCount = git_commit_parentcount(revertCommit);
@@ -203,6 +237,7 @@ void git::Commit::revert(const Author &author) const {
     for (size_t i = 0; i < entryCount; ++i) {
         const git_index_entry *entry = git_index_get_byindex(revertIndex, i);
         check(git_index_add(index, entry), "Failed to add entry to repository index");
+        check(git_index_has_conflicts(index), "Conflict detected. Could not perform revert.");
     }
 
     check(git_index_write(index), "Failed to write repository index");
