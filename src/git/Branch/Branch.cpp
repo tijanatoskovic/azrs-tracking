@@ -183,7 +183,7 @@ static void optsAddRefish(git::Branch::merge_options* opts, const char* refish) 
     opts->heads[opts->heads_count - 1] = refish;
 }
 
-void git::Branch::merge() const {
+void git::Branch::merge(std::string mergingBranch) const {
     merge_options opts;
 
     mergeOptsInit(&opts);
@@ -194,7 +194,7 @@ void git::Branch::merge() const {
     }
 
     // TODO: Napomena za UI tim, ovde treba da se ubaci
-    optsAddRefish(&opts, "dev");
+    optsAddRefish(&opts, mergingBranch.c_str());
     // ukoliko mergujemo dev sa main
 
     resolveHeads(&opts);

@@ -120,7 +120,11 @@ void GitTreeArrow::contextMenuDragAndDrop(const GitTreeArrow* otherArrow, const 
 }
 
 void GitTreeArrow::merge() const {
-
+    try {
+        _branch->merge(_text.toStdString());
+    } catch (const std::runtime_error &e) {
+        QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
+    }
 }
 void GitTreeArrow::rebase() const {
 

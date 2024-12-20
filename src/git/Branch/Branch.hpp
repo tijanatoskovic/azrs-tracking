@@ -26,7 +26,7 @@ namespace git {
         [[nodiscard]] Commit *getLastCommit() const;
 
         static std::vector<std::unique_ptr<Branch>> getAllBranches(Repository *repo);
-        void merge() const;
+        void merge(std::string mergingBranch) const;
 
         struct merge_options {
             const char **heads;
