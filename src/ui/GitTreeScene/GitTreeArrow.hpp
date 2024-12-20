@@ -22,6 +22,8 @@ class GitTreeArrow : public QObject, public QGraphicsPolygonItem {
     void contextMenuDragAndDrop(const GitTreeArrow* otherArrow, const QPointF& pos);
     QPainterPath shape() const ;
     bool checkCollision(const GitTreeArrow* otherArrow) const;
+    void storeInitialPosition();
+    void restorePosition();
 
    private slots:
     void checkout() const;
@@ -33,6 +35,7 @@ class GitTreeArrow : public QObject, public QGraphicsPolygonItem {
     QString _text;
     git::Branch *_branch;
     int _x = 0, _y = 0;
+    QPointF _initialPos;
 };
 
 #endif  // GITTREEARROW_HPP

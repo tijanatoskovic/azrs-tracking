@@ -105,18 +105,18 @@ bool GitTreeArrow::checkCollision(const GitTreeArrow* otherArrow) const {
 
 void GitTreeArrow::contextMenuDragAndDrop(const GitTreeArrow* otherArrow, const QPointF& pos) {
     QMenu menu;
-    QAction* mergeAction = menu.addAction("merge");
-    QAction* rebaseAction = menu.addAction("rebase");
+    QAction* mergeAction = menu.addAction("Merge " + _text+  " into " + otherArrow->_text);
+    QAction* rebaseAction = menu.addAction("Rebase " + _text + " onto " + otherArrow->_text);
     QAction* cancelAction = menu.addAction("cancel");
 
 
     connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::merge);
-    connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::rebase);
+    connect(rebaseAction, &QAction::triggered, this, &GitTreeArrow::rebase);
     connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::cancel);
 
-
-
     menu.exec(QCursor::pos());
+
+    restorePosition();
 }
 
 void GitTreeArrow::merge() const {
@@ -128,4 +128,12 @@ void GitTreeArrow::rebase() const {
 
 void GitTreeArrow::cancel() const {
 
+}
+
+void GitTreeArrow::storeInitialPosition() {
+    _initialPos = pos();
+}
+
+void GitTreeArrow::restorePosition() {
+    setPos(_initialPos);
 }
