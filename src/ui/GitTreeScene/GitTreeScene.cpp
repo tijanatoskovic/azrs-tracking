@@ -1,5 +1,6 @@
 #include "GitTreeScene.hpp"
 
+#include <QGraphicsSceneContextMenuEvent>
 #include <QPainter>
 #include <iostream>
 #include <ranges>
@@ -132,4 +133,42 @@ void GitTreeScene::updateHead(GitTreeNode *node) {
     _head->resetHeadColor();
     _head = node;
     _head->setHeadColor();
+}
+
+void GitTreeScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *event) {
+    QGraphicsItem *item = itemAt(event->scenePos(), QTransform());
+
+    if (item) {
+        // ako je item tekst uzimamo njegovog roditelja
+        if (auto *textItem = dynamic_cast<QGraphicsTextItem *>(item)) {
+            item = textItem->parentItem();
+        }
+
+        if (auto *arrow = dynamic_cast<GitTreeArrow *>(item)) {
+            for (const auto &otherLabel : _labels) {
+                auto *otherArrow = otherLabel.get();
+                if (arrow != otherArrow) {
+                    if (arrow->checkCollision(otherArrow)) {
+                        arrow->contextMenuDragAndDrop(otherArrow, event->scenePos());
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    QGraphicsScene::mouseReleaseEvent(event);
+}
+
+void GitTreeScene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
+    QGraphicsItem *item = itemAt(event->scenePos(), QTransform());
+
+    // ako nismo kliknuli na labelu ili njen tekst vracamo sve labele na mesto
+    if (!item || (dynamic_cast<QGraphicsTextItem *>(item) && !item->parentItem())) {
+        for (const auto &label : _labels) {
+            label->restorePosition();
+        }
+    }
+
+    QGraphicsScene::mousePressEvent(event);
 }

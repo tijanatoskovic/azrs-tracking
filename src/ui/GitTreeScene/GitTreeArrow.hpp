@@ -12,18 +12,28 @@ class GitTreeArrow : public QObject, public QGraphicsPolygonItem {
 
    public:
     GitTreeArrow(git::Branch *branch, int x, int y, QGraphicsItem *parent = nullptr);
-    void updateArrowShape();
     void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
     git::Branch *getBranch() const;
     void setArrowColor();
+    void contextMenuDragAndDrop(const GitTreeArrow *otherArrow, const QPointF &pos);
+    bool checkCollision(const GitTreeArrow *otherArrow) const;
+    void restorePosition();
 
    private slots:
     void checkout() const;
+    void merge() const;
+    void rebase() const;
+    void cancel() const;
 
    private:
     QString _text;
     git::Branch *_branch;
     int _x = 0, _y = 0;
+    QPointF _initialPos;
+    void storeInitialPosition();
+    void mousePressEvent(QGraphicsSceneMouseEvent *event);
+    QPainterPath shape() const;
+    void updateArrowShape();
 };
 
 #endif  // GITTREEARROW_HPP

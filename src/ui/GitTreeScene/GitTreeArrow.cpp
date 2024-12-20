@@ -7,6 +7,7 @@
 #include <QFontMetrics>
 #include <QGraphicsTextItem>
 #include <QMessageBox>
+#include <QPainterPath>
 #include <cmath>
 
 namespace {
@@ -68,7 +69,8 @@ GitTreeArrow::GitTreeArrow(git::Branch *branch, const int x, const int y, QGraph
       _x(x),
       _y(y) {
     setBrush(Qt::red);
-
+    setFlag(QGraphicsPolygonItem::ItemIsMovable);
+    setFlag(QGraphicsPolygonItem::ItemIsSelectable);
     new QGraphicsTextItem(_text, this);
 
     updateArrowShape();
@@ -80,4 +82,61 @@ void GitTreeArrow::setArrowColor() {
 
 git::Branch *GitTreeArrow::getBranch() const {
     return _branch;
+}
+
+QPainterPath GitTreeArrow::shape() const {
+    QPainterPath path;
+    path.addPolygon(polygon());
+    return path;
+}
+
+bool GitTreeArrow::checkCollision(const GitTreeArrow *otherArrow) const {
+    if (!otherArrow) {
+        return false;
+    }
+
+    QRectF myBounds    = this->sceneBoundingRect();
+    QRectF otherBounds = otherArrow->sceneBoundingRect();
+
+    return myBounds.intersects(otherBounds);
+}
+
+void GitTreeArrow::contextMenuDragAndDrop(const GitTreeArrow *otherArrow, const QPointF &pos) {
+    QMenu menu;
+    QAction *mergeAction  = menu.addAction("Merge " + _text + " into " + otherArrow->_text);
+    QAction *rebaseAction = menu.addAction("Rebase " + _text + " onto " + otherArrow->_text);
+    QAction *cancelAction = menu.addAction("Cancel");
+
+    connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::merge);
+    connect(rebaseAction, &QAction::triggered, this, &GitTreeArrow::rebase);
+    connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::cancel);
+
+    menu.exec(QCursor::pos());
+
+    restorePosition();
+}
+
+void GitTreeArrow::merge() const {
+    try {
+        _branch->merge(_text.toStdString());
+    } catch (const std::runtime_error &e) {
+        QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
+    }
+}
+void GitTreeArrow::rebase() const {}
+
+void GitTreeArrow::cancel() const {}
+
+void GitTreeArrow::storeInitialPosition() {
+    _initialPos = pos();
+}
+
+void GitTreeArrow::restorePosition() {
+    setPos(_initialPos);
+    setZValue(0);
+}
+
+void GitTreeArrow::mousePressEvent(QGraphicsSceneMouseEvent *event) {
+    setZValue(1);
+    QGraphicsPolygonItem::mousePressEvent(event);
 }
