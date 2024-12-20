@@ -7,9 +7,8 @@
 #include <QFontMetrics>
 #include <QGraphicsTextItem>
 #include <QMessageBox>
-#include <cmath>
 #include <QPainterPath>
-
+#include <cmath>
 
 namespace {
     constexpr int factor = 3;
@@ -91,23 +90,22 @@ QPainterPath GitTreeArrow::shape() const {
     return path;
 }
 
-bool GitTreeArrow::checkCollision(const GitTreeArrow* otherArrow) const {
+bool GitTreeArrow::checkCollision(const GitTreeArrow *otherArrow) const {
     if (!otherArrow) {
         return false;
     }
 
-    QRectF myBounds = this->sceneBoundingRect();
+    QRectF myBounds    = this->sceneBoundingRect();
     QRectF otherBounds = otherArrow->sceneBoundingRect();
 
     return myBounds.intersects(otherBounds);
 }
 
-void GitTreeArrow::contextMenuDragAndDrop(const GitTreeArrow* otherArrow, const QPointF& pos) {
+void GitTreeArrow::contextMenuDragAndDrop(const GitTreeArrow *otherArrow, const QPointF &pos) {
     QMenu menu;
-    QAction* mergeAction = menu.addAction("Merge " + _text+  " into " + otherArrow->_text);
-    QAction* rebaseAction = menu.addAction("Rebase " + _text + " onto " + otherArrow->_text);
-    QAction* cancelAction = menu.addAction("Cancel");
-
+    QAction *mergeAction  = menu.addAction("Merge " + _text + " into " + otherArrow->_text);
+    QAction *rebaseAction = menu.addAction("Rebase " + _text + " onto " + otherArrow->_text);
+    QAction *cancelAction = menu.addAction("Cancel");
 
     connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::merge);
     connect(rebaseAction, &QAction::triggered, this, &GitTreeArrow::rebase);
@@ -125,13 +123,9 @@ void GitTreeArrow::merge() const {
         QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
     }
 }
-void GitTreeArrow::rebase() const {
+void GitTreeArrow::rebase() const {}
 
-}
-
-void GitTreeArrow::cancel() const {
-
-}
+void GitTreeArrow::cancel() const {}
 
 void GitTreeArrow::storeInitialPosition() {
     _initialPos = pos();

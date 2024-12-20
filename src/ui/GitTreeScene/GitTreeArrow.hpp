@@ -15,10 +15,9 @@ class GitTreeArrow : public QObject, public QGraphicsPolygonItem {
     void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
     git::Branch *getBranch() const;
     void setArrowColor();
-    void contextMenuDragAndDrop(const GitTreeArrow* otherArrow, const QPointF& pos);
-    bool checkCollision(const GitTreeArrow* otherArrow) const;
+    void contextMenuDragAndDrop(const GitTreeArrow *otherArrow, const QPointF &pos);
+    bool checkCollision(const GitTreeArrow *otherArrow) const;
     void restorePosition();
-
 
    private slots:
     void checkout() const;
@@ -33,7 +32,7 @@ class GitTreeArrow : public QObject, public QGraphicsPolygonItem {
     QPointF _initialPos;
     void storeInitialPosition();
     void mousePressEvent(QGraphicsSceneMouseEvent *event);
-    QPainterPath shape() const ;
+    QPainterPath shape() const;
     void updateArrowShape();
 };
 
