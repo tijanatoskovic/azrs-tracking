@@ -10,6 +10,7 @@
 
 #include "git/Branch/Branch.hpp"
 #include "git/Commit/Commit.hpp"
+#include "git/Config/Config.hpp"
 #include "git/Directory/Directory.hpp"
 #include "git/Object/Object.hpp"
 
@@ -20,12 +21,12 @@ namespace git {
        public:
         explicit Repository(const std::string &path);
         Repository(const Repository &other) = delete;
-        Repository(Repository &&other) noexcept;
+        Repository(Repository &&other)      = delete;
 
         ~Repository();
 
         Repository &operator=(const Repository &other) = delete;
-        Repository &operator=(Repository &&other) noexcept;
+        Repository &operator=(Repository &&other)      = delete;
 
         static std::string cloneRepository(const std::string &url, const std::string &path);
         static std::string newRepository(const std::string &path);
@@ -33,7 +34,7 @@ namespace git {
         void addBranch(const std::string &branchName);
         const Directory &getDirectory() const;
         const std::vector<std::unique_ptr<Branch>> &getBranches() const;
-        const Author &getAuthor() const;
+        Author getAuthor() const;
         Commit *getInitialCommit() const;
         [[nodiscard]] std::map<std::string, File::Status> getFileStatus() const;
         void updateFileStatus();
@@ -55,15 +56,17 @@ namespace git {
         void stop();
         void updateFiles();
 
+        Config *getConfig() const;
+
        private:
         Directory _dir;
         std::vector<std::unique_ptr<Branch>> _branches;
         Commit *_initialCommit;
         std::map<std::string, std::unique_ptr<Commit>> _allCommits;
         std::map<std::string, File::Status> _statuses;
-        Author _author;
         std::vector<FileCallback> _fileCallbacks;
         std::vector<std::string> _deletedFiles;
+        std::unique_ptr<Config> _config;
 
         uv_fs_event_t *_uvEvent;
 

@@ -3,7 +3,6 @@
 #include <QMessageBox>
 #include <QStandardItemModel>
 #include <QTreeView>
-#include <iostream>
 
 #include "git/File/File.hpp"
 #include "ui/GitTreeScene/GitTreeScene.hpp"
@@ -91,11 +90,11 @@ QColor GitViewWindow::textBrush(const git::File::Status status) {
 }
 
 void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory &directory) {
-    QString displayText = nullptr;
+    QString displayText     = nullptr;
     QStandardItem *nameItem = nullptr;
     for (const auto &file : directory.getFiles()) {
-        QColor color        = textBrush(file->getStatus());
-        displayText = QString::fromStdString(file->getName());
+        QColor color = textBrush(file->getStatus());
+        displayText  = QString::fromStdString(file->getName());
 
         nameItem = new QStandardItem(displayText);
         if (file->getStatus() == git::File::Status::CURRENT) {
@@ -176,23 +175,31 @@ void GitViewWindow::repoSettings() {
 
     dialogUi.setupUi(&settingsDialog);
 
-    dialogUi.leUsername->setText(QString::fromStdString(_repo.getAuthor().getName()));
-    dialogUi.leEmail->setText(QString::fromStdString(_repo.getAuthor().getEmail()));
+    auto config = _repo.getConfig();
+
+    const auto oldUsername = config->get<std::string>("user.name");
+    const auto oldEmail    = config->get<std::string>("user.email");
+
+    dialogUi.leUsername->setText(QString::fromStdString(oldUsername));
+    dialogUi.leEmail->setText(QString::fromStdString(oldEmail));
     // TODO: dodati da se u leUrl ispisuje trenutni URL
 
     settingsDialog.exec();
-    bool ok = settingsDialog.result() == QDialog::Accepted;
-
-    if (!ok) {
+    if (settingsDialog.result() != QDialog::Accepted) {
         return;
     }
 
     try {
-        std::string username = dialogUi.leUsername->text().toStdString();
-        std::string email = dialogUi.leEmail->text().toStdString();
-        std::string url = dialogUi.leUrl->text().toStdString();
+        const std::string username = dialogUi.leUsername->text().toStdString();
+        const std::string email    = dialogUi.leEmail->text().toStdString();
 
-        // TODO: dodati poziv funkcije sa git dela
+        if (username != oldUsername) {
+            config->set("user.name", username);
+        }
+
+        if (email != oldEmail) {
+            config->set("user.email", email);
+        }
 
     } catch (const std::runtime_error &e) {
         QMessageBox::critical(this, tr("Error"), tr(e.what()));  // TODO: popravi text wrapping

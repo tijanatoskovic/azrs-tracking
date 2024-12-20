@@ -7,7 +7,7 @@
 #include "git/git.hpp"
 
 git::Repository::Repository(const std::string &path)
-    : _dir(path, this), _initialCommit(nullptr), _author(), _uvEvent(nullptr) {
+    : _dir(path, this), _initialCommit(nullptr), _uvEvent(nullptr) {
     Deferer defer;
     check(git_repository_open(&_repo, path.c_str()), "Failed to open a repository");
 
@@ -22,46 +22,11 @@ git::Repository::Repository(const std::string &path)
 
     updateFileStatus();
 
-    git_config *config = nullptr;
-    check(git_repository_config_snapshot(&config, _repo), "Failed to read repository config");
-    defer([&config] { git_config_free(config); });
-
-    const char *name;
-    check(git_config_get_string(&name, config, "user.name"), "Failed to read user name");
-
-    const char *email;
-    check(git_config_get_string(&email, config, "user.email"), "Failed to read email");
-
-    _author = Author({name}, {email});
-}
-
-git::Repository::Repository(Repository &&other) noexcept
-    : _dir(std::move(other._dir)),
-      _branches(std::move(other._branches)),
-      _initialCommit(other._initialCommit),
-      _allCommits(std::move(other._allCommits)),
-      _author(std::move(other._author)),
-      _uvEvent(other._uvEvent) {
-    _repo = other._repo;
+    _config = std::make_unique<Config>(this);
 }
 
 git::Repository::~Repository() {
     git_repository_free(_repo);
-}
-
-git::Repository &git::Repository::operator=(Repository &&other) noexcept {
-    if (this == &other) {
-        return *this;
-    }
-
-    Repository temp(std::move(other));
-    std::swap(_repo, temp._repo);
-    std::swap(_initialCommit, temp._initialCommit);
-    std::swap(_branches, temp._branches);
-    std::swap(_dir, temp._dir);
-    std::swap(_allCommits, temp._allCommits);
-
-    return *this;
 }
 
 std::string git::Repository::cloneRepository(const std::string &url, const std::string &path) {
@@ -156,8 +121,8 @@ const std::vector<std::unique_ptr<git::Branch>> &git::Repository::getBranches() 
     return _branches;
 }
 
-const git::Author &git::Repository::getAuthor() const {
-    return _author;
+git::Author git::Repository::getAuthor() const {
+    return {_config->get<std::string>("user.name"), _config->get<std::string>("user.email")};
 }
 
 git::Commit *git::Repository::getInitialCommit() const {
@@ -208,8 +173,7 @@ void git::Repository::updateFileStatus() {
             } catch (const std::filesystem::filesystem_error &) {
                 if (status & DELETED) {
                     _deletedFiles.emplace_back(path);
-                }
-                else {
+                } else {
                     throw std::runtime_error("Failed to determine file status");
                 }
             }
@@ -297,7 +261,6 @@ void git::Repository::push() const {
 
     git_remote_free(remote);
 }
-
 
 void git::Repository::stashPush() const {
     git_oid stashId;
@@ -443,4 +406,8 @@ void git::Repository::stop() {
 void git::Repository::updateFiles() {
     _dir = Directory(_dir.getPath(), this);
     updateFileStatus();
+}
+
+git::Config *git::Repository::getConfig() const {
+    return _config.get();
 }
