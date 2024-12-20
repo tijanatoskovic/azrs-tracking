@@ -6,7 +6,6 @@
 #include <stdexcept>
 
 #include "git/git.hpp"
-
 bool git::Commit::Comparator::operator()(const Commit *lhs, const Commit *rhs) const {
     return *lhs < *rhs;
 }
@@ -154,6 +153,111 @@ void git::Commit::setHead() const {
     git_reference *new_head = nullptr;
     check(git_repository_head(&new_head, _repo->_repo), "Could not verify new HEAD");
     defer([&new_head] { git_reference_free(new_head); });
+}
+std::string git::Commit::getBranch() const {
+    Deferer defer;
+    git_reference *branch = nullptr;
+    const char *foundBranch = nullptr;
+    git_commit *branchCommit = nullptr;
+    git_branch_iterator *iter = nullptr;
+    bool found = false;
+    git_branch_t branchType = GIT_BRANCH_LOCAL;
+
+    check(git_branch_iterator_new(&iter, _repo->_repo, GIT_BRANCH_LOCAL), "Failed to create branch iterator");
+    defer([&iter]() { git_branch_iterator_free(iter); });
+
+    while (git_branch_next(&branch, &branchType, iter) == 0) {
+        check(git_commit_lookup(&branchCommit, _repo->_repo, git_reference_target(branch)), "Failed to lookup commit for branch");
+        while (branchCommit != nullptr) {
+            if (git_commit_id(branchCommit) == git_commit_id(_commit)) {
+                found = true;
+                break;
+            }
+            git_commit *parentCommit = nullptr;
+            if (git_commit_parent(&parentCommit, branchCommit, 0) == 0) {
+                branchCommit = parentCommit;
+            } else {
+                break;
+            }
+        }
+        if (found) {
+            foundBranch = git_reference_name(branch);
+            break;
+        }
+    }
+    defer([&branchCommit] () { git_commit_free(branchCommit); });
+    defer([&branch]() { git_reference_free(branch);});
+    return {foundBranch};
+}
+void git::Commit::revert(const Author &author, const std::string &msg) const {
+    Deferer defer;
+    git_oid treeOid;
+    git_tree* revertTree = nullptr;
+    git_index *index = nullptr;
+    git_signature *signature = nullptr;
+    git_commit *headCommit = nullptr;
+    git_commit *revertCommit = _commit;
+    git_commit *parentCommit = nullptr;
+
+    git_reference *head = nullptr;
+    check(git_repository_head(&head, _repo->_repo), "Failed to retrieve HEAD");
+    defer([&head]() { git_reference_free(head); });
+
+    git_object *headObject = nullptr;
+    check(git_reference_peel(&headObject, head, GIT_OBJECT_COMMIT), "Failed to peel HEAD");
+    headCommit = reinterpret_cast<git_commit *>(headObject);
+    defer([&headCommit]() { git_commit_free(headCommit); });
+
+    check(git_repository_index(&index, _repo->_repo), "Failed to retrieve the index of the repository.");
+    defer([&index]() { git_index_free(index); });
+    // if headCommit and revertCommit aren't on the same branch but share a merge commit (their branches are merged) it is not necessary to checkout the branch containg the commit to revert.
+    // however, if the branch (of commit to revert) isn't merged to the currently active branch, then the checkout is needed.
+
+    std::string revertBranchName = getBranch();
+    std::string activeBranchName = git_reference_name(head);
+
+    if (!Branch::isMerged(activeBranchName, revertBranchName, _repo)) {
+        throw std::runtime_error("The commit to revert is on the branch that isn't merged with the currently active branch. Please checkout the branch containing the commit first.");
+    }
+
+    unsigned int parentCount = git_commit_parentcount(revertCommit);
+    unsigned int mainline = 0;
+    if (parentCount > 1) {
+        check(git_commit_parent(&parentCommit, revertCommit, 0), "Failed to find first parent of merge commit.");
+        mainline = 1;
+    }
+
+    git_index* revertIndex = nullptr;
+    check(git_revert_commit(&revertIndex, _repo->_repo, revertCommit, mainline ? parentCommit: headCommit, mainline, nullptr), "Failed to revert commit.");
+    defer([&revertIndex]() { git_index_free(revertIndex); });
+
+    check(git_index_clear(index), "Failed to clear repository index");
+
+    size_t entryCount = git_index_entrycount(revertIndex);
+    for (size_t i = 0; i < entryCount; ++i) {
+        const git_index_entry *entry = git_index_get_byindex(revertIndex, i);
+        check(git_index_add(index, entry), "Failed to add entry to repository index");
+        check(git_index_has_conflicts(index), "Conflict detected. Could not perform revert.");
+    }
+
+    check(git_index_write(index), "Failed to write repository index");
+
+    check(git_index_write_tree(&treeOid, index), "Failed to write tree");
+
+    check(git_tree_lookup(&revertTree, _repo->_repo, &treeOid), "Failed to retrieve the revert tree");
+    defer([&revertTree]() { git_tree_free(revertTree); });
+
+    check(git_signature_now(&signature, author.getName().c_str(), author.getEmail().c_str()), "Failed to create signature");
+
+    git_oid commitId;
+    const git_commit *parents[] = { headCommit };
+    check(git_commit_create(&commitId, _repo->_repo, "HEAD", signature, signature,
+                            nullptr, msg.c_str(), revertTree, 1, parents), "Failed to create new commit.");
+
+    git_checkout_options checkout_opts = GIT_CHECKOUT_OPTIONS_INIT;
+    checkout_opts.checkout_strategy = GIT_CHECKOUT_FORCE | GIT_CHECKOUT_RECREATE_MISSING | GIT_CHECKOUT_REMOVE_UNTRACKED;
+    check(git_checkout_tree(_repo->_repo, reinterpret_cast<git_object*>(revertTree), &checkout_opts), "Failed to checkout updated tree to working directory");
+
 }
 
 git::Repository *git::Commit::getRepository() const {
