@@ -14,6 +14,7 @@ class GitTreeScene : public QGraphicsScene {
    public:
     explicit GitTreeScene(const git::Repository *repo, QObject *parent = nullptr);
     void updateHead(GitTreeNode *node);
+    void mouseReleaseEvent(QGraphicsSceneMouseEvent *event);
 
    private:
     void addLines(const git::Commit *commit);

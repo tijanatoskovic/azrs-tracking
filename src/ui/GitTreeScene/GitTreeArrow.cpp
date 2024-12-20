@@ -8,6 +8,8 @@
 #include <QGraphicsTextItem>
 #include <QMessageBox>
 #include <cmath>
+#include <QPainterPath>
+
 
 namespace {
     constexpr int factor = 3;
@@ -68,7 +70,8 @@ GitTreeArrow::GitTreeArrow(git::Branch *branch, const int x, const int y, QGraph
       _x(x),
       _y(y) {
     setBrush(Qt::red);
-
+    setFlag(QGraphicsPolygonItem::ItemIsMovable);
+    setFlag(QGraphicsPolygonItem::ItemIsSelectable);
     new QGraphicsTextItem(_text, this);
 
     updateArrowShape();
@@ -80,4 +83,49 @@ void GitTreeArrow::setArrowColor() {
 
 git::Branch *GitTreeArrow::getBranch() const {
     return _branch;
+}
+
+QPainterPath GitTreeArrow::shape() const {
+    QPainterPath path;
+    path.addPolygon(polygon());
+    return path;
+}
+
+
+bool GitTreeArrow::checkCollision(const GitTreeArrow* otherArrow) const {
+    if (!otherArrow) {
+        return false;
+    }
+
+    QRectF myBounds = this->sceneBoundingRect();
+    QRectF otherBounds = otherArrow->sceneBoundingRect();
+
+    return myBounds.intersects(otherBounds);
+}
+
+void GitTreeArrow::contextMenuDragAndDrop(const GitTreeArrow* otherArrow, const QPointF& pos) {
+    QMenu menu;
+    QAction* mergeAction = menu.addAction("merge");
+    QAction* rebaseAction = menu.addAction("rebase");
+    QAction* cancelAction = menu.addAction("cancel");
+
+
+    connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::merge);
+    connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::rebase);
+    connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::cancel);
+
+
+
+    menu.exec(QCursor::pos());
+}
+
+void GitTreeArrow::merge() const {
+
+}
+void GitTreeArrow::rebase() const {
+
+}
+
+void GitTreeArrow::cancel() const {
+
 }
