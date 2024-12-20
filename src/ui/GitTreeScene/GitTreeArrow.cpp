@@ -91,7 +91,6 @@ QPainterPath GitTreeArrow::shape() const {
     return path;
 }
 
-
 bool GitTreeArrow::checkCollision(const GitTreeArrow* otherArrow) const {
     if (!otherArrow) {
         return false;
@@ -107,7 +106,7 @@ void GitTreeArrow::contextMenuDragAndDrop(const GitTreeArrow* otherArrow, const 
     QMenu menu;
     QAction* mergeAction = menu.addAction("Merge " + _text+  " into " + otherArrow->_text);
     QAction* rebaseAction = menu.addAction("Rebase " + _text + " onto " + otherArrow->_text);
-    QAction* cancelAction = menu.addAction("cancel");
+    QAction* cancelAction = menu.addAction("Cancel");
 
 
     connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::merge);
@@ -140,4 +139,10 @@ void GitTreeArrow::storeInitialPosition() {
 
 void GitTreeArrow::restorePosition() {
     setPos(_initialPos);
+    setZValue(0);
+}
+
+void GitTreeArrow::mousePressEvent(QGraphicsSceneMouseEvent *event) {
+    setZValue(1);
+    QGraphicsPolygonItem::mousePressEvent(event);
 }

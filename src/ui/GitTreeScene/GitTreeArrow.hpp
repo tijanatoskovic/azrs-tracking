@@ -9,21 +9,16 @@
 
 class GitTreeArrow : public QObject, public QGraphicsPolygonItem {
     Q_OBJECT
-    // U GitTreeArrow.hpp
-    enum { Type = UserType + 1 };
-    int type() const override { return Type; }
 
    public:
     GitTreeArrow(git::Branch *branch, int x, int y, QGraphicsItem *parent = nullptr);
-    void updateArrowShape();
     void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
     git::Branch *getBranch() const;
     void setArrowColor();
     void contextMenuDragAndDrop(const GitTreeArrow* otherArrow, const QPointF& pos);
-    QPainterPath shape() const ;
     bool checkCollision(const GitTreeArrow* otherArrow) const;
-    void storeInitialPosition();
     void restorePosition();
+
 
    private slots:
     void checkout() const;
@@ -36,6 +31,10 @@ class GitTreeArrow : public QObject, public QGraphicsPolygonItem {
     git::Branch *_branch;
     int _x = 0, _y = 0;
     QPointF _initialPos;
+    void storeInitialPosition();
+    void mousePressEvent(QGraphicsSceneMouseEvent *event);
+    QPainterPath shape() const ;
+    void updateArrowShape();
 };
 
 #endif  // GITTREEARROW_HPP

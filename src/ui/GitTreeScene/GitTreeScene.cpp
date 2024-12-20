@@ -139,7 +139,6 @@ void GitTreeScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *event) {
     QGraphicsItem* item = itemAt(event->scenePos(), QTransform());
 
     if (item) {
-        std::cout << "Item found at position" << std::endl;
 
         //ako je item tekst uzimamo njegovog roditelja
         if (auto* textItem = dynamic_cast<QGraphicsTextItem*>(item)) {
@@ -147,13 +146,11 @@ void GitTreeScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *event) {
         }
 
         if (auto* arrow = dynamic_cast<GitTreeArrow*>(item)) {
-            std::cout << "Item is GitTreeArrow" << std::endl;
 
             for (const auto& otherLabel : _labels) {
                 auto* otherArrow = otherLabel.get();
                 if (arrow != otherArrow) {
                     if (arrow->checkCollision(otherArrow)) {
-                        std::cout << "Collision detected!" << std::endl;
                         arrow->contextMenuDragAndDrop(otherArrow, event->scenePos());
                         break;
                     }
@@ -168,7 +165,7 @@ void GitTreeScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *event) {
 void GitTreeScene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
     QGraphicsItem* item = itemAt(event->scenePos(), QTransform());
 
-    // ako nismo kliknuli na labelu ili njegov tekst vracamo sve labele na mesto
+    // ako nismo kliknuli na labelu ili njen tekst vracamo sve labele na mesto
     if (!item || (dynamic_cast<QGraphicsTextItem*>(item) && !item->parentItem())) {
         for (const auto& label : _labels) {
             label->restorePosition();
