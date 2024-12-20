@@ -37,6 +37,7 @@ namespace git {
 
         void amend(const Author &author, const std::string &msg) const;
         void setHead() const;
+        void revert(const Author &author, const std::string &msg) const;
         Repository *getRepository() const;
 
        private:
@@ -50,7 +51,7 @@ namespace git {
 
         static Commit *create(git_commit *commit, Repository *repo);
         static std::string getHash(const git_commit *commit);
-
+        std::string getBranch() const;
         friend class Branch;
     };
 }  // namespace git

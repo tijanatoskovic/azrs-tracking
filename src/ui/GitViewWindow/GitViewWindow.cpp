@@ -68,6 +68,11 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     connect(ui.branchButton, &QPushButton::clicked, this, &GitViewWindow::createNewBranch);
 }
 
+GitViewWindow::~GitViewWindow() {
+    _repo.stop();
+    _watcherThread->join();
+}
+
 void GitViewWindow::backToMainWindow() {
     _mainWindow = std::make_unique<MainWindow>();
     _mainWindow->show();

@@ -11,6 +11,7 @@
 #include "git/Commit/Commit.hpp"
 #include "ui_AmendDialog.h"
 
+#include "ui_RevertDialog.h"
 namespace {
     constexpr float r = 10;
 }
@@ -79,7 +80,7 @@ void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     QMenu contextMenu;
 
     const QAction *headAction                    = contextMenu.addAction("Set HEAD");
-    [[maybe_unused]] const QAction *revertAction = contextMenu.addAction("Revert");
+    const QAction *revertAction = contextMenu.addAction("Revert");
     QAction *amendAction                         = contextMenu.addAction("Amend");
 
     if (!_commit->getChildren().empty()) {
@@ -90,7 +91,7 @@ void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     connect(headAction, &QAction::triggered, this, &GitTreeNode::setHeadCallback);
     connect(amendAction, &QAction::triggered, this, &GitTreeNode::amendCommit);
 
-    //   connect(revertAction, &QAction::triggered, this, &GitTreeNode::revert);
+    connect(revertAction, &QAction::triggered, this, &GitTreeNode::revert);
 
     contextMenu.exec(event->screenPos());
 }
@@ -113,7 +114,33 @@ void GitTreeNode::setHeadCallback() {
 }
 
 void GitTreeNode::revert() {
-    // TODO: Implementacija reverta slota
+    QDialog revertDialog = QDialog(nullptr);
+    Ui::RevertDialog dialog;
+
+    dialog.setupUi(&revertDialog);
+    std::string oldCommitMessage = _commit->getMessage();
+    oldCommitMessage.pop_back();
+    dialog.teRevert->setText(QString::fromStdString("Revert \"" + oldCommitMessage + "\"\n"));
+    dialog.teRevert->setFocus();
+    QTextCursor cursor = dialog.teRevert->textCursor();
+    cursor.movePosition(QTextCursor::End);
+    dialog.teRevert->setTextCursor(cursor);
+
+    try {
+        std::string commitMessage = dialog.teRevert->toPlainText().toStdString();
+        if (commitMessage.empty()) {
+            throw std::runtime_error("Commit message cannot be empty.");
+        }
+        _commit->revert(_commit->getAuthor(), commitMessage);
+        revertDialog.exec();
+        bool ok = revertDialog.result() == QDialog::Accepted;
+
+        if (!ok) {
+            return;
+        }
+    } catch (const std::runtime_error &e) {
+        QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
+    }
 }
 
 void GitTreeNode::amendCommit() {

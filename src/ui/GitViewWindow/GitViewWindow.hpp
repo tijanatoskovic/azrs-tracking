@@ -18,6 +18,13 @@ class GitViewWindow : public QMainWindow {
 
    public:
     explicit GitViewWindow(const std::string &repoPath, QWidget *parent = nullptr);
+    GitViewWindow(const GitViewWindow &) = delete;
+    GitViewWindow(GitViewWindow &&)      = delete;
+
+    ~GitViewWindow() override;
+
+    GitViewWindow &operator=(const GitViewWindow &) = delete;
+    GitViewWindow &operator=(GitViewWindow &&)      = delete;
 
    private slots:
     void backToMainWindow();

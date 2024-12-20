@@ -46,6 +46,7 @@ git::Repository::Repository(Repository &&other) noexcept
 }
 
 git::Repository::~Repository() {
+    stop();
     git_repository_free(_repo);
 }
 
@@ -380,12 +381,13 @@ git::Commit *git::Repository::findCurrentHead() const {
 }
 
 git::Branch *git::Repository::findCurrentBranch() const {
-    git::Commit *head = findCurrentHead();
+    const Commit *head = findCurrentHead();
     for (const auto &branch : _branches) {
         if (branch->getLastCommit()->getHash() == head->getHash()) {
             return branch.get();
         }
     }
+
     return nullptr;
 }
 
