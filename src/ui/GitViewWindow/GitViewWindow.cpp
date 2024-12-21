@@ -182,18 +182,22 @@ void GitViewWindow::createNewBranch() {
 void GitViewWindow::showContextMenu(const QPoint &point) {
     // determine which item was clicked
     const QModelIndex index = ui.gitFilesView->indexAt(point);
-    const QStandardItem *item = _model.itemFromIndex(index);
-    // QStandardItem --> File
-    auto *file = static_cast<git::File *>(item->data(Qt::UserRole).value<void *>());
-    QMenu menu(this);
-    const QAction *addAction = menu.addAction("add");
-    connect(addAction, &QAction::triggered, this, [this, file]() {
-        addFile(file);
-    });
-    QAction *cancelAction = menu.addAction("cancel");
-    connect(cancelAction, &QAction::triggered, &menu, &QMenu::close);
+    if (index.isValid()) {
+        const QStandardItem *item = _model.itemFromIndex(index);
+        // QStandardItem --> File
+        auto *file = static_cast<git::File *>(item->data(Qt::UserRole).value<void *>());
+        if (file != nullptr) {
+            QMenu menu(this);
+            const QAction *addAction = menu.addAction("add");
+            connect(addAction, &QAction::triggered, this, [this, file]() {
+                addFile(file);
+            });
+            QAction *cancelAction = menu.addAction("cancel");
+            connect(cancelAction, &QAction::triggered, &menu, &QMenu::close);
 
-    menu.exec(ui.gitFilesView->viewport()->mapToGlobal(point));
+            menu.exec(ui.gitFilesView->viewport()->mapToGlobal(point));
+        }
+    }
 }
 
 void GitViewWindow::addFile(const git::File* file) {
