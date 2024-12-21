@@ -30,6 +30,8 @@ class GitViewWindow : public QMainWindow {
     void backToMainWindow();
     void createCommit();
     void createNewBranch();
+    void showContextMenu(const QPoint &point);
+    void addFile(const git::File* file);
 
    private:
     void populateTree(QStandardItem *parentItem, const git::Directory &directory);

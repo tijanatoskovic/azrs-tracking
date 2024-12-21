@@ -34,6 +34,8 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     ui.gitGraphicsView->setRenderHint(QPainter::Antialiasing);
     ui.gitGraphicsView->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     ui.gitFilesView->setModel(&_model);
+    ui.gitFilesView->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(ui.gitFilesView, &QTreeView::customContextMenuRequested, this, &GitViewWindow::showContextMenu);
 
     _deletedFiles = _repo.getDeletedFiles();
 
@@ -102,6 +104,9 @@ void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory
         displayText  = QString::fromStdString(file->getName());
 
         nameItem = new QStandardItem(displayText);
+
+        nameItem->setData(QVariant::fromValue(static_cast<void *>(file.get())), Qt::UserRole);
+
         if (file->getStatus() == git::File::Status::CURRENT) {
             parentItem->appendRow(nameItem);
         } else {
@@ -172,4 +177,25 @@ void GitViewWindow::createNewBranch() {
     } catch (const std::runtime_error &e) {
         QMessageBox::critical(this, tr("Error"), tr(e.what()));
     }
+}
+
+void GitViewWindow::showContextMenu(const QPoint &point) {
+    // determine which item was clicked
+    const QModelIndex index = ui.gitFilesView->indexAt(point);
+    const QStandardItem *item = _model.itemFromIndex(index);
+    // QStandardItem --> File
+    auto *file = static_cast<git::File *>(item->data(Qt::UserRole).value<void *>());
+    QMenu menu(this);
+    const QAction *addAction = menu.addAction("add");
+    connect(addAction, &QAction::triggered, this, [this, file]() {
+        addFile(file);
+    });
+    QAction *cancelAction = menu.addAction("cancel");
+    connect(cancelAction, &QAction::triggered, &menu, &QMenu::close);
+
+    menu.exec(ui.gitFilesView->viewport()->mapToGlobal(point));
+}
+
+void GitViewWindow::addFile(const git::File* file) {
+    _repo.addToStageArea(file);
 }
