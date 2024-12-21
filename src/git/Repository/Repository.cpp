@@ -438,3 +438,8 @@ void git::Repository::updateFiles() {
     _dir = Directory(_dir.getPath(), this);
     updateFileStatus();
 }
+
+void git::Repository::addToStageArea(const File *file) {
+    // TODO: implementirati metod
+    std::cout << file->getPath() << std::endl;
+}

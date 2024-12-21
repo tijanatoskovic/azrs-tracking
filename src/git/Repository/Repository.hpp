@@ -54,6 +54,7 @@ namespace git {
         void loop();
         void stop();
         void updateFiles();
+        void addToStageArea(const File* file);
 
        private:
         Directory _dir;
