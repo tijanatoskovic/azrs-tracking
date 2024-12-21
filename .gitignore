@@ -1,6 +1,8 @@
 .idea/
 .code/
 .vscode/
+
 CMakeLists.txt.user
+CMakeUserPresets.json
 
 *build*/
