@@ -22,7 +22,7 @@ git::Repository::Repository(const std::string &path)
 
     updateFileStatus();
 
-    _config = std::make_unique<Config>(this);
+    _config = std::make_unique<RepositoryConfig>(this);
 }
 
 git::Repository::~Repository() {
@@ -408,6 +408,6 @@ void git::Repository::updateFiles() {
     updateFileStatus();
 }
 
-git::Config *git::Repository::getConfig() const {
+git::RepositoryConfig *git::Repository::getConfig() const {
     return _config.get();
 }

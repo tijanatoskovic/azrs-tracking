@@ -8,7 +8,7 @@ namespace git {
     class Branch;
     class Commit;
     class File;
-    class Config;
+    class RepositoryConfig;
 
     class Object {
        protected:
@@ -22,7 +22,7 @@ namespace git {
         friend class Branch;
         friend class Commit;
         friend class File;
-        friend class Config;
+        friend class RepositoryConfig;
     };
 }  // namespace git
 

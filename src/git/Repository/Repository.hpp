@@ -10,7 +10,7 @@
 
 #include "git/Branch/Branch.hpp"
 #include "git/Commit/Commit.hpp"
-#include "git/Config/Config.hpp"
+#include "git/Config/RepositoryConfig.hpp"
 #include "git/Directory/Directory.hpp"
 #include "git/Object/Object.hpp"
 
@@ -56,7 +56,7 @@ namespace git {
         void stop();
         void updateFiles();
 
-        Config *getConfig() const;
+        RepositoryConfig *getConfig() const;
 
        private:
         Directory _dir;
@@ -66,7 +66,7 @@ namespace git {
         std::map<std::string, File::Status> _statuses;
         std::vector<FileCallback> _fileCallbacks;
         std::vector<std::string> _deletedFiles;
-        std::unique_ptr<Config> _config;
+        std::unique_ptr<RepositoryConfig> _config;
 
         uv_fs_event_t *_uvEvent;
 
