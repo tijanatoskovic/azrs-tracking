@@ -1,102 +1,144 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
-    <class>SettingsDialog</class>
-    <widget class="QDialog" name="SettingsDialog">
-        <property name="geometry">
-            <rect>
-                <x>0</x>
-                <y>0</y>
-                <width>448</width>
-                <height>152</height>
-            </rect>
-        </property>
-        <property name="windowTitle">
-            <string>Dialog</string>
-        </property>
-        <layout class="QVBoxLayout" name="verticalLayout_2">
-            <item>
-                <layout class="QVBoxLayout" name="vlSettings">
-                    <item>
-                        <layout class="QFormLayout" name="formLayout">
-                            <item row="0" column="0">
-                                <widget class="QLabel" name="lbUsername">
-                                    <property name="text">
-                                        <string>Username:</string>
-                                    </property>
-                                </widget>
-                            </item>
-                            <item row="0" column="1">
-                                <widget class="QLineEdit" name="leUsername"/>
-                            </item>
-                            <item row="1" column="0">
-                                <widget class="QLabel" name="lbEmail">
-                                    <property name="text">
-                                        <string>User email:</string>
-                                    </property>
-                                </widget>
-                            </item>
-                            <item row="1" column="1">
-                                <widget class="QLineEdit" name="leEmail"/>
-                            </item>
-                            <item row="2" column="0">
-                                <widget class="QLabel" name="lbUrl">
-                                    <property name="text">
-                                        <string>Remote URL:</string>
-                                    </property>
-                                </widget>
-                            </item>
-                            <item row="2" column="1">
-                                <widget class="QLineEdit" name="leUrl"/>
-                            </item>
-                        </layout>
-                    </item>
-                    <item>
-                        <widget class="QDialogButtonBox" name="bbSettings">
-                            <property name="orientation">
-                                <enum>Qt::Orientation::Horizontal</enum>
-                            </property>
-                            <property name="standardButtons">
-                                <set>QDialogButtonBox::StandardButton::Cancel|QDialogButtonBox::StandardButton::Ok</set>
-                            </property>
-                        </widget>
-                    </item>
-                </layout>
-            </item>
+ <class>SettingsDialog</class>
+ <widget class="QDialog" name="SettingsDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>555</width>
+    <height>377</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Repository Settings</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout_3">
+   <item>
+    <widget class="QTabWidget" name="tabWidget">
+     <property name="currentIndex">
+      <number>0</number>
+     </property>
+     <widget class="QWidget" name="localTab">
+      <attribute name="title">
+       <string>Local</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="verticalLayout_2">
+       <item>
+        <layout class="QVBoxLayout" name="vlLocal">
+         <item>
+          <layout class="QFormLayout" name="flLocal">
+           <item row="0" column="1">
+            <widget class="QLineEdit" name="lelUsername"/>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="lblEmail">
+             <property name="text">
+              <string>User email:</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QLineEdit" name="lelEmail"/>
+           </item>
+           <item row="3" column="1">
+            <widget class="QDialogButtonBox" name="bbLocal">
+             <property name="focusPolicy">
+              <enum>Qt::FocusPolicy::NoFocus</enum>
+             </property>
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="standardButtons">
+              <set>QDialogButtonBox::StandardButton::Cancel|QDialogButtonBox::StandardButton::Ok</set>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1">
+            <spacer name="vsLocal">
+             <property name="orientation">
+              <enum>Qt::Orientation::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>40</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item row="0" column="0">
+            <widget class="QLabel" name="lblUsername">
+             <property name="text">
+              <string>Username:</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
         </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="globalTab">
+      <attribute name="title">
+       <string>Global</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="verticalLayout_7">
+       <item>
+        <layout class="QVBoxLayout" name="vlGlobal">
+         <item>
+          <layout class="QFormLayout" name="flGlobal">
+           <item row="0" column="0">
+            <widget class="QLabel" name="lbgUsername">
+             <property name="text">
+              <string>Username:</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QLineEdit" name="legUsername"/>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="lbgEmail">
+             <property name="text">
+              <string>User email:</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QLineEdit" name="legEmail"/>
+           </item>
+           <item row="3" column="1">
+            <widget class="QDialogButtonBox" name="bbGlobal">
+             <property name="standardButtons">
+              <set>QDialogButtonBox::StandardButton::Cancel|QDialogButtonBox::StandardButton::Ok</set>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1">
+            <spacer name="vsGlobal">
+             <property name="orientation">
+              <enum>Qt::Orientation::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>40</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
     </widget>
-    <resources/>
-    <connections>
-        <connection>
-            <sender>bbSettings</sender>
-            <signal>accepted()</signal>
-            <receiver>SettingsDialog</receiver>
-            <slot>accept()</slot>
-            <hints>
-                <hint type="sourcelabel">
-                    <x>248</x>
-                    <y>254</y>
-                </hint>
-                <hint type="destinationlabel">
-                    <x>157</x>
-                    <y>274</y>
-                </hint>
-            </hints>
-        </connection>
-        <connection>
-            <sender>bbSettings</sender>
-            <signal>rejected()</signal>
-            <receiver>SettingsDialog</receiver>
-            <slot>reject()</slot>
-            <hints>
-                <hint type="sourcelabel">
-                    <x>316</x>
-                    <y>260</y>
-                </hint>
-                <hint type="destinationlabel">
-                    <x>286</x>
-                    <y>274</y>
-                </hint>
-            </hints>
-        </connection>
-    </connections>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
 </ui>

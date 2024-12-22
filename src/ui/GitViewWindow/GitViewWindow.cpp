@@ -3,12 +3,14 @@
 #include <QMessageBox>
 #include <QStandardItemModel>
 #include <QTreeView>
+#include <iostream>
 
 #include "git/File/File.hpp"
 #include "ui/GitTreeScene/GitTreeScene.hpp"
 #include "ui/palette.hpp"
 #include "ui_BranchDialog.h"
 #include "ui_CommitDialog.h"
+#include "SettingsDialog.hpp"
 #include "ui_SettingsDialog.h"
 
 GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
@@ -170,38 +172,8 @@ void GitViewWindow::createNewBranch() {
 }
 
 void GitViewWindow::repoSettings() {
-    QDialog settingsDialog = QDialog(this);
-    Ui::SettingsDialog dialogUi;
-
-    dialogUi.setupUi(&settingsDialog);
-
-    auto config = _repo.getConfig();
-
-    const auto oldUsername = config->get<std::string>("user.name");
-    const auto oldEmail    = config->get<std::string>("user.email");
-
-    dialogUi.leUsername->setText(QString::fromStdString(oldUsername));
-    dialogUi.leEmail->setText(QString::fromStdString(oldEmail));
-    // TODO: dodati da se u leUrl ispisuje trenutni URL
-
+    SettingsDialog settingsDialog(&_repo, this);
     settingsDialog.exec();
-    if (settingsDialog.result() != QDialog::Accepted) {
-        return;
-    }
 
-    try {
-        const std::string username = dialogUi.leUsername->text().toStdString();
-        const std::string email    = dialogUi.leEmail->text().toStdString();
-
-        if (username != oldUsername) {
-            config->set("user.name", username);
-        }
-
-        if (email != oldEmail) {
-            config->set("user.email", email);
-        }
-
-    } catch (const std::runtime_error &e) {
-        QMessageBox::critical(this, tr("Error"), tr(e.what()));  // TODO: popravi text wrapping
-    }
+    // TODO: dugmici etc
 }
