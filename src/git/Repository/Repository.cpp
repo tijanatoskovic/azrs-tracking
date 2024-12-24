@@ -229,7 +229,6 @@ void git::Repository::stashPop() const {
     if (git_stash_pop(_repo, 0, nullptr)) {
         throw std::runtime_error("Failed to pop stash");
     }
-    std::cout << "Stashed pop" << std::endl;
 }
 
 int cred_acquire_cb(git_credential **out, const char *, const char *, unsigned int allowed_types,
@@ -328,7 +327,6 @@ void git::Repository::stashPush() const {
                                  std::string(err ? err->message : "Unknown error"));
     }
 
-    std::cout << "Saved working directory and index state: " << stashMessage << std::endl;
 }
 
 std::map<std::string, git::File::Status> git::Repository::getFileStatus() const {

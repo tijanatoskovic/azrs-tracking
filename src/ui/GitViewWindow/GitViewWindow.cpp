@@ -3,6 +3,8 @@
 #include <QMessageBox>
 #include <QScrollBar>
 #include <QStandardItemModel>
+#include <QStyleHints>
+#include <QGuiApplication>
 #include <QTreeView>
 #include <iostream>
 
@@ -37,6 +39,8 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     ui.gitFilesView->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(ui.gitFilesView, &QTreeView::customContextMenuRequested, this, &GitViewWindow::showContextMenu);
 
+    updateIcons("system");
+
     _deletedFiles = _repo.getDeletedFiles();
 
     auto drawDir = [this] {
@@ -62,9 +66,19 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
 
     connect(ui.actionBack, &QAction::triggered, this, &GitViewWindow::backToMainWindow);
 
-    connect(ui.actionSystem, &QAction::triggered, [] { palette::set("system"); });
-    connect(ui.actionDark, &QAction::triggered, [] { palette::set("dark"); });
-    connect(ui.actionLight, &QAction::triggered, [] { palette::set("light"); });
+    connect(ui.actionSystem, &QAction::triggered, [this] {
+        palette::set("system");
+        updateIcons("system");
+    });
+    connect(ui.actionDark, &QAction::triggered, [this] {
+        palette::set("dark");
+        updateIcons("dark");
+    });
+    connect(ui.actionLight, &QAction::triggered, [this] {
+        palette::set("light");
+        updateIcons("light");
+    });
+    connect(ui.comboBoxStash, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &GitViewWindow::handleComboBox);
 
     connect(ui.commitButton, &QPushButton::clicked, this, &GitViewWindow::createCommit);
     connect(ui.branchButton, &QPushButton::clicked, this, &GitViewWindow::createNewBranch);
@@ -202,4 +216,56 @@ void GitViewWindow::showContextMenu(const QPoint &point) {
 
 void GitViewWindow::addFile(const git::File* file) {
     _repo.addToStageArea(file);
+}
+
+void GitViewWindow::updateIcons(const std::string& theme) {
+    // prevent triggering action when theme is changed
+    ui.comboBoxStash->blockSignals(true);
+    // added placeholder for comboBox
+    ui.comboBoxStash->clear();
+    ui.comboBoxStash->addItem(tr("Select an action"));
+    ui.comboBoxStash->setItemData(0, QVariant(0), Qt::UserRole - 1);
+    if (theme == "system") {
+        auto const scheme = QGuiApplication::styleHints()->colorScheme();
+        if (scheme == Qt::ColorScheme::Dark) {
+           fillComboBox("../../resources/icons/stash_w.svg", "../../resources/icons/pop_w.svg");
+        } else {
+            fillComboBox("../../resources/icons/stash_b.svg", "../../resources/icons/pop_b.svg");
+        }
+    } else if (theme == "dark") {
+        fillComboBox("../../resources/icons/stash_w.svg", "../../resources/icons/pop_w.svg");
+    } else {
+        fillComboBox("../../resources/icons/stash_b.svg", "../../resources/icons/pop_b.svg");
+    }
+    ui.comboBoxStash->blockSignals(false);
+    disconnect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, nullptr, nullptr);
+    connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, [this] {
+        palette::set("system");
+        updateIcons("system");
+    });
+}
+
+void GitViewWindow::handleComboBox(int idx) {
+    if (idx == 0) {
+        return;
+    }
+    QString opt = ui.comboBoxStash->itemText(idx);
+    if (opt == "stash") {
+        try {
+            _repo.stashPush();
+        } catch (const std::runtime_error &e) {
+            QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
+        }
+    } else {
+        try {
+            _repo.stashPop();
+        } catch (const std::runtime_error &e) {
+            QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
+        }
+    }
+    ui.comboBoxStash->setCurrentIndex(0);
+}
+void GitViewWindow::fillComboBox(const std::string& path1, const std::string& path2) {
+    ui.comboBoxStash->addItem(QIcon(path1.c_str()), tr("stash"));
+    ui.comboBoxStash->addItem(QIcon(path2.c_str()), tr("pop"));
 }

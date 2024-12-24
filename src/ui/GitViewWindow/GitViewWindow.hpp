@@ -32,10 +32,13 @@ class GitViewWindow : public QMainWindow {
     void createNewBranch();
     void showContextMenu(const QPoint &point);
     void addFile(const git::File* file);
+    void handleComboBox(int idx);
 
    private:
     void populateTree(QStandardItem *parentItem, const git::Directory &directory);
     static QColor textBrush(git::File::Status status);
+    void updateIcons(const std::string& theme);
+    void fillComboBox(const std::string& path1, const std::string& path2);
 
     Ui::GitViewWindow ui;
     git::Repository _repo;

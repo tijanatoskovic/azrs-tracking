@@ -49,6 +49,16 @@
         </property>
        </widget>
       </item>
+      <item>
+       <widget class="QComboBox" name="comboBoxStash">
+        <property name="maximumSize">
+         <size>
+          <width>130</width>
+          <height>16777215</height>
+         </size>
+        </property>
+       </widget>
+      </item>
      </layout>
     </item>
     <item>
