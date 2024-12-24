@@ -174,16 +174,3 @@ void GitTreeScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *event) {
 
     QGraphicsScene::mouseReleaseEvent(event);
 }
-
-void GitTreeScene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
-    QGraphicsItem *item = itemAt(event->scenePos(), QTransform());
-
-    // ako nismo kliknuli na labelu ili njen tekst vracamo sve labele na mesto
-    if (!item || (dynamic_cast<QGraphicsTextItem *>(item) && !item->parentItem())) {
-        for (const auto &label : _labels) {
-            label->restorePosition();
-        }
-    }
-
-    QGraphicsScene::mousePressEvent(event);
-}

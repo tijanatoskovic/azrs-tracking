@@ -380,10 +380,19 @@ git::Commit *git::Repository::findCurrentHead() const {
     return currentHead;
 }
 
-git::Branch *git::Repository::findCurrentBranch() const {
-    const Commit *head = findCurrentHead();
-    for (const auto &branch : _branches) {
-        if (branch->getLastCommit()->getHash() == head->getHash()) {
+git::Branch* git::Repository::findCurrentBranch() const {
+    Deferer defer;
+    const Commit* head = findCurrentHead();
+
+    git_reference* headRef = nullptr;
+    check(git_repository_head(&headRef, _repo), "Failed to retrieve repository HEAD");
+    defer([&headRef]() { git_reference_free(headRef); });
+
+    const char* refName = git_reference_name(headRef);
+    std::string branchName = std::string(refName).substr(11);
+
+    for (const auto& branch : _branches) {
+        if (branch->getBranchName() == branchName) {
             return branch.get();
         }
     }
