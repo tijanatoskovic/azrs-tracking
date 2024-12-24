@@ -378,10 +378,32 @@ git::Commit *git::Repository::findCurrentHead() const {
     return currentHead;
 }
 
-git::Branch *git::Repository::findCurrentBranch() const {
-    const Commit *head = findCurrentHead();
-    for (const auto &branch : _branches) {
-        if (branch->getLastCommit()->getHash() == head->getHash()) {
+git::Branch* git::Repository::findCurrentBranch() const {
+    Deferer defer;
+    const Commit* head = findCurrentHead();
+
+    git_reference* headRef = nullptr;
+    check(git_repository_head(&headRef, _repo), "Failed to retrieve repository HEAD");
+    defer([&headRef]() { git_reference_free(headRef); });
+
+    //prvo proverimo da li je HEAD detached
+    if (git_repository_head_detached(_repo) == 1) {
+        return nullptr;  // Nema aktivnog branch-a
+    }
+
+    const char* refName = git_reference_name(headRef);
+    std::string fullRefName(refName);
+
+    //provera da li referenca počinje sa "refs/heads/"
+    const std::string prefix = "refs/heads/";
+    if (fullRefName.find(prefix) != 0) {
+        return nullptr;  // Nije branch referenca
+    }
+
+    std::string branchName = fullRefName.substr(prefix.length());
+
+    for (const auto& branch : _branches) {
+        if (branch->getBranchName() == branchName) {
             return branch.get();
         }
     }

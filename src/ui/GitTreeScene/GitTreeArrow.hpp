@@ -18,6 +18,7 @@ class GitTreeArrow : public QObject, public QGraphicsPolygonItem {
     void contextMenuDragAndDrop(const GitTreeArrow *otherArrow, const QPointF &pos);
     bool checkCollision(const GitTreeArrow *otherArrow) const;
     void restorePosition();
+    int getArrowWidth() const;
 
    private slots:
     void checkout() const;

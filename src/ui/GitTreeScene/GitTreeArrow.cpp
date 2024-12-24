@@ -140,3 +140,10 @@ void GitTreeArrow::mousePressEvent(QGraphicsSceneMouseEvent *event) {
     setZValue(1);
     QGraphicsPolygonItem::mousePressEvent(event);
 }
+
+int GitTreeArrow::getArrowWidth() const {
+    QFont font("Arial", 12);
+    QFontMetrics fm(font);
+    int textWidth = fm.horizontalAdvance(_text);
+    return std::max(16 * factor, textWidth + 10 * factor);
+}

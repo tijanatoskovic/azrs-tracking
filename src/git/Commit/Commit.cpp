@@ -104,56 +104,74 @@ void git::Commit::amend(const Author &author, const std::string &msg) const {
     defer([&tree] { git_tree_free(tree); });
 }
 
-void git::Commit::setHead() const {
+void git::Commit::setHead() const{
     Deferer defer;
-
     git_reference *current_head = nullptr;
+    git_status_list *status_list = nullptr;
 
-    // oslobadjanje starog heada
-    if (git_repository_head(&current_head, _repo->_repo) == GIT_OK) {
-        git_reference_free(current_head);
-    }
+    defer([&]() {
+        if (current_head) git_reference_free(current_head);
+        if (status_list) git_status_list_free(status_list);
+    });
 
-    // postavljanje novog heada
+    check(git_repository_head(&current_head, _repo->_repo), "Failed to get current HEAD");
+
     git_oid commit_oid;
     check(git_oid_fromstr(&commit_oid, getHash(_commit).c_str()), "Invalid commit hash format");
 
-    // provera statusa radnog direktorijuma i staging area
     git_status_options status_opts = GIT_STATUS_OPTIONS_INIT;
-    status_opts.show               = GIT_STATUS_SHOW_INDEX_AND_WORKDIR;
-    status_opts.flags              = GIT_STATUS_OPT_INCLUDE_UNTRACKED;
+    status_opts.show = GIT_STATUS_SHOW_INDEX_AND_WORKDIR;
+    status_opts.flags = GIT_STATUS_OPT_INCLUDE_UNTRACKED;
 
-    git_status_list *status_list = nullptr;
     check(git_status_list_new(&status_list, _repo->_repo, &status_opts),
           "Failed to get status list");
 
     size_t changes_count = git_status_list_entrycount(status_list);
-
     if (changes_count > 0) {
-        const std::string error_message = "Cannot set HEAD: You have " +
-                                          std::to_string(changes_count) +
-                                          " uncommitted changes. Please commit or stash them.\n";
-        git_status_list_free(status_list);
-        throw std::runtime_error(error_message);
+        throw std::runtime_error("Cannot set HEAD: You have " +
+                               std::to_string(changes_count) +
+                               " uncommitted changes. Please commit or stash them.\n");
     }
 
-    git_status_list_free(status_list);
+    //proverimo da li je commit poslednji na nekoj grani pre postavljanja heada
+    bool found_branch = false;
+    for (const auto& branch : _repo->getBranches()) {
+        git_oid branch_tip_oid;
+        if (git_reference_name_to_id(&branch_tip_oid, _repo->_repo,
+            ("refs/heads/" + branch->getBranchName()).c_str()) == GIT_OK) {
 
-    check(git_repository_set_head_detached(_repo->_repo, &commit_oid),
-          "Could not set HEAD target commit");
+            if (git_oid_equal(&branch_tip_oid, &commit_oid)) {
+                // Commit je poslednji na ovoj grani, postavimo HEAD na granu
+                check(git_repository_set_head(_repo->_repo,
+                    ("refs/heads/" + branch->getBranchName()).c_str()),
+                    "Could not set HEAD to branch");
+                found_branch = true;
+                break;
+            }
+        }
+    }
 
-    // checkout opcije
+    //ako commit nije poslednji ni na jednoj grani onda je u detached stateu
+    if (!found_branch) {
+        check(git_repository_set_head_detached(_repo->_repo, &commit_oid),
+              "Could not set HEAD target commit");
+    }
+
+    //checkout options
     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
     opts.checkout_strategy =
         GIT_CHECKOUT_FORCE | GIT_CHECKOUT_REMOVE_UNTRACKED | GIT_CHECKOUT_UPDATE_SUBMODULES;
 
-    check(git_checkout_head(_repo->_repo, &opts), "Could not checkout HEAD to target commit");
+    check(git_checkout_head(_repo->_repo, &opts),
+          "Could not checkout HEAD to target commit");
 
-    // dodatna provera da li je head pravilno postavljen
+    // provera da li je novi head postavljen
     git_reference *new_head = nullptr;
     check(git_repository_head(&new_head, _repo->_repo), "Could not verify new HEAD");
-    defer([&new_head] { git_reference_free(new_head); });
+    git_reference_free(new_head);
 }
+
+
 std::string git::Commit::getBranch() const {
     Deferer defer;
     git_reference *branch = nullptr;

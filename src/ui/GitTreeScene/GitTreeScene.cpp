@@ -69,12 +69,23 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
         addItem(line.get());
     }
 
-    for (const auto &branch : _repo->getBranches()) {
-        auto lastCommitHash = branch->getLastCommit()->getHash();
-        int x               = _nodeX[lastCommitHash];
-        int y               = _nodeY[lastCommitHash];
+    std::map<std::pair<int, int>, std::vector<git::Branch*>> groups;
 
-        _labels.push_back(std::make_unique<GitTreeArrow>(branch.get(), calcx(x), calcy(y)));
+    for (const auto &branch : _repo->getBranches()) {
+        auto hash = branch->getLastCommit()->getHash();
+        groups[{_nodeX[hash], _nodeY[hash]}].push_back(branch.get());
+    }
+
+    for (const auto &[pos, branches] : groups) {
+        int baseX = calcx(pos.first);
+        int baseY = calcy(pos.second);
+        int offset = 0;
+
+        for (auto* branch : branches) {
+            auto label = std::make_unique<GitTreeArrow>(branch, baseX + offset, baseY);
+            offset += label->getArrowWidth();
+            _labels.push_back(std::move(label));
+        }
     }
 
     const git::Branch *activeBranch = _repo->findCurrentBranch();
@@ -139,36 +150,27 @@ void GitTreeScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *event) {
     QGraphicsItem *item = itemAt(event->scenePos(), QTransform());
 
     if (item) {
-        // ako je item tekst uzimamo njegovog roditelja
         if (auto *textItem = dynamic_cast<QGraphicsTextItem *>(item)) {
             item = textItem->parentItem();
         }
 
         if (auto *arrow = dynamic_cast<GitTreeArrow *>(item)) {
+            bool hasCollision = false;
             for (const auto &otherLabel : _labels) {
                 auto *otherArrow = otherLabel.get();
                 if (arrow != otherArrow) {
                     if (arrow->checkCollision(otherArrow)) {
                         arrow->contextMenuDragAndDrop(otherArrow, event->scenePos());
+                        hasCollision = true;
                         break;
                     }
                 }
+            }
+            if (!hasCollision) {
+                arrow->restorePosition();
             }
         }
     }
 
     QGraphicsScene::mouseReleaseEvent(event);
-}
-
-void GitTreeScene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
-    QGraphicsItem *item = itemAt(event->scenePos(), QTransform());
-
-    // ako nismo kliknuli na labelu ili njen tekst vracamo sve labele na mesto
-    if (!item || (dynamic_cast<QGraphicsTextItem *>(item) && !item->parentItem())) {
-        for (const auto &label : _labels) {
-            label->restorePosition();
-        }
-    }
-
-    QGraphicsScene::mousePressEvent(event);
 }
