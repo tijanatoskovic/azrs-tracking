@@ -173,6 +173,4 @@ void GitViewWindow::createNewBranch() {
 void GitViewWindow::repoSettings() {
     SettingsDialog settingsDialog(&_repo, this);
     settingsDialog.exec();
-
-    // TODO: dugmici etc
 }
