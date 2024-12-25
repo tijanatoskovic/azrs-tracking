@@ -3,7 +3,6 @@
 #include <QMessageBox>
 #include <QStandardItemModel>
 #include <QTreeView>
-#include <iostream>
 
 #include "git/File/File.hpp"
 #include "ui/GitTreeScene/GitTreeScene.hpp"

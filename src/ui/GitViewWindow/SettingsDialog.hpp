@@ -1,10 +1,6 @@
 #ifndef SETTINGSDIALOG_HPP
 #define SETTINGSDIALOG_HPP
 
-#include <qdatetime.h>
-#include <QTabWidget>
-#include <QWidget>
-#include <QDialog>
 #include "ui_SettingsDialog.h"
 #include "git/Repository/Repository.hpp"
 
@@ -14,13 +10,18 @@ class SettingsDialog : public QDialog {
 public:
     explicit SettingsDialog(git::Repository *repo = nullptr, QWidget *parent = nullptr);
 
-    Ui::SettingsDialog getUi() const;
+    static constexpr int colCount = 2;
+
+private slots:
+    void applySettings();
 
 private:
     Ui::SettingsDialog ui;
     git::Repository *_repo;
+
     void setupLocalTab();
     void setupGlobalTab();
+    void setupTable(const git::RepositoryConfig *config);
 };
 
 #endif  // SETTINGSDIALOG_HPP
