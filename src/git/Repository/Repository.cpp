@@ -1,5 +1,6 @@
 #include "Repository.hpp"
 
+#include <cstring>
 #include <iostream>
 #include <ranges>
 #include <stdexcept>
@@ -293,8 +294,22 @@ void git::Repository::push() const {
 
 void git::Repository::pull() {
     git_remote *remote = nullptr;
-    std::string remoteName = "origin";
-    std::string branchName = findCurrentBranch()->getBranchName();
+    Branch* currentBranch = findCurrentBranch();
+
+    if (currentBranch == nullptr) {
+        throw std::runtime_error("Current branch not found");
+    }
+
+    std::string branchName = currentBranch->getBranchName();
+
+    git_buf remote_name_buf = {};
+    std::string remoteName;
+
+    if (git_branch_upstream_remote(&remote_name_buf, _repo, ("refs/heads/" + branchName).c_str()) != 0) {
+        throw std::runtime_error("Failed to get upstream remote name");
+    }
+    remoteName = remote_name_buf.ptr;
+    git_buf_dispose(&remote_name_buf);
 
     if (git_remote_lookup(&remote, _repo, remoteName.c_str()) != 0) {
         throw std::runtime_error("Failed to get remote handle");
@@ -332,16 +347,8 @@ void git::Repository::pull() {
     }
     git_reference_free(headRef);
 
-    Branch* currentBranch = findCurrentBranch();
-    if (currentBranch == nullptr) {
-        git_object_free(remoteCommit);
-        git_object_free(localCommit);
-        throw std::runtime_error("Current branch not found");
-    }
-
     try {
-        currentBranch->merge(refName);
-        std::cout << "Merge completed." << std::endl;
+        currentBranch->merge(refName, false);
     } catch (const std::exception &e) {
         git_object_free(remoteCommit);
         git_object_free(localCommit);

@@ -13,6 +13,13 @@
 namespace git {
     class Branch : public Object {
        public:
+        struct merge_options {
+            const char **heads;
+            size_t heads_count;
+
+            git_annotated_commit **annotated;
+            size_t annotated_count;
+        };
         Branch(const Branch &other);
         Branch(const Branch &other, Repository *repo);
         Branch(Branch &&other) noexcept;
@@ -27,23 +34,13 @@ namespace git {
 
         static std::vector<std::unique_ptr<Branch>> getAllBranches(Repository *repo);
         static bool isMerged(const std::string& branch1, const std::string& branch2, Repository *repo);
-        void merge(std::string mergingBranch) const;
+        void merge(const std::string& mergingBranch, bool noCommit) const;
         void rebase(Branch *targetBranch);
 
-        struct merge_options {
-            const char **heads;
-            size_t heads_count;
-
-            git_annotated_commit **annotated;
-            size_t annotated_count;
-
-            unsigned int no_commit : 1;
-        };
-
-        Repository *getRepository() const;
+        [[nodiscard]] Repository *getRepository() const;
         void checkout() const;
-        std::string getBranchName() const;
-        git_reference *getBranchReference() const;
+        [[nodiscard]] std::string getBranchName() const;
+        [[nodiscard]] git_reference *getBranchReference() const;
 
        private:
         Repository *_repo;

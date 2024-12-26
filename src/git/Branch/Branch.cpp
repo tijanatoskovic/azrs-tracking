@@ -218,7 +218,7 @@ static void optsAddRefish(git::Branch::merge_options* opts, const char* refish) 
     opts->heads[opts->heads_count - 1] = refish;
 }
 
-void git::Branch::merge(std::string mergingBranch) const {
+void git::Branch::merge(const std::string& mergingBranch, bool noCommit) const {
     merge_options opts;
 
     mergeOptsInit(&opts);
@@ -277,7 +277,7 @@ void git::Branch::merge(std::string mergingBranch) const {
     if (git_index_has_conflicts(index)) {
         outputConflicts(index);
         checkError(0, "Conflicting indexes failed");
-    } else if (!opts.no_commit) {
+    } else if (noCommit) {
         createMergeCommit(index, &opts);
     }
 
