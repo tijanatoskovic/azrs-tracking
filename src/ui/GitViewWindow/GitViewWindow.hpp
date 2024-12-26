@@ -39,6 +39,7 @@ class GitViewWindow : public QMainWindow {
     static QColor textBrush(git::File::Status status);
     void updateIcons(const std::string& theme);
     void fillComboBox(const std::string& path1, const std::string& path2);
+    void pullFunction();
 
     Ui::GitViewWindow ui;
     git::Repository _repo;

@@ -1,5 +1,6 @@
 #include "Repository.hpp"
 
+#include <cstring>
 #include <iostream>
 #include <ranges>
 #include <stdexcept>
@@ -289,6 +290,73 @@ void git::Repository::push() const {
     }
 
     git_remote_free(remote);
+}
+
+void git::Repository::pull() {
+    git_remote *remote = nullptr;
+    Branch* currentBranch = findCurrentBranch();
+
+    if (currentBranch == nullptr) {
+        throw std::runtime_error("Current branch not found");
+    }
+
+    std::string branchName = currentBranch->getBranchName();
+
+    git_buf remote_name_buf = {};
+    std::string remoteName;
+
+    if (git_branch_upstream_remote(&remote_name_buf, _repo, ("refs/heads/" + branchName).c_str()) != 0) {
+        throw std::runtime_error("Failed to get upstream remote name");
+    }
+    remoteName = remote_name_buf.ptr;
+    git_buf_dispose(&remote_name_buf);
+
+    if (git_remote_lookup(&remote, _repo, remoteName.c_str()) != 0) {
+        throw std::runtime_error("Failed to get remote handle");
+    }
+
+    if (git_remote_fetch(remote, nullptr, nullptr, nullptr) != 0) {
+        git_remote_free(remote);
+        throw std::runtime_error("Failed to fetch from remote");
+    }
+
+    git_remote_free(remote);
+
+    git_oid oid;
+    std::string refName = "refs/remotes/" + remoteName + "/" + branchName;
+    if (git_reference_name_to_id(&oid, _repo, refName.c_str()) != 0) {
+        throw std::runtime_error("Failed to find the remote branch");
+    }
+
+    git_object *remoteCommit = nullptr;
+    if (git_object_lookup(&remoteCommit, _repo, &oid, GIT_OBJECT_COMMIT) != 0) {
+        throw std::runtime_error("Failed to lookup remote commit");
+    }
+
+    git_reference *headRef = nullptr;
+    if (git_repository_head(&headRef, _repo) != 0) {
+        git_object_free(remoteCommit);
+        throw std::runtime_error("Failed to get repository HEAD");
+    }
+
+    git_object *localCommit = nullptr;
+    if (git_reference_peel(&localCommit, headRef, GIT_OBJECT_COMMIT) != 0) {
+        git_object_free(remoteCommit);
+        git_reference_free(headRef);
+        throw std::runtime_error("Failed to peel HEAD");
+    }
+    git_reference_free(headRef);
+
+    try {
+        currentBranch->merge(refName, false);
+    } catch (const std::exception &e) {
+        git_object_free(remoteCommit);
+        git_object_free(localCommit);
+        throw std::runtime_error("Merge failed: " + std::string(e.what()));
+    }
+
+    git_object_free(remoteCommit);
+    git_object_free(localCommit);
 }
 
 void git::Repository::stashPush() const {
