@@ -82,6 +82,7 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
 
     connect(ui.commitButton, &QPushButton::clicked, this, &GitViewWindow::createCommit);
     connect(ui.branchButton, &QPushButton::clicked, this, &GitViewWindow::createNewBranch);
+    connect(ui.pullButton, &QPushButton::clicked, this, &GitViewWindow::pullFunction);
 }
 
 GitViewWindow::~GitViewWindow() {
@@ -265,7 +266,11 @@ void GitViewWindow::handleComboBox(int idx) {
     }
     ui.comboBoxStash->setCurrentIndex(0);
 }
-void GitViewWindow::fillComboBox(const std::string& path1, const std::string& path2) {
+void GitViewWindow::fillComboBox(const std::string &path1, const std::string &path2) {
     ui.comboBoxStash->addItem(QIcon(path1.c_str()), tr("stash"));
     ui.comboBoxStash->addItem(QIcon(path2.c_str()), tr("pop"));
 }
+void GitViewWindow::pullFunction() {
+    _repo.pull();
+}
+
