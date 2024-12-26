@@ -28,6 +28,7 @@ namespace git {
         static std::vector<std::unique_ptr<Branch>> getAllBranches(Repository *repo);
         static bool isMerged(const std::string& branch1, const std::string& branch2, Repository *repo);
         void merge(std::string mergingBranch) const;
+        void rebase(Branch *targetBranch);
 
         struct merge_options {
             const char **heads;
