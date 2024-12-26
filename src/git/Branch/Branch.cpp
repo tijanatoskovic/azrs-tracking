@@ -380,7 +380,7 @@ int git::Branch::resolveRefish(git_annotated_commit** commit, const char* refish
 }
 
 void git::Branch::createMergeCommit(git_index* index,
-                                    const git::Branch::merge_options* opts) const {
+                                    const merge_options* opts) const {
     git_oid tree_oid, commit_oid;
     git_tree* tree                     = nullptr;
     git_signature* sign                = nullptr;
@@ -405,7 +405,26 @@ void git::Branch::createMergeCommit(git_index* index,
     err = git_reference_dwim(&merge_ref, _repo->_repo, opts->heads[0]);
     checkError(err, "failed to DWIM reference");
 
-    checkError(git_signature_now(&sign, "Me", "me@example.com"), "failed to create signature");
+    // potpis za merge commit
+    git_config* config = nullptr;
+    git_config_entry* entry_name = nullptr;
+    git_config_entry* entry_email = nullptr;
+    const char* name   = nullptr;
+    const char* email  = nullptr;
+
+    checkError(git_repository_config(&config, _repo->_repo), "failed to open repo config");
+
+    checkError(git_config_get_entry(&entry_name, config, "user.name"), "failed to get user.name");
+    name = entry_name->value;
+
+    checkError(git_config_get_entry(&entry_email, config, "user.email"), "failed to get user.email");
+    email = entry_email->value;
+
+    checkError(git_signature_now(&sign, name, email), "failed to create signature");
+
+    git_config_entry_free(entry_name);
+    git_config_entry_free(entry_email);
+    git_config_free(config);
 
     if (merge_ref != nullptr) {
         checkError(git_branch_name(&msg_target, merge_ref),
