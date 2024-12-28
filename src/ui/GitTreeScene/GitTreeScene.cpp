@@ -12,8 +12,29 @@ namespace {
     constexpr int margin  = 20;
 }  // namespace
 
-GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
+GitTreeScene::GitTreeScene(git::Repository *repo, QObject *parent)
     : QGraphicsScene(parent), _repo(repo) {
+    draw();
+}
+
+void GitTreeScene::reset() {
+    _queue.clear();
+    _nodes.clear();
+    _nodeX.clear();
+    _nodeY.clear();
+    _lines.clear();
+    _labels.clear();
+
+    _queue.clear();
+    _returnedX.clear();
+
+    _head         = nullptr;
+    _activeBranch = nullptr;
+
+    _nodeNum = 0;
+}
+
+void GitTreeScene::draw() {
     auto *initCommit = _repo->getInitialCommit();
     if (!initCommit) {
         return;
@@ -69,7 +90,7 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
         addItem(line.get());
     }
 
-    std::map<std::pair<int, int>, std::vector<git::Branch*>> groups;
+    std::map<std::pair<int, int>, std::vector<git::Branch *>> groups;
 
     for (const auto &branch : _repo->getBranches()) {
         auto hash = branch->getLastCommit()->getHash();
@@ -77,11 +98,11 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
     }
 
     for (const auto &[pos, branches] : groups) {
-        int baseX = calcx(pos.first);
-        int baseY = calcy(pos.second);
+        int baseX  = calcx(pos.first);
+        int baseY  = calcy(pos.second);
         int offset = 0;
 
-        for (auto* branch : branches) {
+        for (auto *branch : branches) {
             auto label = std::make_unique<GitTreeArrow>(branch, baseX + offset, baseY);
             offset += label->getArrowWidth();
             _labels.push_back(std::move(label));
@@ -112,6 +133,11 @@ GitTreeScene::GitTreeScene(const git::Repository *repo, QObject *parent)
     if (_activeBranch == nullptr) {
         _head->setHeadColor();
     }
+}
+
+void GitTreeScene::redraw() {
+    reset();
+    draw();
 }
 
 void GitTreeScene::addLines(const git::Commit *commit) {

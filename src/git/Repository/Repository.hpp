@@ -16,16 +16,17 @@
 namespace git {
     class Repository : public Object {
         using FileCallback = std::function<void(const std::string &filename)>;
+        using GitCallback  = std::function<void()>;
 
        public:
         explicit Repository(const std::string &path);
         Repository(const Repository &other) = delete;
-        Repository(Repository &&other) = delete;
+        Repository(Repository &&other)      = delete;
 
         ~Repository();
 
         Repository &operator=(const Repository &other) = delete;
-        Repository &operator=(Repository &&other) = delete;
+        Repository &operator=(Repository &&other)      = delete;
 
         static std::string cloneRepository(const std::string &url, const std::string &path);
         static std::string newRepository(const std::string &path);
@@ -52,10 +53,12 @@ namespace git {
         void pull();
 
         void addFileCallback(const FileCallback &callback);
+        void addGitCallback(const GitCallback &callback);
         void loop();
         void stop();
         void updateFiles();
-        void addToStageArea(const File* file);
+        void addToStageArea(const File *file);
+        void updateCommits();
 
        private:
         Directory _dir;
@@ -66,12 +69,14 @@ namespace git {
         std::map<std::string, File::Status> _statuses;
         Author _author;
         std::vector<FileCallback> _fileCallbacks;
+        std::vector<GitCallback> _gitCallbacks;
         std::vector<std::string> _deletedFiles;
 
         std::vector<std::unique_ptr<uv_fs_event_t>> _uvEvents;
         std::unique_ptr<uv_loop_t> _uvLoop;
 
-        void handle(const std::string &filename);
+        void fileHandle(const std::string &filename);
+        void gitHandle();
     };
 }  // namespace git
 

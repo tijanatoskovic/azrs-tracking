@@ -4,7 +4,6 @@
 #include <QScrollBar>
 #include <QStandardItemModel>
 #include <QStyleHints>
-#include <QGuiApplication>
 #include <QTreeView>
 
 #include "git/File/File.hpp"
@@ -41,24 +40,10 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
 
     _deletedFiles = _repo.getDeletedFiles();
 
-    auto drawDir = [this] {
-        const git::Directory &_currentDirectory = _repo.getDirectory();
-        _model.setHorizontalHeaderLabels({QString::fromStdString(_currentDirectory.getName())});
-        populateTree(_model.invisibleRootItem(), _currentDirectory);
+    updateFileTree();
+    _repo.addFileCallback([this](const std::string &) { updateFileTree(); });
 
-        for (const auto &file : _deletedFiles) {
-            auto *nameItem = new QStandardItem(QString::fromStdString(file));
-            nameItem->setForeground(Qt::red);
-            _model.appendRow(nameItem);
-        }
-    };
-
-    drawDir();
-    _repo.addFileCallback([this, drawDir](const std::string &) {
-        _repo.updateFiles();
-        _model.clear();
-        drawDir();
-    });
+    _repo.addGitCallback([this] { emit gitRedraw(); });
 
     _watcherThread = std::make_unique<std::thread>([&] { _repo.loop(); });
 
@@ -76,7 +61,8 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
         palette::set("light");
         updateIcons("light");
     });
-    connect(ui.comboBoxStash, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &GitViewWindow::handleComboBox);
+    connect(ui.comboBoxStash, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            &GitViewWindow::handleComboBox);
 
     connect(ui.commitButton, &QPushButton::clicked, this, &GitViewWindow::createCommit);
     connect(ui.branchButton, &QPushButton::clicked, this, &GitViewWindow::createNewBranch);
@@ -84,6 +70,8 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
 
     connect(ui.gitFilesView, &QTreeView::customContextMenuRequested, this,
             &GitViewWindow::showContextMenu);
+
+    connect(this, &GitViewWindow::gitRedraw, this, &GitViewWindow::redraw);
 }
 
 GitViewWindow::~GitViewWindow() {
@@ -218,7 +206,7 @@ void GitViewWindow::addFile(const git::File *file) {
     _repo.addToStageArea(file);
 }
 
-void GitViewWindow::updateIcons(const std::string& theme) {
+void GitViewWindow::updateIcons(const std::string &theme) {
     // prevent triggering action when theme is changed
     ui.comboBoxStash->blockSignals(true);
     // added placeholder for comboBox
@@ -228,7 +216,7 @@ void GitViewWindow::updateIcons(const std::string& theme) {
     if (theme == "system") {
         auto const scheme = QGuiApplication::styleHints()->colorScheme();
         if (scheme == Qt::ColorScheme::Dark) {
-           fillComboBox(":/icons/stash_w.svg", ":/icons/pop_w.svg");
+            fillComboBox(":/icons/stash_w.svg", ":/icons/pop_w.svg");
         } else {
             fillComboBox(":/icons/stash_b.svg", ":/icons/pop_b.svg");
         }
@@ -245,12 +233,12 @@ void GitViewWindow::updateIcons(const std::string& theme) {
     });
 }
 
-void GitViewWindow::handleComboBox(int idx) {
+void GitViewWindow::handleComboBox(int idx) const {
     if (idx == 0) {
         return;
     }
-    QString opt = ui.comboBoxStash->itemText(idx);
-    if (opt == "stash") {
+
+    if (ui.comboBoxStash->itemText(idx) == "stash") {
         try {
             _repo.stashPush();
         } catch (const std::runtime_error &e) {
@@ -266,7 +254,28 @@ void GitViewWindow::handleComboBox(int idx) {
     ui.comboBoxStash->setCurrentIndex(0);
 }
 
-void GitViewWindow::fillComboBox(const std::string &path1, const std::string &path2) {
+void GitViewWindow::redraw() {
+    _repo.updateCommits();
+    _gitTreeScene.redraw();
+    updateFileTree();
+}
+
+void GitViewWindow::updateFileTree() {
+    _model.clear();
+    _repo.updateFiles();
+
+    const git::Directory &_currentDirectory = _repo.getDirectory();
+    _model.setHorizontalHeaderLabels({QString::fromStdString(_currentDirectory.getName())});
+    populateTree(_model.invisibleRootItem(), _currentDirectory);
+
+    for (const auto &file : _deletedFiles) {
+        auto *nameItem = new QStandardItem(QString::fromStdString(file));
+        nameItem->setForeground(Qt::red);
+        _model.appendRow(nameItem);
+    }
+}
+
+void GitViewWindow::fillComboBox(const std::string &path1, const std::string &path2) const {
     ui.comboBoxStash->addItem(QIcon(path1.c_str()), tr("stash"));
     ui.comboBoxStash->addItem(QIcon(path2.c_str()), tr("pop"));
 }
@@ -274,4 +283,3 @@ void GitViewWindow::fillComboBox(const std::string &path1, const std::string &pa
 void GitViewWindow::pullFunction() {
     _repo.pull();
 }
-

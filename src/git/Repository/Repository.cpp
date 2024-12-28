@@ -7,19 +7,11 @@
 #include "git/git.hpp"
 
 git::Repository::Repository(const std::string &path)
-    : _dir(path, this), _gitDir(path, this), _initialCommit(nullptr), _uvLoop(nullptr) {
+    : _dir(path, this), _gitDir(path + "/.git", this), _initialCommit(nullptr), _uvLoop(nullptr) {
     Deferer defer;
     check(git_repository_open(&_repo, path.c_str()), "Failed to open a repository");
 
-    _branches = Branch::getAllBranches(this);
-
-    for (const auto &commit : _allCommits | std::views::values) {
-        if (commit->getParents().empty()) {
-            _initialCommit = commit.get();
-            break;
-        }
-    }
-
+    updateCommits();
     updateFileStatus();
 
     git_config *config = nullptr;
@@ -33,6 +25,18 @@ git::Repository::Repository(const std::string &path)
     check(git_config_get_string(&email, config, "user.email"), "Failed to read email");
 
     _author = Author({name}, {email});
+}
+
+inline void git::Repository::updateCommits() {
+    _branches.clear();
+    _branches = Branch::getAllBranches(this);
+
+    for (const auto &commit : _allCommits | std::views::values) {
+        if (commit->getParents().empty()) {
+            _initialCommit = commit.get();
+            break;
+        }
+    }
 }
 
 git::Repository::~Repository() {
@@ -462,9 +466,19 @@ void git::Repository::addFileCallback(const FileCallback &callback) {
     _fileCallbacks.push_back(callback);
 }
 
-void git::Repository::handle(const std::string &filename) {
+void git::Repository::addGitCallback(const GitCallback &callback) {
+    _gitCallbacks.push_back(callback);
+}
+
+void git::Repository::fileHandle(const std::string &filename) {
     for (auto &callback : _fileCallbacks) {
         callback(filename);
+    }
+}
+
+void git::Repository::gitHandle() {
+    for (auto &callback : _gitCallbacks) {
+        callback();
     }
 }
 
@@ -476,9 +490,8 @@ void git::Repository::loop() {
     _uvLoop.reset(new uv_loop_t);
     check(uv_loop_init(_uvLoop.get()), "Error initializing loop");
 
-    auto callback = [this](const File::Type type, const std::string &path) {
+    auto dirCallback = [this](const File::Type type, const std::string &path) {
         if (type == File::Type::DIRECTORY) {
-            std::cout << path << std::endl;
             _uvEvents.emplace_back(new uv_fs_event_t);
             const auto event = _uvEvents.back().get();
             event->data      = this;
@@ -486,21 +499,43 @@ void git::Repository::loop() {
             uv_fs_event_init(_uvLoop.get(), event);
             uv_fs_event_start(
                 event,
-                [](uv_fs_event_t *handle, const char *filename, const int status, const int) {
+                [](uv_fs_event_t *handle, const char *filename, const int, const int) {
                     constexpr size_t maxPathLength = 1024;
                     std::array<char, maxPathLength + 1> buff;
                     size_t pathLength = maxPathLength;
                     uv_fs_event_getpath(handle, buff.data(), &pathLength);
 
                     const auto repo = static_cast<Repository *>(handle->data);
-                    repo->handle(std::string(buff.data()) + "/" + std::string(filename));
+                    repo->fileHandle(std::string(buff.data()) + "/" + std::string(filename));
                 },
                 path.c_str(), 0);
         }
     };
 
-    _dir.recurse(callback);
-    _gitDir.recurse(callback);
+    auto gitCallback = [this](const File::Type type, const std::string &path) {
+        if (type == File::Type::DIRECTORY) {
+            _uvEvents.emplace_back(new uv_fs_event_t);
+            const auto event = _uvEvents.back().get();
+            event->data      = this;
+
+            uv_fs_event_init(_uvLoop.get(), event);
+            uv_fs_event_start(
+                event,
+                [](uv_fs_event_t *handle, const char *filename, const int, const int) {
+                    constexpr size_t maxPathLength = 1024;
+                    std::array<char, maxPathLength + 1> buff;
+                    size_t pathLength = maxPathLength;
+                    uv_fs_event_getpath(handle, buff.data(), &pathLength);
+
+                    const auto repo = static_cast<Repository *>(handle->data);
+                    repo->gitHandle();
+                },
+                path.c_str(), 0);
+        }
+    };
+
+    _dir.recurse(dirCallback);
+    _gitDir.recurse(gitCallback);
 
     if (uv_run(_uvLoop.get(), UV_RUN_DEFAULT) != 0) {
         throw std::runtime_error("Error running loop");

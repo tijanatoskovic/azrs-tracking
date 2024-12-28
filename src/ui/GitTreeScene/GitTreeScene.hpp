@@ -12,15 +12,18 @@
 class GitTreeNode;
 class GitTreeScene : public QGraphicsScene {
    public:
-    explicit GitTreeScene(const git::Repository *repo, QObject *parent = nullptr);
+    explicit GitTreeScene(git::Repository *repo, QObject *parent = nullptr);
     void updateHead(GitTreeNode *node);
-    void mouseReleaseEvent(QGraphicsSceneMouseEvent *event);
+    void mouseReleaseEvent(QGraphicsSceneMouseEvent *event) override;
+    void redraw();
 
    private:
+    void reset();
+    void draw();
     void addLines(const git::Commit *commit);
     int nextX(const git::Commit *parent, bool fstChild);
 
-    const git::Repository *_repo;
+    git::Repository *_repo;
     std::vector<std::unique_ptr<GitTreeNode>> _nodes;
     std::vector<std::unique_ptr<GitTreeLine>> _lines;
     std::vector<std::unique_ptr<GitTreeArrow>> _labels;
