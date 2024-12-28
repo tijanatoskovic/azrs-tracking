@@ -502,6 +502,13 @@ void git::Branch::rebase(git::Branch *targetBranch) {
     git_signature *signature = nullptr;
     git_index* index = nullptr;
     git_rebase_options rbOpts;
+
+    git_config* config = nullptr;
+    git_config_entry* entry_name = nullptr;
+    git_config_entry* entry_email = nullptr;
+    const char* name   = nullptr;
+    const char* email  = nullptr;
+
     Repository *repo = getRepository();
 
     defer([&]() {
@@ -510,6 +517,9 @@ void git::Branch::rebase(git::Branch *targetBranch) {
         if (signature) git_signature_free(signature);
         if (rb) git_rebase_free(rb);
         if (index) git_index_free(index);
+        if (entry_name) git_config_entry_free(entry_name);
+        if (entry_email) git_config_entry_free(entry_email);
+        if(config) git_config_free(config);
     });
 
     Commit *srcCommit = getLastCommit();
@@ -523,12 +533,15 @@ void git::Branch::rebase(git::Branch *targetBranch) {
 
     int result = git_rebase_init(&rb, repo->_repo, asrcCommit, nullptr, atargetCommit, &rbOpts);
     if (result < 0) {
-        // da li ce se osloboditi memorija? defer?
         throw std::runtime_error("Failed initializing rebase");
     }
-
-    // KASNIJE treba ovo da se menja!!
-    check(git_signature_now(&signature, "Rebaser", "rebaser@rebaser.rb"),"Failed to create signature");
+    
+    check(git_repository_config(&config, _repo->_repo), "Failed to open repo config");
+    check(git_config_get_entry(&entry_name, config, "user.name"), "Failed to get user.name");
+    name = entry_name->value;
+    check(git_config_get_entry(&entry_email, config, "user.email"), "Failed to get user.email");
+    email = entry_email->value;
+    check(git_signature_now(&signature, name, email), "Failed to create signature");
 
     git_oid final_commit_id;
     git_rebase_operation *op = nullptr;
