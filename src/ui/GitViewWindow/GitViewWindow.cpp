@@ -6,7 +6,6 @@
 #include <QStyleHints>
 #include <QGuiApplication>
 #include <QTreeView>
-#include <iostream>
 
 #include "git/File/File.hpp"
 #include "ui/GitTreeScene/GitTreeScene.hpp"
@@ -37,7 +36,6 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     ui.gitGraphicsView->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     ui.gitFilesView->setModel(&_model);
     ui.gitFilesView->setContextMenuPolicy(Qt::CustomContextMenu);
-    connect(ui.gitFilesView, &QTreeView::customContextMenuRequested, this, &GitViewWindow::showContextMenu);
 
     updateIcons("system");
 
@@ -83,6 +81,9 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     connect(ui.commitButton, &QPushButton::clicked, this, &GitViewWindow::createCommit);
     connect(ui.branchButton, &QPushButton::clicked, this, &GitViewWindow::createNewBranch);
     connect(ui.pullButton, &QPushButton::clicked, this, &GitViewWindow::pullFunction);
+
+    connect(ui.gitFilesView, &QTreeView::customContextMenuRequested, this,
+            &GitViewWindow::showContextMenu);
 }
 
 GitViewWindow::~GitViewWindow() {
@@ -106,9 +107,9 @@ QColor GitViewWindow::textBrush(const git::File::Status status) {
             return {255, 140, 0};
         case git::File::Status::ADDED:
             return {144, 238, 144};
+        default:
+            throw std::runtime_error("Unknown file status");
     }
-
-    throw std::runtime_error("Unknown file status");
 }
 
 void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory &directory) {
@@ -204,9 +205,7 @@ void GitViewWindow::showContextMenu(const QPoint &point) {
         if (file != nullptr) {
             QMenu menu(this);
             const QAction *addAction = menu.addAction("add");
-            connect(addAction, &QAction::triggered, this, [this, file]() {
-                addFile(file);
-            });
+            connect(addAction, &QAction::triggered, this, [this, file]() { addFile(file); });
             QAction *cancelAction = menu.addAction("cancel");
             connect(cancelAction, &QAction::triggered, &menu, &QMenu::close);
 
@@ -215,7 +214,7 @@ void GitViewWindow::showContextMenu(const QPoint &point) {
     }
 }
 
-void GitViewWindow::addFile(const git::File* file) {
+void GitViewWindow::addFile(const git::File *file) {
     _repo.addToStageArea(file);
 }
 
@@ -229,14 +228,14 @@ void GitViewWindow::updateIcons(const std::string& theme) {
     if (theme == "system") {
         auto const scheme = QGuiApplication::styleHints()->colorScheme();
         if (scheme == Qt::ColorScheme::Dark) {
-           fillComboBox("../../resources/icons/stash_w.svg", "../../resources/icons/pop_w.svg");
+           fillComboBox(":/icons/stash_w.svg", ":/icons/pop_w.svg");
         } else {
-            fillComboBox("../../resources/icons/stash_b.svg", "../../resources/icons/pop_b.svg");
+            fillComboBox(":/icons/stash_b.svg", ":/icons/pop_b.svg");
         }
     } else if (theme == "dark") {
-        fillComboBox("../../resources/icons/stash_w.svg", "../../resources/icons/pop_w.svg");
+        fillComboBox(":/icons/stash_w.svg", ":/icons/pop_w.svg");
     } else {
-        fillComboBox("../../resources/icons/stash_b.svg", "../../resources/icons/pop_b.svg");
+        fillComboBox(":/icons/stash_b.svg", ":/icons/pop_b.svg");
     }
     ui.comboBoxStash->blockSignals(false);
     disconnect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, nullptr, nullptr);
@@ -266,10 +265,12 @@ void GitViewWindow::handleComboBox(int idx) {
     }
     ui.comboBoxStash->setCurrentIndex(0);
 }
+
 void GitViewWindow::fillComboBox(const std::string &path1, const std::string &path2) {
     ui.comboBoxStash->addItem(QIcon(path1.c_str()), tr("stash"));
     ui.comboBoxStash->addItem(QIcon(path2.c_str()), tr("pop"));
 }
+
 void GitViewWindow::pullFunction() {
     _repo.pull();
 }

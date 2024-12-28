@@ -35,7 +35,7 @@ class GitViewWindow : public QMainWindow {
     void handleComboBox(int idx);
 
    private:
-    void populateTree(QStandardItem *parentItem, const git::Directory &directory);
+    static void populateTree(QStandardItem *parentItem, const git::Directory &directory);
     static QColor textBrush(git::File::Status status);
     void updateIcons(const std::string& theme);
     void fillComboBox(const std::string& path1, const std::string& path2);

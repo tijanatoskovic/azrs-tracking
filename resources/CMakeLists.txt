@@ -1,7 +1,7 @@
-qt_add_resources(GitMosaic
+qt_add_resources(GitMosaic "icons"
         FILES
-            pop_b.svg
-            pop_w.svg
-            stash_b.svg
-            stash_w.svg
+        icons/pop_b.svg
+        icons/pop_w.svg
+        icons/stash_b.svg
+        icons/stash_w.svg
 )

@@ -1,5 +1,4 @@
 #include <QTranslator>
-#include <iostream>
 
 #include "git/git.hpp"
 #include "ui/MainWindow/MainWindow.hpp"
