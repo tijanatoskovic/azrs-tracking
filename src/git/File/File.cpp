@@ -1,7 +1,6 @@
 #include "File.hpp"
 
 #include "git/Repository/Repository.hpp"
-#include "git/git.hpp"
 
 git::File::File(const std::string& path, Repository* repo)
     : _path(canonical(std::filesystem::path(path))), _repo(repo) {}

@@ -10,6 +10,7 @@ namespace git {
     class File {
        public:
         enum class Status { CURRENT, IGNORED, ADDED, MODIFIED, DELETED };
+        enum class Type { DIRECTORY, FILE };
 
         File(const std::string &path, Repository *repo);
 

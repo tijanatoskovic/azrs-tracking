@@ -20,12 +20,12 @@ namespace git {
        public:
         explicit Repository(const std::string &path);
         Repository(const Repository &other) = delete;
-        Repository(Repository &&other) noexcept;
+        Repository(Repository &&other) = delete;
 
         ~Repository();
 
         Repository &operator=(const Repository &other) = delete;
-        Repository &operator=(Repository &&other) noexcept;
+        Repository &operator=(Repository &&other) = delete;
 
         static std::string cloneRepository(const std::string &url, const std::string &path);
         static std::string newRepository(const std::string &path);
@@ -59,6 +59,7 @@ namespace git {
 
        private:
         Directory _dir;
+        Directory _gitDir;
         std::vector<std::unique_ptr<Branch>> _branches;
         Commit *_initialCommit;
         std::map<std::string, std::unique_ptr<Commit>> _allCommits;
@@ -67,7 +68,8 @@ namespace git {
         std::vector<FileCallback> _fileCallbacks;
         std::vector<std::string> _deletedFiles;
 
-        uv_fs_event_t *_uvEvent;
+        std::vector<std::unique_ptr<uv_fs_event_t>> _uvEvents;
+        std::unique_ptr<uv_loop_t> _uvLoop;
 
         void handle(const std::string &filename);
     };

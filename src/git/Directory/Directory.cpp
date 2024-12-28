@@ -42,3 +42,15 @@ git::File::Status git::Directory::getStatus() const {
     statuses[_path] = combined;
     return combined;
 }
+
+void git::Directory::recurse(const Callback& callback) const {
+    callback(Type::DIRECTORY, _path);
+
+    for (const auto& file : _files) {
+        if (const auto* dir = dynamic_cast<const Directory*>(file.get())) {
+            dir->recurse(callback);
+        } else {
+            callback(Type::FILE, _path);
+        }
+    }
+}

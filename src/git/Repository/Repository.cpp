@@ -1,6 +1,5 @@
 #include "Repository.hpp"
 
-#include <cstring>
 #include <iostream>
 #include <ranges>
 #include <stdexcept>
@@ -8,7 +7,7 @@
 #include "git/git.hpp"
 
 git::Repository::Repository(const std::string &path)
-    : _dir(path, this), _initialCommit(nullptr), _author(), _uvEvent(nullptr) {
+    : _dir(path, this), _gitDir(path, this), _initialCommit(nullptr), _uvLoop(nullptr) {
     Deferer defer;
     check(git_repository_open(&_repo, path.c_str()), "Failed to open a repository");
 
@@ -36,34 +35,14 @@ git::Repository::Repository(const std::string &path)
     _author = Author({name}, {email});
 }
 
-git::Repository::Repository(Repository &&other) noexcept
-    : _dir(std::move(other._dir)),
-      _branches(std::move(other._branches)),
-      _initialCommit(other._initialCommit),
-      _allCommits(std::move(other._allCommits)),
-      _author(std::move(other._author)),
-      _uvEvent(other._uvEvent) {
-    _repo = other._repo;
-}
-
 git::Repository::~Repository() {
     stop();
-    git_repository_free(_repo);
-}
 
-git::Repository &git::Repository::operator=(Repository &&other) noexcept {
-    if (this == &other) {
-        return *this;
+    if (_uvLoop.get()) {
+        uv_loop_close(_uvLoop.get());
     }
 
-    Repository temp(std::move(other));
-    std::swap(_repo, temp._repo);
-    std::swap(_initialCommit, temp._initialCommit);
-    std::swap(_branches, temp._branches);
-    std::swap(_dir, temp._dir);
-    std::swap(_allCommits, temp._allCommits);
-
-    return *this;
+    git_repository_free(_repo);
 }
 
 std::string git::Repository::cloneRepository(const std::string &url, const std::string &path) {
@@ -234,11 +213,11 @@ void git::Repository::stashPop() const {
 
 int cred_acquire_cb(git_credential **out, const char *, const char *, unsigned int allowed_types,
                     void *) {
-    // TODO: ovo ne sme hardcodirano...
-    const char *username = "...";
-    const char *password = "...";
-
     if (allowed_types & GIT_CREDENTIAL_USERPASS_PLAINTEXT) {
+        // TODO: ovo ne sme hardcodirano...
+        const char *username = "...";
+        const char *password = "...";
+
         return git_credential_userpass_plaintext_new(out, username, password);
     }
 
@@ -293,8 +272,8 @@ void git::Repository::push() const {
 }
 
 void git::Repository::pull() {
-    git_remote *remote = nullptr;
-    Branch* currentBranch = findCurrentBranch();
+    git_remote *remote    = nullptr;
+    Branch *currentBranch = findCurrentBranch();
 
     if (currentBranch == nullptr) {
         throw std::runtime_error("Current branch not found");
@@ -305,7 +284,8 @@ void git::Repository::pull() {
     git_buf remote_name_buf = {};
     std::string remoteName;
 
-    if (git_branch_upstream_remote(&remote_name_buf, _repo, ("refs/heads/" + branchName).c_str()) != 0) {
+    if (git_branch_upstream_remote(&remote_name_buf, _repo, ("refs/heads/" + branchName).c_str()) !=
+        0) {
         throw std::runtime_error("Failed to get upstream remote name");
     }
     remoteName = remote_name_buf.ptr;
@@ -394,7 +374,6 @@ void git::Repository::stashPush() const {
         throw std::runtime_error("Error stashing changes: " +
                                  std::string(err ? err->message : "Unknown error"));
     }
-
 }
 
 std::map<std::string, git::File::Status> git::Repository::getFileStatus() const {
@@ -446,23 +425,23 @@ git::Commit *git::Repository::findCurrentHead() const {
     return currentHead;
 }
 
-git::Branch* git::Repository::findCurrentBranch() const {
+git::Branch *git::Repository::findCurrentBranch() const {
     Deferer defer;
-    const Commit* head = findCurrentHead();
+    const Commit *head = findCurrentHead();
 
-    git_reference* headRef = nullptr;
+    git_reference *headRef = nullptr;
     check(git_repository_head(&headRef, _repo), "Failed to retrieve repository HEAD");
     defer([&headRef]() { git_reference_free(headRef); });
 
-    //prvo proverimo da li je HEAD detached
+    // prvo proverimo da li je HEAD detached
     if (git_repository_head_detached(_repo) == 1) {
         return nullptr;  // Nema aktivnog branch-a
     }
 
-    const char* refName = git_reference_name(headRef);
+    const char *refName = git_reference_name(headRef);
     std::string fullRefName(refName);
 
-    //provera da li referenca počinje sa "refs/heads/"
+    // provera da li referenca počinje sa "refs/heads/"
     const std::string prefix = "refs/heads/";
     if (fullRefName.find(prefix) != 0) {
         return nullptr;  // Nije branch referenca
@@ -470,7 +449,7 @@ git::Branch* git::Repository::findCurrentBranch() const {
 
     std::string branchName = fullRefName.substr(prefix.length());
 
-    for (const auto& branch : _branches) {
+    for (const auto &branch : _branches) {
         if (branch->getBranchName() == branchName) {
             return branch.get();
         }
@@ -490,36 +469,50 @@ void git::Repository::handle(const std::string &filename) {
 }
 
 void git::Repository::loop() {
-    const auto loop = uv_default_loop();
-
-    if (_uvEvent != nullptr) {
+    if (!_uvEvents.empty()) {
         throw std::runtime_error("Loop already running");
     }
 
-    _uvEvent       = new uv_fs_event_t;
-    _uvEvent->data = this;
-    uv_fs_event_init(loop, _uvEvent);
-    uv_fs_event_start(
-        _uvEvent,
-        [](uv_fs_event_t *handle, const char *filename, const int events, const int status) {
-            const auto repo = static_cast<Repository *>(handle->data);
-            repo->handle(filename);
-        },
-        _dir.getPath().c_str(), UV_FS_EVENT_RECURSIVE);
+    _uvLoop.reset(new uv_loop_t);
+    check(uv_loop_init(_uvLoop.get()), "Error initializing loop");
 
-    if (uv_run(loop, UV_RUN_DEFAULT) != 0) {
+    auto callback = [this](const File::Type type, const std::string &path) {
+        if (type == File::Type::DIRECTORY) {
+            std::cout << path << std::endl;
+            _uvEvents.emplace_back(new uv_fs_event_t);
+            const auto event = _uvEvents.back().get();
+            event->data      = this;
+
+            uv_fs_event_init(_uvLoop.get(), event);
+            uv_fs_event_start(
+                event,
+                [](uv_fs_event_t *handle, const char *filename, const int status, const int) {
+                    constexpr size_t maxPathLength = 1024;
+                    std::array<char, maxPathLength + 1> buff;
+                    size_t pathLength = maxPathLength;
+                    uv_fs_event_getpath(handle, buff.data(), &pathLength);
+
+                    const auto repo = static_cast<Repository *>(handle->data);
+                    repo->handle(std::string(buff.data()) + "/" + std::string(filename));
+                },
+                path.c_str(), 0);
+        }
+    };
+
+    _dir.recurse(callback);
+    _gitDir.recurse(callback);
+
+    if (uv_run(_uvLoop.get(), UV_RUN_DEFAULT) != 0) {
         throw std::runtime_error("Error running loop");
     }
 }
 
 void git::Repository::stop() {
-    if (_uvEvent == nullptr) {
-        return;
+    for (auto &event : _uvEvents) {
+        uv_fs_event_stop(event.get());
     }
 
-    uv_fs_event_stop(_uvEvent);
-    delete _uvEvent;
-    _uvEvent = nullptr;
+    _uvEvents.clear();
 }
 
 void git::Repository::updateFiles() {
