@@ -33,6 +33,8 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     ui.gitGraphicsView->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     ui.gitGraphicsView->setRenderHint(QPainter::Antialiasing);
     ui.gitGraphicsView->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+    ui.gitGraphicsView->verticalScrollBar()->setSliderPosition(0);
+    ui.gitGraphicsView->horizontalScrollBar()->setSliderPosition(0);
     ui.gitFilesView->setModel(&_model);
     ui.gitFilesView->setContextMenuPolicy(Qt::CustomContextMenu);
 
@@ -41,7 +43,7 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     _deletedFiles = _repo.getDeletedFiles();
 
     updateFileTree();
-    _repo.addFileCallback([this](const std::string &) { updateFileTree(); });
+    _repo.addFileCallback([this](const std::string &) { emit filesRedraw(); });
 
     _repo.addGitCallback([this] { emit gitRedraw(); });
 
@@ -72,6 +74,7 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
             &GitViewWindow::showContextMenu);
 
     connect(this, &GitViewWindow::gitRedraw, this, &GitViewWindow::redraw);
+    connect(this, &GitViewWindow::filesRedraw, this, &GitViewWindow::updateFileTree);
 }
 
 GitViewWindow::~GitViewWindow() {
@@ -296,7 +299,7 @@ void GitViewWindow::pull() {
     }
 }
 
-void GitViewWindow::push() {
+void GitViewWindow::push() const {
     try {
         _repo.push();
     } catch (const std::runtime_error &e) {

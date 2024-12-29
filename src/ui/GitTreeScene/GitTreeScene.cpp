@@ -124,7 +124,7 @@ void GitTreeScene::draw() {
     const git::Commit *head = _repo->findCurrentHead();
     for (const auto &node : _nodes) {
         const git::Commit *tmp = node->getCommit();
-        if (head->getHash() == tmp->getHash()) {
+        if (head != nullptr && head->getHash() == tmp->getHash()) {
             _head = node.get();
         }
 

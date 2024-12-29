@@ -36,10 +36,11 @@ class GitViewWindow : public QMainWindow {
     void redraw();
     void updateFileTree();
     void pull();
-    void push();
+    void push() const;
 
    signals:
     void gitRedraw();
+    void filesRedraw();
 
    private:
     static void populateTree(QStandardItem *parentItem, const git::Directory &directory);
