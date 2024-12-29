@@ -231,6 +231,9 @@ void git::Branch::merge(const std::string& mergingBranch, bool noCommit) const {
         err = git_merge(_repo->_repo, const_cast<const git_annotated_commit**>(opts.annotated),
                         opts.annotated_count, &merge_opts, &checkout_opts);
         checkError(err, "merge options failed");
+
+        err = git_repository_state_cleanup(_repo->_repo);
+        checkError(err, "git_repository_state_cleanup failed");
     }
 
     // ako smo stigli do ovde onda znaci da smo zapravo uradili merge
