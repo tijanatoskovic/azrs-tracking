@@ -35,6 +35,8 @@ class GitViewWindow : public QMainWindow {
     void handleComboBox(int idx) const;
     void redraw();
     void updateFileTree();
+    void pull();
+    void push();
 
    signals:
     void gitRedraw();
@@ -44,7 +46,6 @@ class GitViewWindow : public QMainWindow {
     static QColor textBrush(git::File::Status status);
     void updateIcons(const std::string &theme);
     void fillComboBox(const std::string &path1, const std::string &path2) const;
-    void pullFunction();
 
     Ui::GitViewWindow ui;
     git::Repository _repo;

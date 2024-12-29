@@ -66,8 +66,8 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
 
     connect(ui.commitButton, &QPushButton::clicked, this, &GitViewWindow::createCommit);
     connect(ui.branchButton, &QPushButton::clicked, this, &GitViewWindow::createNewBranch);
-    connect(ui.pullButton, &QPushButton::clicked, this, &GitViewWindow::pullFunction);
-
+    connect(ui.pullButton, &QPushButton::clicked, this, &GitViewWindow::pull);
+    connect(ui.pushButton, &QPushButton::clicked, this, &GitViewWindow::push);
     connect(ui.gitFilesView, &QTreeView::customContextMenuRequested, this,
             &GitViewWindow::showContextMenu);
 
@@ -216,13 +216,21 @@ void GitViewWindow::updateIcons(const std::string &theme) {
     if (theme == "system") {
         auto const scheme = QGuiApplication::styleHints()->colorScheme();
         if (scheme == Qt::ColorScheme::Dark) {
+            ui.pullButton->setIcon(QIcon(":/icons/pull_w.png"));
+            ui.pushButton->setIcon(QIcon(":/icons/push_w.png"));
             fillComboBox(":/icons/stash_w.svg", ":/icons/pop_w.svg");
         } else {
+            ui.pullButton->setIcon(QIcon(":/icons/pull_b.png"));
+            ui.pushButton->setIcon(QIcon(":/icons/push_b.png"));
             fillComboBox(":/icons/stash_b.svg", ":/icons/pop_b.svg");
         }
     } else if (theme == "dark") {
+        ui.pullButton->setIcon(QIcon(":/icons/pull_w.png"));
+        ui.pushButton->setIcon(QIcon(":/icons/push_w.png"));
         fillComboBox(":/icons/stash_w.svg", ":/icons/pop_w.svg");
     } else {
+        ui.pullButton->setIcon(QIcon(":/icons/pull_b.png"));
+        ui.pushButton->setIcon(QIcon(":/icons/push_b.png"));
         fillComboBox(":/icons/stash_b.svg", ":/icons/pop_b.svg");
     }
     ui.comboBoxStash->blockSignals(false);
@@ -280,6 +288,18 @@ void GitViewWindow::fillComboBox(const std::string &path1, const std::string &pa
     ui.comboBoxStash->addItem(QIcon(path2.c_str()), tr("pop"));
 }
 
-void GitViewWindow::pullFunction() {
-    _repo.pull();
+void GitViewWindow::pull() {
+    try {
+        _repo.pull();
+    } catch (const std::runtime_error &e) {
+        QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
+    }
+}
+
+void GitViewWindow::push() {
+    try {
+        _repo.push();
+    } catch (const std::runtime_error &e) {
+        QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
+    }
 }
