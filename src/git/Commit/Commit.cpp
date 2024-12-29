@@ -170,42 +170,15 @@ void git::Commit::setHead() const{
     check(git_repository_head(&new_head, _repo->_repo), "Could not verify new HEAD");
     git_reference_free(new_head);
 }
+bool git::Commit::isMerged(const git_commit* commit1, const git_commit* commit2, Repository *repo) {
+    // if commit1 (last commit on branch1) is descendant of commit2 (last commit on branch2) that means that branch2 is merged to branch1.
+    // if commit2 (last commit on branch2) is descendant of commit1(last commit on branch1) that means that branch1 is merged to branch2.
+    bool merged = false;
+    if (git_graph_descendant_of(repo->_repo, git_commit_id(commit2), git_commit_id(commit1)) == 1 ||
+            git_graph_descendant_of(repo->_repo, git_commit_id(commit1), git_commit_id(commit2)) == 1)
+        merged = true;
 
-
-std::string git::Commit::getBranch() const {
-    Deferer defer;
-    git_reference *branch = nullptr;
-    const char *foundBranch = nullptr;
-    git_commit *branchCommit = nullptr;
-    git_branch_iterator *iter = nullptr;
-    bool found = false;
-    git_branch_t branchType = GIT_BRANCH_LOCAL;
-
-    check(git_branch_iterator_new(&iter, _repo->_repo, GIT_BRANCH_LOCAL), "Failed to create branch iterator");
-    defer([&iter]() { git_branch_iterator_free(iter); });
-
-    while (git_branch_next(&branch, &branchType, iter) == 0) {
-        check(git_commit_lookup(&branchCommit, _repo->_repo, git_reference_target(branch)), "Failed to lookup commit for branch");
-        while (branchCommit != nullptr) {
-            if (git_commit_id(branchCommit) == git_commit_id(_commit)) {
-                found = true;
-                break;
-            }
-            git_commit *parentCommit = nullptr;
-            if (git_commit_parent(&parentCommit, branchCommit, 0) == 0) {
-                branchCommit = parentCommit;
-            } else {
-                break;
-            }
-        }
-        if (found) {
-            foundBranch = git_reference_name(branch);
-            break;
-        }
-    }
-    defer([&branchCommit] () { git_commit_free(branchCommit); });
-    defer([&branch]() { git_reference_free(branch);});
-    return {foundBranch};
+    return merged;
 }
 void git::Commit::revert(const Author &author, const std::string &msg) const {
     Deferer defer;
@@ -230,11 +203,7 @@ void git::Commit::revert(const Author &author, const std::string &msg) const {
     defer([&index]() { git_index_free(index); });
     // if headCommit and revertCommit aren't on the same branch but share a merge commit (their branches are merged) it is not necessary to checkout the branch containg the commit to revert.
     // however, if the branch (of commit to revert) isn't merged to the currently active branch, then the checkout is needed.
-
-    std::string revertBranchName = getBranch();
-    std::string activeBranchName = git_reference_name(head);
-
-    if (!Branch::isMerged(activeBranchName, revertBranchName, _repo)) {
+    if (!isMerged(headCommit, _commit, _repo)) {
         throw std::runtime_error("The commit to revert is on the branch that isn't merged with the currently active branch. Please checkout the branch containing the commit first.");
     }
 

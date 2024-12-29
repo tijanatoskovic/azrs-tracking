@@ -144,41 +144,6 @@ std::string git::Branch::getBranchName() const {
     return {branch_name};
 }
 
-bool git::Branch::isMerged(const std::string& branch1, const std::string& branch2, Repository *repo) {
-    Deferer defer;
-    git_reference* branchRef1 = nullptr;
-    git_reference* branchRef2 = nullptr;
-
-    if (branch1 == branch2)
-        return true;
-
-    check(git_reference_lookup(&branchRef1, repo->_repo, branch1.c_str()), "Failed to lookup branch");
-    defer([&branchRef1]() { git_reference_free(branchRef1); });
-
-    check(git_reference_lookup(&branchRef2, repo->_repo, branch2.c_str()), "Failed to lookup branch");
-    defer([&branchRef2]() { git_reference_free(branchRef2); });
-
-    git_object* c1 = nullptr;
-    check(git_reference_peel(&c1, branchRef1, GIT_OBJECT_COMMIT), "Failed to get commit reference");
-    defer([&c1]() { git_object_free(c1);});
-
-    git_object* c2 = nullptr;
-    check(git_reference_peel(&c2, branchRef2, GIT_OBJECT_COMMIT), "Failed to get commit reference");
-    defer([&c2]() { git_object_free(c2);});
-
-    auto commit1 = reinterpret_cast<git_commit *>(c1);
-    defer([&commit1] { git_commit_free(commit1); });
-    auto commit2 = reinterpret_cast<git_commit *>(c2);
-    defer([&commit2] { git_commit_free(commit2); });
-    // if commit1 (last commit on branch1) is descendant of commit2 (last commit on branch2) that means that branch2 is merged to branch1.
-    // if commit2 (last commit on branch2) is descendant of commit1(last commit on branch1) that means that branch1 is merged to branch2.
-    bool merged = false;
-    if (git_graph_descendant_of(repo->_repo, git_commit_id(commit2), git_commit_id(commit1)) == 1 ||
-            git_graph_descendant_of(repo->_repo, git_commit_id(commit1), git_commit_id(commit2)) == 1)
-        merged = true;
-
-    return merged;
-}
 git_reference* git::Branch::getBranchReference() const {
     git_reference* ref      = nullptr;
     std::string fullRefName = "refs/heads/" + this->getBranchName();

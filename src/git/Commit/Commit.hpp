@@ -51,7 +51,7 @@ namespace git {
 
         static Commit *create(git_commit *commit, Repository *repo);
         static std::string getHash(const git_commit *commit);
-        std::string getBranch() const;
+        static bool isMerged(const git_commit *commit1, const git_commit *commit2, Repository *repo);
         friend class Branch;
     };
 }  // namespace git
