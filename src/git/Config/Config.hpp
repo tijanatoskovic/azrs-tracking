@@ -3,6 +3,7 @@
 
 #include <git2.h>
 
+#include <optional>
 #include <string>
 
 #include "git/Object/Object.hpp"
@@ -19,10 +20,10 @@ namespace git {
         Config &operator=(const Config &other) = delete;
         Config &operator=(Config &&other)      = delete;
 
-        static Config &global();
+        static Config *global();
 
         template <std::same_as<std::string>>
-        std::string get(const std::string &conf) const {
+        std::optional<std::string> getThis(const std::string &conf) const {
             Deferer defer;
 
             git_config *snapshot;
@@ -30,13 +31,14 @@ namespace git {
             defer([&snapshot] { git_config_free(snapshot); });
 
             const char *out = nullptr;
-            check(git_config_get_string(&out, snapshot, conf.c_str()),
-                  "Error getting config `" + conf + "`");
+            if (git_config_get_string(&out, snapshot, conf.c_str()) != GIT_OK) {
+                return std::nullopt;
+            }
             return {out};
         }
 
         template <std::same_as<int>>
-        int get(const std::string &conf) const {
+        std::optional<int> getThis(const std::string &conf) const {
             Deferer defer;
 
             git_config *snapshot;
@@ -44,9 +46,19 @@ namespace git {
             defer([&snapshot] { git_config_free(snapshot); });
 
             int out;
-            check(git_config_get_int32(&out, snapshot, conf.c_str()),
-                  "Error getting config `" + conf + "`");
+            if (git_config_get_int32(&out, snapshot, conf.c_str()) != GIT_OK) {
+                return std::nullopt;
+            }
             return out;
+        }
+
+        template <typename T>
+        std::optional<T> get(const std::string &conf) const {
+            if (const auto value = getThis<T>(conf); value.has_value()) {
+                return value;
+            }
+
+            return global()->getThis<T>(conf);
         }
 
         void set(const std::string &conf, const std::string &value) const;

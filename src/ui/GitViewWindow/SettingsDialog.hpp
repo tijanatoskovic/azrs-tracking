@@ -19,9 +19,9 @@ private:
     Ui::SettingsDialog ui;
     git::Repository *_repo;
 
-    void setupLocalTab();
-    void setupGlobalTab();
-    void setupTable(const git::RepositoryConfig *config);
+    void setupLocalTab() const;
+    void setupGlobalTab() const;
+    void setupTable(const git::RepositoryConfig *config) const;
 };
 
 #endif  // SETTINGSDIALOG_HPP

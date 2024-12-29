@@ -12,9 +12,9 @@ git_config *git::Config::getGlobalConfig() {
     return conf;
 }
 
-git::Config &git::Config::global() {
+git::Config *git::Config::global() {
     static Config config(getGlobalConfig());
-    return config;
+    return &config;
 }
 
 void git::Config::set(const std::string &conf, const std::string &value) const {
