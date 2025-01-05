@@ -14,6 +14,8 @@ public:
 
 private slots:
     void applySettings();
+    void addRemote();
+    void deleteRemote();
 
 private:
     Ui::SettingsDialog ui;
@@ -22,6 +24,7 @@ private:
     void setupLocalTab() const;
     void setupGlobalTab() const;
     void setupTable(const git::RepositoryConfig *config) const;
+    void formatRow(int row, const std::string &firstCol, const std::string &secondCol) const;
 };
 
 #endif  // SETTINGSDIALOG_HPP
