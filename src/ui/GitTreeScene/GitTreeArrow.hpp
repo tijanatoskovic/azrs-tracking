@@ -35,6 +35,7 @@ class GitTreeArrow : public QObject, public QGraphicsPolygonItem {
     void mousePressEvent(QGraphicsSceneMouseEvent *event);
     QPainterPath shape() const;
     void updateArrowShape();
+    const GitTreeArrow* _targetArrow = nullptr;
 };
 
 #endif  // GITTREEARROW_HPP

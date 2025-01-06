@@ -102,6 +102,7 @@ bool GitTreeArrow::checkCollision(const GitTreeArrow *otherArrow) const {
 }
 
 void GitTreeArrow::contextMenuDragAndDrop(const GitTreeArrow *otherArrow, const QPointF &pos) {
+    _targetArrow = otherArrow;
     QMenu menu;
     QAction *mergeAction  = menu.addAction("Merge " + _text + " into " + otherArrow->_text);
     QAction *rebaseAction = menu.addAction("Rebase " + _text + " onto " + otherArrow->_text);
@@ -117,13 +118,23 @@ void GitTreeArrow::contextMenuDragAndDrop(const GitTreeArrow *otherArrow, const 
 }
 
 void GitTreeArrow::merge() const {
+    //ona na koju mergujem mora da bude aktivna
     try {
         _branch->merge(_text.toStdString(), true);
     } catch (const std::runtime_error &e) {
         QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
     }
 }
-void GitTreeArrow::rebase() const {}
+
+void GitTreeArrow::rebase() const {
+    try {
+        if (_targetArrow) {
+            _branch->rebase(_targetArrow->getBranch());
+        }
+    } catch (const std::runtime_error &e) {
+        QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
+    }
+}
 
 void GitTreeArrow::cancel() const {}
 
