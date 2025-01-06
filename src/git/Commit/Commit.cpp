@@ -133,29 +133,8 @@ void git::Commit::setHead() const{
                                " uncommitted changes. Please commit or stash them.\n");
     }
 
-    //proverimo da li je commit poslednji na nekoj grani pre postavljanja heada
-    bool found_branch = false;
-    for (const auto& branch : _repo->getBranches()) {
-        git_oid branch_tip_oid;
-        if (git_reference_name_to_id(&branch_tip_oid, _repo->_repo,
-            ("refs/heads/" + branch->getBranchName()).c_str()) == GIT_OK) {
-
-            if (git_oid_equal(&branch_tip_oid, &commit_oid)) {
-                // Commit je poslednji na ovoj grani, postavimo HEAD na granu
-                check(git_repository_set_head(_repo->_repo,
-                    ("refs/heads/" + branch->getBranchName()).c_str()),
-                    "Could not set HEAD to branch");
-                found_branch = true;
-                break;
-            }
-        }
-    }
-
-    //ako commit nije poslednji ni na jednoj grani onda je u detached stateu
-    if (!found_branch) {
-        check(git_repository_set_head_detached(_repo->_repo, &commit_oid),
-              "Could not set HEAD target commit");
-    }
+    check(git_repository_set_head_detached(_repo->_repo, &commit_oid),
+    "Could not set HEAD target commit");
 
     //checkout options
     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;

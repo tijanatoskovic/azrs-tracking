@@ -79,7 +79,7 @@ void GitTreeNode::hoverLeaveEvent(QGraphicsSceneHoverEvent *event) {
 void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     QMenu contextMenu;
 
-    const QAction *headAction                    = contextMenu.addAction("Set HEAD");
+    const QAction *headAction                    = contextMenu.addAction("Checkout");
     const QAction *revertAction = contextMenu.addAction("Revert");
     QAction *amendAction                         = contextMenu.addAction("Amend");
 
