@@ -392,46 +392,37 @@ git::Commit *git::Repository::findCommitByOid(const std::string &oid) const {
     return nullptr;
 }
 
-git::Commit *git::Repository::findCurrentHead() const {
+git::Commit* git::Repository::findCurrentHead() const {
     if (_repo == nullptr) {
         throw std::runtime_error("Repository is null");
     }
 
     Deferer defer;
 
-    git_reference *headRef = nullptr;
+    git_reference* headRef = nullptr;
     check(git_repository_head(&headRef, _repo), "Failed to retrieve repository HEAD");
     defer([&headRef]() { git_reference_free(headRef); });
 
-    git_object *headObj = nullptr;
+    git_object* headObj = nullptr;
     check(git_reference_peel(&headObj, headRef, GIT_OBJECT_COMMIT),
-          "Failed to peel HEAD reference");
+          "Failed to peel HEAD reference to commit");
     defer([&headObj]() { git_object_free(headObj); });
 
-    Commit *currentHead = nullptr;
-
-    if (git_reference_is_branch(headRef)) {
-        git_commit *commit = nullptr;
-        check(git_reference_peel(reinterpret_cast<git_object **>(&commit), headRef,
-                                 GIT_OBJECT_COMMIT),
-              "Failed to get commit from branch");
-        defer([&commit]() { git_commit_free(commit); });
-
-        const git_oid *oid = git_commit_id(commit);
-        char oid_str[GIT_OID_HEXSZ + 1];
-        git_oid_tostr(oid_str, sizeof(oid_str), oid);
-        currentHead = findCommitByOid(std::string(oid_str));
-    } else {
-        const git_oid *oid = git_object_id(headObj);
-        currentHead        = findCommitByOid(std::string(git_oid_tostr_s(oid)));
+    const git_oid* oid = git_object_id(headObj);
+    if (!oid) {
+        throw std::runtime_error("Failed to get commit OID");
     }
 
-    return currentHead;
+    auto commit = findCommitByOid(std::string(git_oid_tostr_s(oid)));
+    if (!commit) {
+        throw std::runtime_error("Commit not found in _allCommits map");
+    }
+    return commit;
+
 }
 
 git::Branch *git::Repository::findCurrentBranch() const {
     Deferer defer;
-    const Commit *head = findCurrentHead();
 
     git_reference *headRef = nullptr;
     check(git_repository_head(&headRef, _repo), "Failed to retrieve repository HEAD");
