@@ -347,8 +347,7 @@ int git::Branch::resolveRefish(git_annotated_commit** commit, const char* refish
     return err;
 }
 
-void git::Branch::createMergeCommit(git_index* index,
-                                    const merge_options* opts) const {
+void git::Branch::createMergeCommit(git_index* index, const merge_options* opts) const {
     git_oid tree_oid, commit_oid;
     git_tree* tree                     = nullptr;
     git_signature* sign                = nullptr;
@@ -374,18 +373,19 @@ void git::Branch::createMergeCommit(git_index* index,
     checkError(err, "failed to DWIM reference");
 
     // potpis za merge commit
-    git_config* config = nullptr;
-    git_config_entry* entry_name = nullptr;
+    git_config* config            = nullptr;
+    git_config_entry* entry_name  = nullptr;
     git_config_entry* entry_email = nullptr;
-    const char* name   = nullptr;
-    const char* email  = nullptr;
+    const char* name              = nullptr;
+    const char* email             = nullptr;
 
     checkError(git_repository_config(&config, _repo->_repo), "failed to open repo config");
 
     checkError(git_config_get_entry(&entry_name, config, "user.name"), "failed to get user.name");
     name = entry_name->value;
 
-    checkError(git_config_get_entry(&entry_email, config, "user.email"), "failed to get user.email");
+    checkError(git_config_get_entry(&entry_email, config, "user.email"),
+               "failed to get user.email");
     email = entry_email->value;
 
     checkError(git_signature_now(&sign, name, email), "failed to create signature");
@@ -459,51 +459,67 @@ void git::Branch::checkError(int err, const std::string& msg) {
     if (err != 0) {
         throw std::runtime_error(msg + ": " + git_error_last()->message);
     }
-
 }
 
-void git::Branch::rebase(git::Branch *targetBranch) {
-
+void git::Branch::rebase(git::Branch* targetBranch) {
     Deferer defer;
-    git_rebase *rb = nullptr;
+    git_rebase* rb                   = nullptr;
     git_annotated_commit *asrcCommit = nullptr, *atargetCommit = nullptr;
-    git_signature *signature = nullptr;
-    git_index* index = nullptr;
+    git_signature* signature = nullptr;
+    git_index* index         = nullptr;
     git_rebase_options rbOpts;
 
-    git_config* config = nullptr;
-    git_config_entry* entry_name = nullptr;
+    git_config* config            = nullptr;
+    git_config_entry* entry_name  = nullptr;
     git_config_entry* entry_email = nullptr;
-    const char* name   = nullptr;
-    const char* email  = nullptr;
+    const char* name              = nullptr;
+    const char* email             = nullptr;
 
-    Repository *repo = getRepository();
+    Repository* repo = getRepository();
 
     defer([&]() {
-        if (asrcCommit) git_annotated_commit_free(asrcCommit);
-        if (atargetCommit) git_annotated_commit_free(atargetCommit);
-        if (signature) git_signature_free(signature);
-        if (rb) git_rebase_free(rb);
-        if (index) git_index_free(index);
-        if (entry_name) git_config_entry_free(entry_name);
-        if (entry_email) git_config_entry_free(entry_email);
-        if(config) git_config_free(config);
+        if (asrcCommit) {
+            git_annotated_commit_free(asrcCommit);
+        }
+        if (atargetCommit) {
+            git_annotated_commit_free(atargetCommit);
+        }
+        if (signature) {
+            git_signature_free(signature);
+        }
+        if (rb) {
+            git_rebase_free(rb);
+        }
+        if (index) {
+            git_index_free(index);
+        }
+        if (entry_name) {
+            git_config_entry_free(entry_name);
+        }
+        if (entry_email) {
+            git_config_entry_free(entry_email);
+        }
+        if (config) {
+            git_config_free(config);
+        }
     });
 
-    Commit *srcCommit = getLastCommit();
+    Commit* srcCommit = getLastCommit();
     check(resolveRefish(&asrcCommit, srcCommit->getHash().c_str()), "Failed to resolve source");
 
-    Commit *targetCommit = targetBranch->_lastCommit;
-    check(resolveRefish(&atargetCommit, targetCommit->getHash().c_str()), "Failed to resolve target");
+    Commit* targetCommit = targetBranch->_lastCommit;
+    check(resolveRefish(&atargetCommit, targetCommit->getHash().c_str()),
+          "Failed to resolve target");
 
-    check(git_rebase_options_init(&rbOpts, GIT_REBASE_OPTIONS_VERSION), "Failed initializing rebase opts");
+    check(git_rebase_options_init(&rbOpts, GIT_REBASE_OPTIONS_VERSION),
+          "Failed initializing rebase opts");
     rbOpts.inmemory = false;
 
     int result = git_rebase_init(&rb, repo->_repo, asrcCommit, nullptr, atargetCommit, &rbOpts);
     if (result < 0) {
         throw std::runtime_error("Failed initializing rebase");
     }
-    
+
     check(git_repository_config(&config, _repo->_repo), "Failed to open repo config");
     check(git_config_get_entry(&entry_name, config, "user.name"), "Failed to get user.name");
     name = entry_name->value;
@@ -512,28 +528,31 @@ void git::Branch::rebase(git::Branch *targetBranch) {
     check(git_signature_now(&signature, name, email), "Failed to create signature");
 
     git_oid final_commit_id;
-    git_rebase_operation *op = nullptr;
+    git_rebase_operation* op = nullptr;
     while (git_rebase_next(&op, rb) == 0) {
         index = nullptr;
-        check(git_repository_index(&index, repo->_repo),"Failed to get repository index");
+        check(git_repository_index(&index, repo->_repo), "Failed to get repository index");
         if (git_index_has_conflicts(index)) {
             git_index_free(index);
             throw std::runtime_error("Rebase conflicts detected");
         }
 
         check(git_index_write(index), "Failed to write index");
-        check(git_rebase_commit(&final_commit_id, rb, nullptr, signature, nullptr, nullptr),"Failed to create rebase commit");
+        check(git_rebase_commit(&final_commit_id, rb, nullptr, signature, nullptr, nullptr),
+              "Failed to create rebase commit");
     }
     check(git_rebase_finish(rb, signature), "Failed to finish rebase");
 
-    git_reference *branch_ref = nullptr;
-    std::string branch_name = "refs/heads/" + getBranchName();
-    int error = git_reference_create(&branch_ref, repo->_repo,branch_name.c_str(),&final_commit_id,true,"rebase: updating branch reference");
+    git_reference* branch_ref = nullptr;
+    std::string branch_name   = "refs/heads/" + getBranchName();
+    int error                 = git_reference_create(&branch_ref, repo->_repo, branch_name.c_str(),
+                                                     &final_commit_id, true, "rebase: updating branch reference");
     if (error < 0) {
         throw std::runtime_error("Failed to update branch reference");
     }
-    if (branch_ref) git_reference_free(branch_ref);
+    if (branch_ref) {
+        git_reference_free(branch_ref);
+    }
 
-
-    check(git_repository_set_head(repo->_repo, branch_name.c_str()),"Failed to update HEAD");
+    check(git_repository_set_head(repo->_repo, branch_name.c_str()), "Failed to update HEAD");
 }

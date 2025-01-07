@@ -10,7 +10,6 @@
 #include "git/Author/Author.hpp"
 #include "git/Commit/Commit.hpp"
 #include "ui_AmendDialog.h"
-
 #include "ui_RevertDialog.h"
 namespace {
     constexpr float r = 10;
@@ -79,9 +78,9 @@ void GitTreeNode::hoverLeaveEvent(QGraphicsSceneHoverEvent *event) {
 void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     QMenu contextMenu;
 
-    const QAction *headAction                    = contextMenu.addAction("Checkout");
+    const QAction *headAction   = contextMenu.addAction("Checkout");
     const QAction *revertAction = contextMenu.addAction("Revert");
-    QAction *amendAction                         = contextMenu.addAction("Amend");
+    QAction *amendAction        = contextMenu.addAction("Amend");
 
     if (!_commit->getChildren().empty()) {
         contextMenu.removeAction(amendAction);

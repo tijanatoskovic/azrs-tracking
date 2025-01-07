@@ -392,23 +392,23 @@ git::Commit *git::Repository::findCommitByOid(const std::string &oid) const {
     return nullptr;
 }
 
-git::Commit* git::Repository::findCurrentHead() const {
+git::Commit *git::Repository::findCurrentHead() const {
     if (_repo == nullptr) {
         throw std::runtime_error("Repository is null");
     }
 
     Deferer defer;
 
-    git_reference* headRef = nullptr;
+    git_reference *headRef = nullptr;
     check(git_repository_head(&headRef, _repo), "Failed to retrieve repository HEAD");
     defer([&headRef]() { git_reference_free(headRef); });
 
-    git_object* headObj = nullptr;
+    git_object *headObj = nullptr;
     check(git_reference_peel(&headObj, headRef, GIT_OBJECT_COMMIT),
           "Failed to peel HEAD reference to commit");
     defer([&headObj]() { git_object_free(headObj); });
 
-    const git_oid* oid = git_object_id(headObj);
+    const git_oid *oid = git_object_id(headObj);
     if (!oid) {
         throw std::runtime_error("Failed to get commit OID");
     }
@@ -418,7 +418,6 @@ git::Commit* git::Repository::findCurrentHead() const {
         throw std::runtime_error("Commit not found in _allCommits map");
     }
     return commit;
-
 }
 
 git::Branch *git::Repository::findCurrentBranch() const {

@@ -33,7 +33,7 @@ namespace git {
         [[nodiscard]] Commit *getLastCommit() const;
 
         static std::vector<std::unique_ptr<Branch>> getAllBranches(Repository *repo);
-        void merge(const std::string& mergingBranch, bool noCommit) const;
+        void merge(const std::string &mergingBranch, bool noCommit) const;
         void rebase(Branch *targetBranch);
 
         [[nodiscard]] Repository *getRepository() const;
