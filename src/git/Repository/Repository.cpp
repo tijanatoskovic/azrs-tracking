@@ -422,7 +422,6 @@ git::Commit *git::Repository::findCurrentHead() const {
 
 git::Branch *git::Repository::findCurrentBranch() const {
     Deferer defer;
-    const Commit *head = findCurrentHead();
 
     git_reference *headRef = nullptr;
     check(git_repository_head(&headRef, _repo), "Failed to retrieve repository HEAD");
