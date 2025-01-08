@@ -10,7 +10,7 @@ class GitTreeNode : public QObject, public QGraphicsEllipseItem {
     Q_OBJECT
 
    public:
-    GitTreeNode(git::Commit *commit, float x, float y, GitTreeScene *scene,
+    GitTreeNode(git::Commit *commit, float x, float y, QColor color, GitTreeScene *scene,
                 QGraphicsItem *parent = nullptr);
     GitTreeNode(const GitTreeNode &other);
     GitTreeNode(GitTreeNode &&other) noexcept;

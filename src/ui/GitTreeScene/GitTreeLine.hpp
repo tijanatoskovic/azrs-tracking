@@ -5,8 +5,8 @@
 
 class GitTreeLine : public QGraphicsPathItem {
    public:
-    GitTreeLine(QPoint p1, QPoint p2, QGraphicsItem *parent = nullptr);
-    GitTreeLine(int x1, int y1, int x2, int y2, QGraphicsItem *parent = nullptr);
+    GitTreeLine(QPoint p1, QPoint p2, QColor color, QGraphicsItem *parent = nullptr);
+    GitTreeLine(int x1, int y1, int x2, int y2, QColor color, QGraphicsItem *parent = nullptr);
 
    private:
     QPoint _p1;
