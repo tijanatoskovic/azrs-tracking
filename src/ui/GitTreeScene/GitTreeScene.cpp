@@ -151,7 +151,8 @@ void GitTreeScene::addLines(const git::Commit *commit) {
         auto parentHash = parent->getHash();
         _lines.push_back(std::make_unique<GitTreeLine>(
             calcx(_nodeX[parentHash]), calcy(_nodeY[parentHash]), calcx(_nodeX[commit->getHash()]),
-            calcy(_nodeY[commit->getHash()]), _colors[_nodeX[commit->getHash()] % _colors.size()]));
+            calcy(_nodeY[commit->getHash()]),  _nodeX[parentHash] > _nodeX[commit->getHash()] ? _colors[_nodeX[parentHash] % _colors.size()]
+            : _colors[_nodeX[commit->getHash()] % _colors.size()]));
     }
 }
 
