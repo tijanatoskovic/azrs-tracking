@@ -13,7 +13,10 @@ namespace {
 }  // namespace
 
 GitTreeScene::GitTreeScene(git::Repository *repo, QObject *parent)
-    : QGraphicsScene(parent), _repo(repo) {
+: QGraphicsScene(parent), _repo(repo), _colors({QColor("darkOrange"), QColor("darkMagenta"),
+                  QColor("darkGreen"), QColor("magenta"),
+                  QColor("darkBlue"), QColor("yellow"),
+                  QColor("blue")}){
     draw();
 }
 
@@ -83,7 +86,7 @@ void GitTreeScene::draw() {
         }
 
         _nodes.push_back(std::make_unique<GitTreeNode>(currNode, calcx(_nodeX[currHash]),
-                                                       calcy(_nodeY[currHash]), this));
+                                                       calcy(_nodeY[currHash]), _colors[_nodeX[currHash] % _colors.size()], this));
     }
 
     for (const auto &line : _lines) {
@@ -148,7 +151,7 @@ void GitTreeScene::addLines(const git::Commit *commit) {
         auto parentHash = parent->getHash();
         _lines.push_back(std::make_unique<GitTreeLine>(
             calcx(_nodeX[parentHash]), calcy(_nodeY[parentHash]), calcx(_nodeX[commit->getHash()]),
-            calcy(_nodeY[commit->getHash()])));
+            calcy(_nodeY[commit->getHash()]), _colors[_nodeX[commit->getHash()] % _colors.size()]));
     }
 }
 
