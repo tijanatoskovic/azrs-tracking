@@ -186,8 +186,12 @@ void GitViewWindow::createNewBranch() {
         if (branchName.empty()) {
             throw std::runtime_error("Branch must have a name");
         }
+        const bool checked = dialog.cbCheckout->isChecked();
+        const git::Branch *branch = _repo.addBranch(branchName);
+        if (checked) {
+            branch->checkout();
+        }
 
-        _repo.addBranch(branchName);
     } catch (const std::runtime_error &e) {
         QMessageBox::critical(this, tr("Error"), tr(e.what()));
     }

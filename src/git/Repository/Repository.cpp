@@ -101,7 +101,7 @@ void git::Repository::commit(const std::string &message, const Author &author) {
     _branches = Branch::getAllBranches(this);
 }
 
-void git::Repository::addBranch(const std::string &branchName) {
+git::Branch *git::Repository::addBranch(const std::string &branchName) {
     Deferer defer;
 
     git_reference *head = nullptr;
@@ -115,12 +115,18 @@ void git::Repository::addBranch(const std::string &branchName) {
     auto lastCommit = reinterpret_cast<git_commit *>(lastObjectOnCurrentBranch);
     defer([&lastCommit] { git_commit_free(lastCommit); });
 
-    git_reference *branch = nullptr;
-    check(git_branch_create(&branch, _repo, branchName.c_str(), lastCommit, 0),
+    git_reference *branch_ref = nullptr;
+    check(git_branch_create(&branch_ref, _repo, branchName.c_str(), lastCommit, 0),
           "Failed to create new branch");
-    defer([&branch] { git_reference_free(branch); });
+    defer([&branch_ref] { git_reference_free(branch_ref); });
 
     _branches = Branch::getAllBranches(this);
+    for (const auto &branch : _branches) {
+        if (branch->getBranchName() == branchName) {
+            return branch.get();
+        }
+    }
+    return nullptr;
 }
 
 const git::Directory &git::Repository::getDirectory() const {
