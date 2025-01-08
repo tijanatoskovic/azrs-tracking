@@ -126,7 +126,8 @@ git::Branch *git::Repository::addBranch(const std::string &branchName) {
             return branch.get();
         }
     }
-    return nullptr;
+    throw std::runtime_error("Cannot find branch '" + branchName + "'");
+
 }
 
 const git::Directory &git::Repository::getDirectory() const {
