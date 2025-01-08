@@ -11,6 +11,8 @@
 #include "ui/palette.hpp"
 #include "ui_BranchDialog.h"
 #include "ui_CommitDialog.h"
+#include "SettingsDialog.hpp"
+#include "ui_SettingsDialog.h"
 
 GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     : QMainWindow(parent),
@@ -65,6 +67,11 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     });
     connect(ui.comboBoxStash, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
             &GitViewWindow::handleComboBox);
+
+    connect(ui.actionSystem, &QAction::triggered, [] { palette::set("system"); });
+    connect(ui.actionDark, &QAction::triggered, [] { palette::set("dark"); });
+    connect(ui.actionLight, &QAction::triggered, [] { palette::set("light"); });
+    connect(ui.actionSettings, &QAction::triggered, this, &GitViewWindow::repoSettings);
 
     connect(ui.commitButton, &QPushButton::clicked, this, &GitViewWindow::createCommit);
     connect(ui.branchButton, &QPushButton::clicked, this, &GitViewWindow::createNewBranch);
@@ -305,4 +312,9 @@ void GitViewWindow::push() const {
     } catch (const std::runtime_error &e) {
         QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
     }
+}
+
+void GitViewWindow::repoSettings() {
+    SettingsDialog settingsDialog(&_repo, this);
+    settingsDialog.exec();
 }

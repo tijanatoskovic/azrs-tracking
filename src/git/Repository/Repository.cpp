@@ -14,17 +14,7 @@ git::Repository::Repository(const std::string &path)
     updateCommits();
     updateFileStatus();
 
-    git_config *config = nullptr;
-    check(git_repository_config_snapshot(&config, _repo), "Failed to read repository config");
-    defer([&config] { git_config_free(config); });
-
-    const char *name;
-    check(git_config_get_string(&name, config, "user.name"), "Failed to read user name");
-
-    const char *email;
-    check(git_config_get_string(&email, config, "user.email"), "Failed to read email");
-
-    _author = Author({name}, {email});
+    _config = std::make_unique<RepositoryConfig>(this);
 }
 
 inline void git::Repository::updateCommits() {
@@ -141,8 +131,9 @@ const std::vector<std::unique_ptr<git::Branch>> &git::Repository::getBranches() 
     return _branches;
 }
 
-const git::Author &git::Repository::getAuthor() const {
-    return _author;
+git::Author git::Repository::getAuthor() const {
+    return {_config->get<std::string>("user.name").value(),
+            _config->get<std::string>("user.email").value()};
 }
 
 git::Commit *git::Repository::getInitialCommit() const {
@@ -558,4 +549,8 @@ void git::Repository::updateFiles() {
 void git::Repository::addToStageArea(const File *file) {
     // TODO: implementirati metod
     std::cout << file->getPath() << std::endl;
+}
+
+git::RepositoryConfig *git::Repository::getConfig() const {
+    return _config.get();
 }

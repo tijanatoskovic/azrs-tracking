@@ -14,4 +14,8 @@ target_sources(GitMosaic PRIVATE
         Branch/Branch.cpp
         Author/Author.hpp
         Author/Author.cpp
+        Config/Config.hpp
+        Config/Config.cpp
+        Config/RepositoryConfig.hpp
+        Config/RepositoryConfig.cpp
 )

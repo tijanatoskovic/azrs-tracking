@@ -18,6 +18,7 @@ class MainWindow : public QMainWindow {
     void open();
     void clone();
     void newRepo();
+    void config();
 
    private:
     Ui::MainWindow ui;

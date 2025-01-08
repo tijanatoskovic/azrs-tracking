@@ -166,6 +166,7 @@
     </widget>
     <addaction name="actionBack"/>
     <addaction name="menuTheme"/>
+    <addaction name="actionSettings"/>
    </widget>
    <addaction name="menuBack"/>
   </widget>
@@ -187,6 +188,11 @@
   <action name="actionLight">
    <property name="text">
     <string>Light</string>
+   </property>
+  </action>
+  <action name="actionSettings">
+   <property name="text">
+    <string>Config</string>
    </property>
   </action>
  </widget>

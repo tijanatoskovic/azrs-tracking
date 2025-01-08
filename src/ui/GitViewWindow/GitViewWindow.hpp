@@ -37,6 +37,7 @@ class GitViewWindow : public QMainWindow {
     void updateFileTree();
     void pull();
     void push() const;
+    void repoSettings();
 
    signals:
     void gitRedraw();

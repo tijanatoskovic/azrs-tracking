@@ -5,6 +5,7 @@
 #include <QMessageBox>
 
 #include "ui_CloneDialog.h"
+#include "ui/GitViewWindow/SettingsDialog.hpp"
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(), _gitViewWindow(nullptr) {
     ui.setupUi(this);
@@ -12,6 +13,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(), _gitViewWin
     connect(ui.open_button, &QPushButton::clicked, this, &MainWindow::open);
     connect(ui.clone_button, &QPushButton::clicked, this, &MainWindow::clone);
     connect(ui.new_button, &QPushButton::clicked, this, &MainWindow::newRepo);
+    connect(ui.config_button, &QPushButton::clicked, this, &MainWindow::config);
 }
 
 void MainWindow::openNewWindow(const std::string &path) {
@@ -79,4 +81,9 @@ void MainWindow::newRepo() {
     } catch (const std::runtime_error &e) {
         QMessageBox::critical(this, tr("Error"), e.what());
     }
+}
+
+void MainWindow::config() {
+    SettingsDialog settingsDialog(nullptr, this);
+    settingsDialog.exec();
 }

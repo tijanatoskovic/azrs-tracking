@@ -10,6 +10,7 @@
 
 #include "git/Branch/Branch.hpp"
 #include "git/Commit/Commit.hpp"
+#include "git/Config/RepositoryConfig.hpp"
 #include "git/Directory/Directory.hpp"
 #include "git/Object/Object.hpp"
 
@@ -34,7 +35,7 @@ namespace git {
         void addBranch(const std::string &branchName);
         const Directory &getDirectory() const;
         const std::vector<std::unique_ptr<Branch>> &getBranches() const;
-        const Author &getAuthor() const;
+        Author getAuthor() const;
         Commit *getInitialCommit() const;
         [[nodiscard]] std::map<std::string, File::Status> getFileStatus() const;
         void updateFileStatus();
@@ -60,6 +61,8 @@ namespace git {
         void addToStageArea(const File *file);
         void updateCommits();
 
+        RepositoryConfig *getConfig() const;
+
        private:
         Directory _dir;
         Directory _gitDir;
@@ -67,10 +70,10 @@ namespace git {
         Commit *_initialCommit;
         std::map<std::string, std::unique_ptr<Commit>> _allCommits;
         std::map<std::string, File::Status> _statuses;
-        Author _author;
         std::vector<FileCallback> _fileCallbacks;
         std::vector<GitCallback> _gitCallbacks;
         std::vector<std::string> _deletedFiles;
+        std::unique_ptr<RepositoryConfig> _config;
 
         std::vector<std::unique_ptr<uv_fs_event_t>> _uvEvents;
         std::unique_ptr<uv_loop_t> _uvLoop;
