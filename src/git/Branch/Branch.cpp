@@ -244,7 +244,8 @@ void git::Branch::merge(const std::string& mergingBranch, bool noCommit) const {
 
     if (git_index_has_conflicts(index)) {
         outputConflicts(index);
-        checkError(0, "Conflicting indexes failed");
+        throw std::runtime_error("There are conflicts to be resolved.");
+
     } else if (noCommit) {
         createMergeCommit(index, &opts);
     }

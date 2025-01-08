@@ -112,10 +112,6 @@ void GitTreeArrow::contextMenuDragAndDrop(const GitTreeArrow *otherArrow, const 
     QMenu menu;
 
     if (_branch->getRepository()->findCurrentBranch() == nullptr) {
-        QMessageBox::warning(
-            nullptr, tr("Warning"),
-            tr("Cannot perform merge in detached HEAD state. Please checkout a branch first."));
-
         restorePosition();
         return;
     }

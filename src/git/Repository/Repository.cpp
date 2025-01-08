@@ -405,19 +405,28 @@ git::Commit *git::Repository::findCurrentHead() const {
 
     git_object *headObj = nullptr;
     check(git_reference_peel(&headObj, headRef, GIT_OBJECT_COMMIT),
-          "Failed to peel HEAD reference to commit");
+          "Failed to peel HEAD reference");
     defer([&headObj]() { git_object_free(headObj); });
 
-    const git_oid *oid = git_object_id(headObj);
-    if (!oid) {
-        throw std::runtime_error("Failed to get commit OID");
+    Commit *currentHead = nullptr;
+
+    if (git_reference_is_branch(headRef)) {
+        git_commit *commit = nullptr;
+        check(git_reference_peel(reinterpret_cast<git_object **>(&commit), headRef,
+                                 GIT_OBJECT_COMMIT),
+              "Failed to get commit from branch");
+        defer([&commit]() { git_commit_free(commit); });
+
+        const git_oid *oid = git_commit_id(commit);
+        char oid_str[GIT_OID_HEXSZ + 1];
+        git_oid_tostr(oid_str, sizeof(oid_str), oid);
+        currentHead = findCommitByOid(std::string(oid_str));
+    } else {
+        const git_oid *oid = git_object_id(headObj);
+        currentHead        = findCommitByOid(std::string(git_oid_tostr_s(oid)));
     }
 
-    auto commit = findCommitByOid(std::string(git_oid_tostr_s(oid)));
-    if (!commit) {
-        throw std::runtime_error("Commit not found in _allCommits map");
-    }
-    return commit;
+    return currentHead;
 }
 
 git::Branch *git::Repository::findCurrentBranch() const {
