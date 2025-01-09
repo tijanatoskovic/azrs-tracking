@@ -3,7 +3,7 @@
 #include <QMessageBox>
 #include <QScrollBar>
 
-#include "SettingsDialog.hpp"
+#include "../SettingsDialog/SettingsDialog.hpp"
 #include "ui/palette.hpp"
 #include "ui_BranchDialog.h"
 #include "ui_CommitDialog.h"

@@ -4,7 +4,7 @@
 #include <QInputDialog>
 #include <QMessageBox>
 
-#include "ui/GitViewWindow/SettingsDialog.hpp"
+#include "ui/SettingsDialog/SettingsDialog.hpp"
 #include "ui_CloneDialog.h"
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(), _gitViewWindow(nullptr) {

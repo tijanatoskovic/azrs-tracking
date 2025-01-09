@@ -2,7 +2,7 @@
 
 #include <QMessageBox>
 
-#include "./git/Config/RepositoryConfig.hpp"
+#include "../../git/Config/RepositoryConfig.hpp"
 
 SettingsDialog::SettingsDialog(git::Repository *repo, QWidget *parent)
     : QDialog(parent), ui(), _repo(repo) {
