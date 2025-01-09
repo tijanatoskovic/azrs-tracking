@@ -2,17 +2,11 @@
 
 #include <QMessageBox>
 #include <QScrollBar>
-#include <QStandardItemModel>
-#include <QStyleHints>
-#include <QTreeView>
 
-#include "git/File/File.hpp"
-#include "ui/GitTreeScene/GitTreeScene.hpp"
+#include "SettingsDialog.hpp"
 #include "ui/palette.hpp"
 #include "ui_BranchDialog.h"
 #include "ui_CommitDialog.h"
-#include "SettingsDialog.hpp"
-#include "ui_SettingsDialog.h"
 
 GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     : QMainWindow(parent),
@@ -24,13 +18,6 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     ui.setupUi(this);
 
     ui.gitGraphicsView->setScene(&_gitTreeScene);
-
-    auto rect             = _gitTreeScene.itemsBoundingRect();
-    const auto rectOrigin = rect.topLeft();
-    rect.setTopLeft(QPoint(0, 0));
-    rect.setSize(rect.size() + QSizeF(rectOrigin.x(), rectOrigin.y()));
-
-    _gitTreeScene.setSceneRect(rect);
     ui.gitGraphicsView->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     ui.gitGraphicsView->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     ui.gitGraphicsView->setRenderHint(QPainter::Antialiasing);
@@ -40,37 +27,23 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     ui.gitFilesView->setModel(&_model);
     ui.gitFilesView->setContextMenuPolicy(Qt::CustomContextMenu);
 
-    updateIcons("system");
-
     _deletedFiles = _repo.getDeletedFiles();
 
-    updateFileTree();
     _repo.addFileCallback([this](const std::string &) { emit filesRedraw(); });
-
     _repo.addGitCallback([this] { emit gitRedraw(); });
-
     _watcherThread = std::make_unique<std::thread>([&] { _repo.loop(); });
+
+    redraw();
 
     connect(ui.actionBack, &QAction::triggered, this, &GitViewWindow::backToMainWindow);
 
-    connect(ui.actionSystem, &QAction::triggered, [this] {
-        palette::set("system");
-        updateIcons("system");
-    });
-    connect(ui.actionDark, &QAction::triggered, [this] {
-        palette::set("dark");
-        updateIcons("dark");
-    });
-    connect(ui.actionLight, &QAction::triggered, [this] {
-        palette::set("light");
-        updateIcons("light");
-    });
     connect(ui.comboBoxStash, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
             &GitViewWindow::handleComboBox);
 
-    connect(ui.actionSystem, &QAction::triggered, [] { palette::set("system"); });
-    connect(ui.actionDark, &QAction::triggered, [] { palette::set("dark"); });
-    connect(ui.actionLight, &QAction::triggered, [] { palette::set("light"); });
+    connect(ui.actionSystem, &QAction::triggered, [this] { ActivePalette::get()->set("system"); });
+    connect(ui.actionDark, &QAction::triggered, [this] { ActivePalette::get()->set("dark"); });
+    connect(ui.actionLight, &QAction::triggered, [this] { ActivePalette::get()->set("light"); });
+    connect(ui.actionPink, &QAction::triggered, [this] { ActivePalette::get()->set("pink"); });
     connect(ui.actionSettings, &QAction::triggered, this, &GitViewWindow::repoSettings);
 
     connect(ui.commitButton, &QPushButton::clicked, this, &GitViewWindow::createCommit);
@@ -82,6 +55,8 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
 
     connect(this, &GitViewWindow::gitRedraw, this, &GitViewWindow::redraw);
     connect(this, &GitViewWindow::filesRedraw, this, &GitViewWindow::updateFileTree);
+
+    connect(ActivePalette::get(), &ActivePalette::changed, this, &GitViewWindow::redraw);
 }
 
 GitViewWindow::~GitViewWindow() {
@@ -98,13 +73,13 @@ void GitViewWindow::backToMainWindow() {
 QColor GitViewWindow::textBrush(const git::File::Status status) {
     switch (status) {
         case git::File::Status::CURRENT:
-            return Qt::darkGray;
+            return ActivePalette::get()->text();
         case git::File::Status::IGNORED:
-            return Qt::gray;
+            return ActivePalette::get()->lightText();
         case git::File::Status::MODIFIED:
-            return {255, 140, 0};
+            return ActivePalette::get()->labelColor();
         case git::File::Status::ADDED:
-            return {144, 238, 144};
+            return ActivePalette::get()->activeLabelColor();
         default:
             throw std::runtime_error("Unknown file status");
     }
@@ -135,23 +110,20 @@ void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory
 }
 
 void GitViewWindow::createCommit() {
-    QDialog commitDialog = QDialog(this);
+    QDialog commitDialog(this);
     Ui::CommitDialog dialogUi;
 
     dialogUi.setupUi(&commitDialog);
-
     dialogUi.teCommit->setFocus();
 
     commitDialog.exec();
-    bool ok = commitDialog.result() == QDialog::Accepted;
-
-    if (!ok) {
+    if (commitDialog.result() != QDialog::Accepted) {
         return;
     }
 
     try {
-        std::string msg    = dialogUi.teCommit->toPlainText().toStdString();
-        git::Author author = _repo.getAuthor();
+        const auto msg    = dialogUi.teCommit->toPlainText().toStdString();
+        const auto author = _repo.getAuthor();
 
         if (msg.empty()) {
             throw std::runtime_error("Commit message cannot be empty.");
@@ -165,7 +137,7 @@ void GitViewWindow::createCommit() {
         populateTree(_model.invisibleRootItem(), _currentDirectory);
 
     } catch (const std::runtime_error &e) {
-        QMessageBox::critical(this, tr("Error"), tr(e.what()));  // TODO: fix text wrapping
+        QMessageBox::critical(this, tr("Error"), e.what());
     }
 }
 
@@ -186,7 +158,7 @@ void GitViewWindow::createNewBranch() {
         if (branchName.empty()) {
             throw std::runtime_error("Branch must have a name");
         }
-        const bool checked = dialog.cbCheckout->isChecked();
+        const bool checked        = dialog.cbCheckout->isChecked();
         const git::Branch *branch = _repo.addBranch(branchName);
         if (checked) {
             branch->checkout();
@@ -216,44 +188,7 @@ void GitViewWindow::showContextMenu(const QPoint &point) {
     }
 }
 
-void GitViewWindow::addFile(const git::File *file) {
-    _repo.addToStageArea(file);
-}
-
-void GitViewWindow::updateIcons(const std::string &theme) {
-    // prevent triggering action when theme is changed
-    ui.comboBoxStash->blockSignals(true);
-    // added placeholder for comboBox
-    ui.comboBoxStash->clear();
-    ui.comboBoxStash->addItem(tr("Select an action"));
-    ui.comboBoxStash->setItemData(0, QVariant(0), Qt::UserRole - 1);
-    if (theme == "system") {
-        auto const scheme = QGuiApplication::styleHints()->colorScheme();
-        if (scheme == Qt::ColorScheme::Dark) {
-            ui.pullButton->setIcon(QIcon(":/icons/pull_w.png"));
-            ui.pushButton->setIcon(QIcon(":/icons/push_w.png"));
-            fillComboBox(":/icons/stash_w.svg", ":/icons/pop_w.svg");
-        } else {
-            ui.pullButton->setIcon(QIcon(":/icons/pull_b.png"));
-            ui.pushButton->setIcon(QIcon(":/icons/push_b.png"));
-            fillComboBox(":/icons/stash_b.svg", ":/icons/pop_b.svg");
-        }
-    } else if (theme == "dark") {
-        ui.pullButton->setIcon(QIcon(":/icons/pull_w.png"));
-        ui.pushButton->setIcon(QIcon(":/icons/push_w.png"));
-        fillComboBox(":/icons/stash_w.svg", ":/icons/pop_w.svg");
-    } else {
-        ui.pullButton->setIcon(QIcon(":/icons/pull_b.png"));
-        ui.pushButton->setIcon(QIcon(":/icons/push_b.png"));
-        fillComboBox(":/icons/stash_b.svg", ":/icons/pop_b.svg");
-    }
-    ui.comboBoxStash->blockSignals(false);
-    disconnect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, nullptr, nullptr);
-    connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, [this] {
-        palette::set("system");
-        updateIcons("system");
-    });
-}
+void GitViewWindow::addFile(const git::File *file) { _repo.addToStageArea(file); }
 
 void GitViewWindow::handleComboBox(int idx) const {
     if (idx == 0) {
@@ -277,9 +212,33 @@ void GitViewWindow::handleComboBox(int idx) const {
 }
 
 void GitViewWindow::redraw() {
+    ui.comboBoxStash->blockSignals(true);
+    ui.comboBoxStash->clear();
+    ui.comboBoxStash->addItem(tr("Select an action"));
+    ui.comboBoxStash->setItemData(0, QVariant(0), Qt::UserRole - 1);
+
+    ui.pullButton->setIcon(QIcon(
+        QString::fromStdString(":/icons/pull_" + ActivePalette::get()->iconSuffix() + ".png")));
+    ui.pushButton->setIcon(QIcon(
+        QString::fromStdString(":/icons/push_" + ActivePalette::get()->iconSuffix() + ".png")));
+
+    ui.comboBoxStash->addItem(QIcon(QString::fromStdString(
+                                  ":/icons/stash_" + ActivePalette::get()->iconSuffix() + ".svg")),
+                              tr("stash"));
+    ui.comboBoxStash->addItem(
+        QIcon(QString::fromStdString(":/icons/pop_" + ActivePalette::get()->iconSuffix() + ".svg")),
+        tr("pop"));
+
     _repo.updateCommits();
     _gitTreeScene.redraw();
+    auto rect             = _gitTreeScene.itemsBoundingRect();
+    const auto rectOrigin = rect.topLeft();
+    rect.setTopLeft(QPoint(0, 0));
+    rect.setSize(rect.size() + QSizeF(rectOrigin.x(), rectOrigin.y()));
+    _gitTreeScene.setSceneRect(rect);
+
     updateFileTree();
+    ui.comboBoxStash->blockSignals(false);
 }
 
 void GitViewWindow::updateFileTree() {
@@ -292,14 +251,9 @@ void GitViewWindow::updateFileTree() {
 
     for (const auto &file : _deletedFiles) {
         auto *nameItem = new QStandardItem(QString::fromStdString(file));
-        nameItem->setForeground(Qt::red);
+        nameItem->setForeground(ActivePalette::get()->deleted());
         _model.appendRow(nameItem);
     }
-}
-
-void GitViewWindow::fillComboBox(const std::string &path1, const std::string &path2) const {
-    ui.comboBoxStash->addItem(QIcon(path1.c_str()), tr("stash"));
-    ui.comboBoxStash->addItem(QIcon(path2.c_str()), tr("pop"));
 }
 
 void GitViewWindow::pull() {

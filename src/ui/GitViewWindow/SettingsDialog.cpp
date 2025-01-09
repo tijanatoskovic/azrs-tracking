@@ -1,8 +1,11 @@
 #include "SettingsDialog.hpp"
+
 #include <QMessageBox>
+
 #include "./git/Config/RepositoryConfig.hpp"
 
-SettingsDialog::SettingsDialog(git::Repository *repo , QWidget *parent) : QDialog(parent), ui(), _repo(repo) {
+SettingsDialog::SettingsDialog(git::Repository *repo, QWidget *parent)
+    : QDialog(parent), ui(), _repo(repo) {
     ui.setupUi(this);
 
     setupGlobalTab();
@@ -46,7 +49,7 @@ void SettingsDialog::setupTable(const git::RepositoryConfig *config) const {
 
     for (const auto &remote : remotes) {
         auto remoteName = remote.getName();
-        auto remoteUrl = remote.getUrl();
+        auto remoteUrl  = remote.getUrl();
 
         ui.tableWidget->insertRow(currentRow);
         formatRow(currentRow, remoteName, remoteUrl);
@@ -72,7 +75,7 @@ void SettingsDialog::setupGlobalTab() const {
 void SettingsDialog::applySettings() {
     try {
         const std::string globalUsername = ui.legUsername->text().toStdString();
-        const std::string globalEmail = ui.legEmail->text().toStdString();
+        const std::string globalEmail    = ui.legEmail->text().toStdString();
 
         const auto *globalConfig = git::Config::global();
         globalConfig->set("user.name", globalUsername);
@@ -80,7 +83,7 @@ void SettingsDialog::applySettings() {
 
         if (_repo) {
             const std::string localUsername = ui.lelUsername->text().toStdString();
-            const std::string localEmail = ui.lelEmail->text().toStdString();
+            const std::string localEmail    = ui.lelEmail->text().toStdString();
 
             const auto localConfig = _repo->getConfig();
             localConfig->set("user.name", localUsername);
@@ -90,7 +93,7 @@ void SettingsDialog::applySettings() {
 
             const auto rowCount = ui.tableWidget->rowCount();
             for (int i = 0; i < rowCount; i++) {
-                const auto remoteName = ui.tableWidget->item(i, 0)->text().toStdString();
+                const auto remoteName   = ui.tableWidget->item(i, 0)->text().toStdString();
                 const auto newRemoteUrl = ui.tableWidget->item(i, 1)->text().toStdString();
 
                 for (const auto &remote : remotes) {
@@ -112,7 +115,7 @@ void SettingsDialog::addRemote() {
 
     try {
         const std::string remoteName = ui.tableWidget->item(lastRow, 0)->text().toStdString();
-        const std::string remoteUrl = ui.tableWidget->item(lastRow, 1)->text().toStdString();
+        const std::string remoteUrl  = ui.tableWidget->item(lastRow, 1)->text().toStdString();
 
         formatRow(lastRow, remoteName, remoteUrl);
 
@@ -128,7 +131,8 @@ void SettingsDialog::addRemote() {
     }
 }
 
-void SettingsDialog::formatRow(const int row, const std::string &firstCol, const std::string &secondCol) const {
+void SettingsDialog::formatRow(const int row, const std::string &firstCol,
+                               const std::string &secondCol) const {
     const auto itemName = new QTableWidgetItem(QString::fromStdString(firstCol));
     itemName->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     itemName->setToolTip(QString::fromStdString(firstCol));
@@ -153,7 +157,7 @@ void SettingsDialog::deleteRemote() {
             selectedRows.removeAll(lastRow);
         }
 
-        const auto config = _repo->getConfig();
+        const auto config  = _repo->getConfig();
         const auto remotes = config->getRemotes();
 
         for (const auto &row : selectedRows) {

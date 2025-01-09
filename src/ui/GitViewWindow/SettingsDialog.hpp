@@ -1,23 +1,23 @@
 #ifndef SETTINGSDIALOG_HPP
 #define SETTINGSDIALOG_HPP
 
-#include "ui_SettingsDialog.h"
 #include "git/Repository/Repository.hpp"
+#include "ui_SettingsDialog.h"
 
 class SettingsDialog : public QDialog {
     Q_OBJECT
 
-public:
+   public:
     explicit SettingsDialog(git::Repository *repo = nullptr, QWidget *parent = nullptr);
 
     static constexpr int colCount = 2;
 
-private slots:
+   private slots:
     void applySettings();
     void addRemote();
     void deleteRemote();
 
-private:
+   private:
     Ui::SettingsDialog ui;
     git::Repository *_repo;
 

@@ -46,8 +46,6 @@ class GitViewWindow : public QMainWindow {
    private:
     static void populateTree(QStandardItem *parentItem, const git::Directory &directory);
     static QColor textBrush(git::File::Status status);
-    void updateIcons(const std::string &theme);
-    void fillComboBox(const std::string &path1, const std::string &path2) const;
 
     Ui::GitViewWindow ui;
     git::Repository _repo;

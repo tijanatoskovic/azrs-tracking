@@ -7,9 +7,9 @@
 int main(int argc, char *argv[]) {
     git::init();
 
-    QApplication const app(argc, argv);
+    QApplication app(argc, argv);
     QApplication::setStyle("fusion");
-    palette::set("system");
+    ActivePalette::get()->set("system");
 
     QTranslator translator;
     if (translator.load(QLocale(), "GitMosaic", "_", ":/i18n")) {

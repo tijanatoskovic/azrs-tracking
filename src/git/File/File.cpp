@@ -5,17 +5,11 @@
 git::File::File(const std::string& path, Repository* repo)
     : _path(canonical(std::filesystem::path(path))), _repo(repo) {}
 
-std::string git::File::getPath() const {
-    return _path;
-}
+std::string git::File::getPath() const { return _path; }
 
-std::string git::File::getName() const {
-    return _path.filename();
-}
+std::string git::File::getName() const { return _path.filename(); }
 
-std::string git::File::getParent() const {
-    return _path.parent_path();
-}
+std::string git::File::getParent() const { return _path.parent_path(); }
 
 git::File::Status git::File::getStatus() const {
     if (auto statuses = _repo->getFileStatus(); statuses.contains(_path)) {

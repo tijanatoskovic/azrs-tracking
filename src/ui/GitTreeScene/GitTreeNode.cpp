@@ -1,22 +1,19 @@
 #include "GitTreeNode.hpp"
 
-#include <QAction>
 #include <QGraphicsSceneHoverEvent>
+#include <QMenu>
 #include <QMessageBox>
-#include <QPainter>
-#include <QString>
 #include <QToolTip>
 
-#include "git/Author/Author.hpp"
-#include "git/Commit/Commit.hpp"
 #include "ui_AmendDialog.h"
 #include "ui_RevertDialog.h"
+
 namespace {
     constexpr float r = 10;
 }
 
-GitTreeNode::GitTreeNode(git::Commit *commit, const float x, const float y, const QColor color, GitTreeScene *scene,
-                         QGraphicsItem *parent)
+GitTreeNode::GitTreeNode(git::Commit *commit, const float x, const float y, const QColor color,
+                         GitTreeScene *scene, QGraphicsItem *parent)
     : QGraphicsEllipseItem(x - (r / 2), y - (r / 2), r, r, parent),
       _commit(commit),
       _scene(scene),
@@ -47,17 +44,11 @@ GitTreeNode::GitTreeNode(GitTreeNode &&other) noexcept
     setBrush(Qt::green);
 }
 
-git::Commit *GitTreeNode::getCommit() const {
-    return _commit;
-}
+git::Commit *GitTreeNode::getCommit() const { return _commit; }
 
-float GitTreeNode::getX() const {
-    return _x;
-}
+float GitTreeNode::getX() const { return _x; }
 
-float GitTreeNode::getY() const {
-    return _y;
-}
+float GitTreeNode::getY() const { return _y; }
 
 void GitTreeNode::hoverEnterEvent(QGraphicsSceneHoverEvent *event) {
     const git::Author author = _commit->getAuthor();
@@ -95,13 +86,9 @@ void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     contextMenu.exec(event->screenPos());
 }
 
-void GitTreeNode::setHeadColor() {
-    setBrush(Qt::blue);
-}
+void GitTreeNode::setHeadColor() { setBrush(Qt::blue); }
 
-void GitTreeNode::resetHeadColor() {
-    setBrush(Qt::green);
-}
+void GitTreeNode::resetHeadColor() { setBrush(Qt::green); }
 
 void GitTreeNode::setHeadCallback() {
     try {
@@ -142,8 +129,8 @@ void GitTreeNode::revert() {
     }
 }
 
-void GitTreeNode::amendCommit() {
-    QDialog amendDialog = QDialog(nullptr);
+void GitTreeNode::amendCommit() const {
+    QDialog amendDialog(nullptr);
     Ui::AmendDialog dialogUi;
 
     dialogUi.setupUi(&amendDialog);
@@ -163,8 +150,8 @@ void GitTreeNode::amendCommit() {
     }
 
     try {
-        std::string msg    = dialogUi.teAmend->toPlainText().toStdString();
-        git::Author author = _commit->getAuthor();
+        const auto msg    = dialogUi.teAmend->toPlainText().toStdString();
+        const auto author = _commit->getAuthor();
 
         if (msg.empty()) {
             throw std::runtime_error("Commit message cannot be empty.");
@@ -173,6 +160,6 @@ void GitTreeNode::amendCommit() {
         _commit->amend(author, msg);
 
     } catch (const std::runtime_error &e) {
-        QMessageBox::critical(nullptr, tr("Error"), tr(e.what()));  // TODO: fix text wrapping
+        QMessageBox::critical(nullptr, tr("Error"), e.what());
     }
 }

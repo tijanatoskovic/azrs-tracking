@@ -1,10 +1,9 @@
 #include "GitTreeScene.hpp"
 
 #include <QGraphicsSceneContextMenuEvent>
-#include <QPainter>
-#include <iostream>
 #include <ranges>
-#include <set>
+
+#include "ui/palette.hpp"
 
 namespace {
     constexpr int offsetX = 20;
@@ -13,10 +12,7 @@ namespace {
 }  // namespace
 
 GitTreeScene::GitTreeScene(git::Repository *repo, QObject *parent)
-: QGraphicsScene(parent), _repo(repo), _colors({QColor("darkOrange"), QColor("darkMagenta"),
-                  QColor("darkGreen"), QColor("magenta"),
-                  QColor("darkBlue"), QColor("yellow"),
-                  QColor("blue")}){
+    : QGraphicsScene(parent), _repo(repo) {
     draw();
 }
 
@@ -85,8 +81,10 @@ void GitTreeScene::draw() {
             fstChild = false;
         }
 
-        _nodes.push_back(std::make_unique<GitTreeNode>(currNode, calcx(_nodeX[currHash]),
-                                                       calcy(_nodeY[currHash]), _colors[_nodeX[currHash] % _colors.size()], this));
+        const auto colors = ActivePalette::get()->colors();
+        _nodes.push_back(std::make_unique<GitTreeNode>(
+            currNode, calcx(_nodeX[currHash]), calcy(_nodeY[currHash]),
+            colors[_nodeX[currHash] % colors.size()], this));
     }
 
     for (const auto &line : _lines) {
@@ -147,12 +145,15 @@ void GitTreeScene::addLines(const git::Commit *commit) {
     auto calcx = [](int x) { return (x * offsetX) + margin; };
     auto calcy = [](int y) { return (y * offsetY) + margin; };
 
+    const auto colors = ActivePalette::get()->colors();
     for (const auto *parent : commit->getParents()) {
         auto parentHash = parent->getHash();
         _lines.push_back(std::make_unique<GitTreeLine>(
             calcx(_nodeX[parentHash]), calcy(_nodeY[parentHash]), calcx(_nodeX[commit->getHash()]),
-            calcy(_nodeY[commit->getHash()]),  _nodeX[parentHash] > _nodeX[commit->getHash()] ? _colors[_nodeX[parentHash] % _colors.size()]
-            : _colors[_nodeX[commit->getHash()] % _colors.size()]));
+            calcy(_nodeY[commit->getHash()]),
+            _nodeX[parentHash] > _nodeX[commit->getHash()]
+                ? colors[_nodeX[parentHash] % colors.size()]
+                : colors[_nodeX[commit->getHash()] % colors.size()]));
     }
 }
 
