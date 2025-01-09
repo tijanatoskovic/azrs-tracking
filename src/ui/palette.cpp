@@ -5,7 +5,6 @@
 #include <QStyleHints>
 
 namespace light {
-    // https://coolors.co/c71a1a-ce5f27-b38719-3d7300-015d8e-721e99-a32960
     const auto red    = QColor::fromString("#C71A1A");
     const auto orange = QColor::fromString("#CE5F27");
     const auto yellow = QColor::fromString("#B38719");
@@ -35,7 +34,6 @@ namespace light {
 }  // namespace light
 
 namespace dark {
-    // https://coolors.co/c83d2d-e4852c-fad12c-78c035-76a7d4-cd84e0-d55d83
     const auto red    = QColor::fromString("#C83D2D");
     const auto orange = QColor::fromString("#E4852C");
     const auto yellow = QColor::fromString("#FAD12C");
@@ -74,6 +72,10 @@ namespace pink {
     const auto indigo = QColor::fromString("#721E99");
     const auto violet = QColor::fromString("#A32960");
 
+    const auto pink1 = QColor::fromString("#A02C56");
+    const auto pink2 = QColor::fromString("#CF4F80");
+    const auto pink3 = QColor::fromString("#DA6C91");
+
     const QColor background = QColor::fromString("#E991AD");
     const Palette::Colors colors{
         .text             = Qt::black,
@@ -82,20 +84,19 @@ namespace pink {
         .light            = background.lighter(150),
         .dark             = background.darker(150),
         .mid              = background.darker(100),
-        .base             = QColor::fromString("#FFD6E3"),
-        .labelColor       = blue,
-        .activeLabelColor = indigo,
+        .base             = QColor::fromString("#FFE9F0"),
+        .labelColor       = pink3,
+        .activeLabelColor = pink1,
         .added            = green,
         .modified         = blue,
         .deleted          = red,
-        .colors{red, orange, yellow, green, blue, indigo, violet},
+        .colors{pink1, pink2, pink3},
         .iconSuffix = "b",
     };
     const Palette palette(colors);
 }  // namespace pink
 
 Palette::Palette(Colors colors) : _colors(std::move(colors)) {}
-
 QColor Palette::text() const { return _colors.text; }
 QColor Palette::lightText() const { return _colors.lightText; }
 QColor Palette::background() const { return _colors.background; }

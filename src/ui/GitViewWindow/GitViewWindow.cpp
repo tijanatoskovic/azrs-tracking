@@ -22,8 +22,6 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     ui.gitGraphicsView->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     ui.gitGraphicsView->setRenderHint(QPainter::Antialiasing);
     ui.gitGraphicsView->setAlignment(Qt::AlignTop | Qt::AlignLeft);
-    ui.gitGraphicsView->verticalScrollBar()->setSliderPosition(0);
-    ui.gitGraphicsView->horizontalScrollBar()->setSliderPosition(0);
     ui.gitFilesView->setModel(&_model);
     ui.gitFilesView->setContextMenuPolicy(Qt::CustomContextMenu);
     ui.comboBoxStash->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
@@ -34,6 +32,9 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     _watcherThread = std::make_unique<std::thread>([&] { _repo.loop(); });
 
     redraw();
+
+    ui.gitGraphicsView->verticalScrollBar()->setSliderPosition(0);
+    ui.gitGraphicsView->horizontalScrollBar()->setSliderPosition(0);
 
     connect(ui.actionBack, &QAction::triggered, this, &GitViewWindow::backToMainWindow);
 
