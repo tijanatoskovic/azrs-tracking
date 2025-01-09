@@ -127,12 +127,9 @@ git::Branch *git::Repository::addBranch(const std::string &branchName) {
         }
     }
     throw std::runtime_error("Cannot find branch '" + branchName + "'");
-
 }
 
-const git::Directory &git::Repository::getDirectory() const {
-    return this->_dir;
-}
+const git::Directory &git::Repository::getDirectory() const { return this->_dir; }
 
 const std::vector<std::unique_ptr<git::Branch>> &git::Repository::getBranches() const {
     return _branches;
@@ -143,9 +140,7 @@ git::Author git::Repository::getAuthor() const {
             _config->get<std::string>("user.email").value()};
 }
 
-git::Commit *git::Repository::getInitialCommit() const {
-    return _initialCommit;
-}
+git::Commit *git::Repository::getInitialCommit() const { return _initialCommit; }
 
 void git::Repository::updateFileStatus() {
     Deferer defer;
@@ -199,9 +194,7 @@ void git::Repository::updateFileStatus() {
     }
 }
 
-std::vector<std::string> git::Repository::getDeletedFiles() {
-    return _deletedFiles;
-}
+std::vector<std::string> git::Repository::getDeletedFiles() { return _deletedFiles; }
 
 std::map<std::string, std::unique_ptr<git::Commit>> &git::Repository::getCommits() {
     return _allCommits;
@@ -557,6 +550,4 @@ void git::Repository::addToStageArea(const File *file) {
     std::cout << file->getPath() << std::endl;
 }
 
-git::RepositoryConfig *git::Repository::getConfig() const {
-    return _config.get();
-}
+git::RepositoryConfig *git::Repository::getConfig() const { return _config.get(); }

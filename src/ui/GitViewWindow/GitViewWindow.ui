@@ -149,7 +149,7 @@
      <x>0</x>
      <y>0</y>
      <width>800</width>
-     <height>23</height>
+     <height>26</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuBack">
@@ -163,6 +163,7 @@
      <addaction name="actionSystem"/>
      <addaction name="actionDark"/>
      <addaction name="actionLight"/>
+     <addaction name="actionPink"/>
     </widget>
     <addaction name="actionBack"/>
     <addaction name="menuTheme"/>
@@ -193,6 +194,11 @@
   <action name="actionSettings">
    <property name="text">
     <string>Config</string>
+   </property>
+  </action>
+  <action name="actionPink">
+   <property name="text">
+    <string>Pink</string>
    </property>
   </action>
  </widget>

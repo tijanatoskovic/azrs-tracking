@@ -2,7 +2,8 @@
 
 #include <QPen>
 
-GitTreeLine::GitTreeLine(const QPoint p1, const QPoint p2, const QColor color, QGraphicsItem *parent)
+GitTreeLine::GitTreeLine(const QPoint p1, const QPoint p2, const QColor color,
+                         QGraphicsItem *parent)
     : QGraphicsPathItem(parent), _p1(p1), _p2(p2) {
     setPen(QPen(color, 2, Qt::SolidLine));
 

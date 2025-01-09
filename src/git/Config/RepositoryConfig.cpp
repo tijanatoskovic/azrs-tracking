@@ -43,13 +43,9 @@ git_config *git::RepositoryConfig::getRepoConfig(const Repository *repo) {
 git::RepositoryConfig::Remote::Remote(const git_remote *remote, const Repository *repo)
     : _remote(remote), _repo(repo) {}
 
-std::string git::RepositoryConfig::Remote::getName() const {
-    return {git_remote_name(_remote)};
-}
+std::string git::RepositoryConfig::Remote::getName() const { return {git_remote_name(_remote)}; }
 
-std::string git::RepositoryConfig::Remote::getUrl() const {
-    return {git_remote_url(_remote)};
-}
+std::string git::RepositoryConfig::Remote::getUrl() const { return {git_remote_url(_remote)}; }
 
 void git::RepositoryConfig::Remote::setUrl(const std::string &url) const {
     check(git_remote_set_url(_repo->_repo, getName().c_str(), url.c_str()),

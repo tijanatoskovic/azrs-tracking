@@ -21,9 +21,7 @@ namespace git {
         void recurse(const Callback& callback) const;
 
        private:
-        int priority() const override {
-            return 1;
-        }
+        int priority() const override { return 1; }
 
         std::vector<std::unique_ptr<File>> _files;
     };

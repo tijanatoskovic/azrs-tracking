@@ -6,4 +6,4 @@ ColumnLimit: 100
 AlignConsecutiveAssignments: AcrossComments
 NamespaceIndentation: All
 InsertBraces: true
-AllowShortFunctionsOnASingleLine: Empty
+AllowShortFunctionsOnASingleLine: All

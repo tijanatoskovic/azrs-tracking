@@ -2,9 +2,7 @@
 
 git::Config::Config(git_config *config) : _config(config) {}
 
-git::Config::~Config() {
-    git_config_free(_config);
-}
+git::Config::~Config() { git_config_free(_config); }
 
 git_config *git::Config::getGlobalConfig() {
     git_config *conf;

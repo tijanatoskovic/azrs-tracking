@@ -25,9 +25,7 @@ namespace git {
         [[nodiscard]] virtual Status getStatus() const;
 
        private:
-        virtual int priority() const {
-            return 2;
-        }
+        virtual int priority() const { return 2; }
 
        protected:
         std::filesystem::path _path;

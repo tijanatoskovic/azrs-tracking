@@ -2,8 +2,6 @@
 #define GITTREEARROW_HPP
 
 #include <QGraphicsPolygonItem>
-#include <QMenu>
-#include <QString>
 
 #include "git/Branch/Branch.hpp"
 
@@ -24,7 +22,6 @@ class GitTreeArrow : public QObject, public QGraphicsPolygonItem {
     void checkout() const;
     void merge() const;
     void rebase() const;
-    void cancel() const;
 
    private:
     QString _text;

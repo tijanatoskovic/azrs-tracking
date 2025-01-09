@@ -2,13 +2,10 @@
 
 #include <qgraphicssceneevent.h>
 
-#include <QAction>
-#include <QBrush>
-#include <QFontMetrics>
-#include <QGraphicsTextItem>
+#include <QMenu>
 #include <QMessageBox>
-#include <QPainterPath>
-#include <cmath>
+
+#include "ui/palette.hpp"
 
 namespace {
     constexpr int factor = 3;
@@ -68,21 +65,18 @@ GitTreeArrow::GitTreeArrow(git::Branch *branch, const int x, const int y, QGraph
       _text(QString::fromStdString(branch->getBranchName())),
       _x(x),
       _y(y) {
-    setBrush(Qt::red);
-    setFlag(QGraphicsPolygonItem::ItemIsMovable);
-    setFlag(QGraphicsPolygonItem::ItemIsSelectable);
-    new QGraphicsTextItem(_text, this);
+    setBrush(ActivePalette::get()->labelColor());
+    setFlag(ItemIsMovable);
+    setFlag(ItemIsSelectable);
+    auto text = new QGraphicsTextItem(_text, this);
+    text->setDefaultTextColor(ActivePalette::get()->base());
 
     updateArrowShape();
 }
 
-void GitTreeArrow::setArrowColor() {
-    this->setBrush(Qt::blue);
-}
+void GitTreeArrow::setArrowColor() { this->setBrush(ActivePalette::get()->activeLabelColor()); }
 
-git::Branch *GitTreeArrow::getBranch() const {
-    return _branch;
-}
+git::Branch *GitTreeArrow::getBranch() const { return _branch; }
 
 QPainterPath GitTreeArrow::shape() const {
     QPainterPath path;
@@ -118,10 +112,9 @@ void GitTreeArrow::contextMenuDragAndDrop(const GitTreeArrow *otherArrow, const 
 
     if (_branch->getRepository()->findCurrentBranch()->getBranchName() ==
         _targetArrow->getBranch()->getBranchName()) {
-        QAction *mergeAction  = menu.addAction("Merge " + _text + " into " + otherArrow->_text);
-        QAction *cancelAction = menu.addAction("Cancel");
+        QAction *mergeAction = menu.addAction("Merge " + _text + " into " + otherArrow->_text);
+        menu.addAction("Cancel");
         connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::merge);
-        connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::cancel);
 
         menu.exec(QCursor::pos());
     }
@@ -129,7 +122,7 @@ void GitTreeArrow::contextMenuDragAndDrop(const GitTreeArrow *otherArrow, const 
     if (_branch->getRepository()->findCurrentBranch()->getBranchName() ==
         _branch->getBranchName()) {
         QAction *rebaseAction = menu.addAction("Rebase " + _text + " onto " + otherArrow->_text);
-        QAction *cancelAction = menu.addAction("Cancel");
+        menu.addAction("Cancel");
 
         connect(rebaseAction, &QAction::triggered, this, &GitTreeArrow::rebase);
 
@@ -211,11 +204,7 @@ void GitTreeArrow::rebase() const {
     }
 }
 
-void GitTreeArrow::cancel() const {}
-
-void GitTreeArrow::storeInitialPosition() {
-    _initialPos = pos();
-}
+void GitTreeArrow::storeInitialPosition() { _initialPos = pos(); }
 
 void GitTreeArrow::restorePosition() {
     setPos(_initialPos);

@@ -38,9 +38,7 @@ git::Branch::Branch(Branch&& other, Repository* repo)
     _branch = other._branch;
 }
 
-git::Branch::~Branch() {
-    git_reference_free(_branch);
-}
+git::Branch::~Branch() { git_reference_free(_branch); }
 
 git::Branch& git::Branch::operator=(const Branch& other) {
     if (this == &other) {
@@ -87,17 +85,13 @@ std::vector<std::unique_ptr<git::Branch>> git::Branch::getAllBranches(Repository
     return branches;
 }
 
-git::Commit* git::Branch::getLastCommit() const {
-    return _lastCommit;
-}
+git::Commit* git::Branch::getLastCommit() const { return _lastCommit; }
 
 std::unique_ptr<git::Branch> git::Branch::create(git_reference* branch, Repository* repo) {
     return std::unique_ptr<Branch>(new Branch(branch, repo));
 }
 
-git::Repository* git::Branch::getRepository() const {
-    return _repo;
-}
+git::Repository* git::Branch::getRepository() const { return _repo; }
 
 void git::Branch::checkout() const {
     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
