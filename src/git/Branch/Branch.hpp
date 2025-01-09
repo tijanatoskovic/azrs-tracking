@@ -52,7 +52,6 @@ namespace git {
         void performFastforward(const git_oid *target_oid, int isUnborn) const;
         void createMergeCommit(git_index *index, const merge_options *opts) const;
         static void outputConflicts(git_index *index);
-        static void checkError(int err, const std::string &msg);
         int resolveRefish(git_annotated_commit **commit, const char *refish) const;
     };
 }  // namespace git

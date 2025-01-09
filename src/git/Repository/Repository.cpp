@@ -1,5 +1,6 @@
 #include "Repository.hpp"
 
+#include <cstring>
 #include <iostream>
 #include <ranges>
 #include <stdexcept>
@@ -201,22 +202,76 @@ std::map<std::string, std::unique_ptr<git::Commit>> &git::Repository::getCommits
 }
 
 void git::Repository::stashPop() const {
-    if (git_stash_pop(_repo, 0, nullptr)) {
+    bool hasStash = false;
+    auto callback = [](size_t, const char*, const git_oid*, void* payload) {
+        *reinterpret_cast<bool*>(payload) = true;
+        return 1;
+    };
+
+    if (git_stash_foreach(_repo, callback, &hasStash) < 0) {
+        throw std::runtime_error("Failed to list stash entries");
+    }
+
+    if (!hasStash) {
+        throw std::runtime_error("No stash entries found");
+    }
+
+    if (git_stash_pop(_repo, 0, nullptr) != 0) {
         throw std::runtime_error("Failed to pop stash");
     }
 }
 
-int cred_acquire_cb(git_credential **out, const char *, const char *, unsigned int allowed_types,
-                    void *) {
-    if (allowed_types & GIT_CREDENTIAL_USERPASS_PLAINTEXT) {
-        // TODO: ovo ne sme hardcodirano...
-        const char *username = "...";
-        const char *password = "...";
+int ask(std::string &output, const std::string &prompt, bool isPassword) {
+    std::cout << prompt << " ";
+    if (isPassword) {
+        std::getline(std::cin, output);
+    } else {
+        std::getline(std::cin, output);
+    }
+    return output.empty() ? -1 : 0;
+}
 
-        return git_credential_userpass_plaintext_new(out, username, password);
+int cred_acquire_cb(git_credential **out,
+                const char *,
+                const char *usernameFromUrl,
+                unsigned int allowedTypes,
+                void *)
+{
+    std::string username, password, privkey, pubkey;
+
+    if (usernameFromUrl) {
+        username = usernameFromUrl;
+    } else {
+        if (ask(username, "Username:", false) < 0) {
+            throw std::runtime_error("Failed to get username from url");
+        }
     }
 
-    return GIT_PASSTHROUGH;
+    if (allowedTypes & GIT_CREDENTIAL_SSH_KEY) {
+        if (ask(privkey, "SSH Key:", false) < 0 || ask(password, "Password:", true) < 0) {
+            throw std::runtime_error("Failed to get password from url");
+        }
+        pubkey = privkey + ".pub";
+        if (git_credential_ssh_key_new(out, username.c_str(), pubkey.c_str(), privkey.c_str(),
+                                       password.c_str()) != 0) {
+            throw std::runtime_error("Failed to create ssh key");
+        }
+
+    } else if (allowedTypes & GIT_CREDENTIAL_USERPASS_PLAINTEXT) {
+        if (ask(password, "Password:", true) < 0) {
+            throw std::runtime_error("Failed to get password from url");
+        }
+        if (git_credential_userpass_plaintext_new(out, username.c_str(), password.c_str()) != 0) {
+            throw std::runtime_error("Failed to create user password");
+        }
+
+    } else if (allowedTypes & GIT_CREDENTIAL_USERNAME) {
+        if (git_credential_username_new(out, username.c_str()) != 0) {
+            throw std::runtime_error("Failed to create username from url");
+        }
+    }
+
+    return 0;
 }
 
 void git::Repository::push() const {

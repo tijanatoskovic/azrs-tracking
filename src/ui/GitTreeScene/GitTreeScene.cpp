@@ -9,6 +9,9 @@ namespace {
     constexpr int offsetX = 20;
     constexpr int offsetY = 20;
     constexpr int margin  = 20;
+    constexpr int minSpacing = 2;
+    constexpr int labelSpacingY = 15;
+    constexpr int textSpacingY = 15;
 }  // namespace
 
 GitTreeScene::GitTreeScene(git::Repository *repo, QObject *parent)
@@ -33,6 +36,14 @@ void GitTreeScene::reset() {
     _nodeNum = 0;
 }
 
+QString trimFirstLine(const std::string& input) {
+    size_t pos = input.find('\n');
+    if (pos != std::string::npos) {
+        return input.substr(0, pos).data();
+    }
+    return input.data();
+}
+
 void GitTreeScene::draw() {
     auto *initCommit = _repo->getInitialCommit();
     if (!initCommit) {
@@ -45,6 +56,9 @@ void GitTreeScene::draw() {
     auto calcx = [](int x) { return (x * offsetX) + margin; };
     auto calcy = [](int y) { return (y * offsetY) + margin; };
 
+    std::map<int, int> maxXPerY;
+    std::map<int, std::vector<std::pair<int, int>>> branchLinesPerY;
+
     int countY = 0;
     while (not _queue.empty()) {
         auto currIterator = _queue.begin();
@@ -54,6 +68,25 @@ void GitTreeScene::draw() {
         auto currHash  = currNode->getHash();
 
         _nodeY[currHash] = countY++;
+
+        for (const auto *parent : currNode->getParents()) {
+            auto parentHash = parent->getHash();
+            int startX = _nodeX[parentHash];
+            int startY = _nodeY[parentHash];
+            int endX = _nodeX[currHash];
+            int endY = _nodeY[currHash];
+
+            int minY = std::min(startY, endY);
+            int maxY = std::max(startY, endY);
+            for (int y = minY; y <= maxY; y++) {
+                branchLinesPerY[y].emplace_back(startX, endX);
+                if (startY != endY) {
+                    float progress = static_cast<float>(y - startY) / (endY - startY);
+                    int xAtY = startX + static_cast<int>((endX - startX) * progress);
+                    maxXPerY[y] = std::max(maxXPerY[y], xAtY);
+                }
+            }
+        }
 
         addLines(currNode);
 
@@ -85,6 +118,8 @@ void GitTreeScene::draw() {
         _nodes.push_back(std::make_unique<GitTreeNode>(
             currNode, calcx(_nodeX[currHash]), calcy(_nodeY[currHash]),
             colors[_nodeX[currHash] % colors.size()], this));
+
+        maxXPerY[_nodeY[currHash]] = std::max(maxXPerY[_nodeY[currHash]], _nodeX[currHash]);
     }
 
     for (const auto &line : _lines) {
@@ -133,6 +168,35 @@ void GitTreeScene::draw() {
     }
     if (_activeBranch == nullptr) {
         _head->setHeadColor();
+    }
+
+    auto &allCommits = _repo->getCommits();
+    std::map<std::pair<int, int>, int> textOffsets;
+    for (const auto &commit : allCommits) {
+        auto hash = commit.second->getHash();
+        int yLevel = _nodeY[hash];
+
+        int maxX = calcx(maxXPerY[yLevel]);
+
+        if (branchLinesPerY.contains(yLevel)) {
+            for (const auto &line : branchLinesPerY[yLevel]) {
+                int lineMaxX = std::max(line.first, line.second);
+                maxX = std::max(maxX, calcx(lineMaxX));
+            }
+        }
+
+        auto *textItem = addText(trimFirstLine(commit.second->getMessage()), QFont("Arial", 10));
+        textItem->setDefaultTextColor(ActivePalette::get()->text());
+
+        int textMargin = 30;
+
+        int nodeY = calcy(yLevel);
+        int yPos = nodeY;
+
+        textItem->setPos(maxX + textMargin, yPos - 11);
+
+        textItem->setFlag(QGraphicsItem::ItemIsSelectable, false);
+        textItem->setFlag(QGraphicsItem::ItemIsMovable, false);
     }
 }
 
