@@ -29,15 +29,15 @@ void GitTreeArrow::checkout() const {
 }
 
 void GitTreeArrow::updateArrowShape() {
-    QFont font("Arial", 12);
-    QFontMetrics fm(font);
-    int textWidth  = fm.horizontalAdvance(_text);
-    int textHeight = fm.height();
+    const QFont font("Arial", 12);
+    const QFontMetrics fm(font);
+    const int textWidth  = fm.horizontalAdvance(_text);
+    const int textHeight = fm.height();
 
-    int arrowWidth  = std::max(16 * factor, textWidth + 10 * factor);
-    int arrowHeight = std::max(4 * factor, textHeight + 2 * factor);
-    int rectWidth   = std::max(16 * factor, textWidth + 10 * factor) -
-                    3 * factor;  // sirina pravougaonog dela strelice (3 je visina spica)
+    const int arrowWidth  = std::max(16 * factor, textWidth + 10 * factor);
+    const int arrowHeight = std::max(4 * factor, textHeight + 2 * factor);
+    const int rectWidth   = std::max(16 * factor, textWidth + 10 * factor) -
+                          3 * factor;  // sirina pravougaonog dela strelice (3 je visina spica)
 
     setPolygon(QPolygonF{QPointF(_x + 5 * factor, _y),
                          QPointF(_x + 8 * factor, _y + arrowHeight / 2),
@@ -50,10 +50,10 @@ void GitTreeArrow::updateArrowShape() {
         textItem->setPlainText(_text);
         textItem->setFont(font);
 
-        QRectF textRect = textItem->boundingRect();
+        const QRectF textRect = textItem->boundingRect();
 
-        int textX = _x + 5 * factor + (rectWidth - textRect.width()) / 2;
-        int textY = _y - textRect.height() / 2;
+        const int textX = _x + 5 * factor + (rectWidth - textRect.width()) / 2;
+        const int textY = _y - textRect.height() / 2;
 
         textItem->setPos(textX, textY);
     }
@@ -61,14 +61,14 @@ void GitTreeArrow::updateArrowShape() {
 
 GitTreeArrow::GitTreeArrow(git::Branch *branch, const int x, const int y, QGraphicsItem *parent)
     : QGraphicsPolygonItem(parent),
-      _branch(branch),
       _text(QString::fromStdString(branch->getBranchName())),
+      _branch(branch),
       _x(x),
       _y(y) {
     setBrush(ActivePalette::get()->labelColor());
     setFlag(ItemIsMovable);
     setFlag(ItemIsSelectable);
-    auto text = new QGraphicsTextItem(_text, this);
+    auto *text = new QGraphicsTextItem(_text, this);
     text->setDefaultTextColor(ActivePalette::get()->base());
 
     updateArrowShape();
@@ -89,8 +89,8 @@ bool GitTreeArrow::checkCollision(const GitTreeArrow *otherArrow) const {
         return false;
     }
 
-    QRectF myBounds    = this->sceneBoundingRect();
-    QRectF otherBounds = otherArrow->sceneBoundingRect();
+    const QRectF myBounds    = this->sceneBoundingRect();
+    const QRectF otherBounds = otherArrow->sceneBoundingRect();
 
     return myBounds.intersects(otherBounds);
 }
@@ -112,20 +112,19 @@ void GitTreeArrow::contextMenuDragAndDrop(const GitTreeArrow *otherArrow, const 
 
     if (_branch->getRepository()->findCurrentBranch()->getBranchName() ==
         _targetArrow->getBranch()->getBranchName()) {
-        QAction *mergeAction = menu.addAction("Merge " + _text + " into " + otherArrow->_text);
+        const auto *mergeAction = menu.addAction("Merge " + _text + " into " + otherArrow->_text);
         menu.addAction("Cancel");
-        connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::merge);
 
+        connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::merge);
         menu.exec(QCursor::pos());
     }
 
     if (_branch->getRepository()->findCurrentBranch()->getBranchName() ==
         _branch->getBranchName()) {
-        QAction *rebaseAction = menu.addAction("Rebase " + _text + " onto " + otherArrow->_text);
+        const auto *rebaseAction = menu.addAction("Rebase " + _text + " onto " + otherArrow->_text);
         menu.addAction("Cancel");
 
         connect(rebaseAction, &QAction::triggered, this, &GitTreeArrow::rebase);
-
         menu.exec(QCursor::pos());
     }
 
@@ -138,8 +137,8 @@ void GitTreeArrow::merge() const {
             return;
         }
 
-        git::Repository *repo      = _branch->getRepository();
-        git::Branch *currentBranch = repo->findCurrentBranch();
+        const git::Repository *repo      = _branch->getRepository();
+        const git::Branch *currentBranch = repo->findCurrentBranch();
 
         // Provera detached HEAD stanja
         if (!currentBranch) {
@@ -217,8 +216,8 @@ void GitTreeArrow::mousePressEvent(QGraphicsSceneMouseEvent *event) {
 }
 
 int GitTreeArrow::getArrowWidth() const {
-    QFont font("Arial", 12);
-    QFontMetrics fm(font);
-    int textWidth = fm.horizontalAdvance(_text);
+    const QFont font("Arial", 12);
+    const QFontMetrics fm(font);
+    const int textWidth = fm.horizontalAdvance(_text);
     return std::max(16 * factor, textWidth + 10 * factor);
 }

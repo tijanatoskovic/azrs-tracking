@@ -17,8 +17,6 @@ class Palette {
         QColor mid;
         QColor base;
 
-        std::string iconSuffix;
-
         QColor labelColor;
         QColor activeLabelColor;
         QColor added;
@@ -26,6 +24,7 @@ class Palette {
         QColor deleted;
 
         std::vector<QColor> colors;
+        std::string iconSuffix;
     };
 
     explicit Palette(Colors colors);
@@ -37,9 +36,6 @@ class Palette {
     [[nodiscard]] QColor dark() const;
     [[nodiscard]] QColor mid() const;
     [[nodiscard]] QColor base() const;
-    [[nodiscard]] QPalette palette() const;
-
-    [[nodiscard]] std::string iconSuffix() const;
 
     [[nodiscard]] QColor labelColor() const;
     [[nodiscard]] QColor activeLabelColor() const;
@@ -48,6 +44,8 @@ class Palette {
     [[nodiscard]] QColor deleted() const;
 
     [[nodiscard]] std::vector<QColor> colors() const;
+    [[nodiscard]] QPalette palette() const;
+    [[nodiscard]] std::string iconSuffix() const;
 
    private:
     const Colors _colors;
@@ -67,9 +65,6 @@ class ActivePalette final : public QObject {
     [[nodiscard]] QColor dark() const;
     [[nodiscard]] QColor mid() const;
     [[nodiscard]] QColor base() const;
-    [[nodiscard]] QPalette palette() const;
-
-    [[nodiscard]] std::string iconSuffix() const;
 
     [[nodiscard]] QColor labelColor() const;
     [[nodiscard]] QColor activeLabelColor() const;
@@ -78,6 +73,8 @@ class ActivePalette final : public QObject {
     [[nodiscard]] QColor deleted() const;
 
     [[nodiscard]] std::vector<QColor> colors() const;
+    [[nodiscard]] QPalette palette() const;
+    [[nodiscard]] std::string iconSuffix() const;
 
    signals:
     void changed() const;

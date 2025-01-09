@@ -23,13 +23,13 @@ namespace light {
         .dark             = background.darker(150),
         .mid              = background.darker(100),
         .base             = Qt::white,
-        .iconSuffix       = "b",
         .labelColor       = blue,
         .activeLabelColor = indigo,
         .added            = green,
         .modified         = blue,
         .deleted          = red,
         .colors{red, orange, yellow, green, blue, indigo, violet},
+        .iconSuffix = "b",
     };
     const Palette palette(colors);
 }  // namespace light
@@ -54,13 +54,13 @@ namespace dark {
         .dark             = background.darker(150),
         .mid              = background.lighter(100),
         .base             = QColor::fromString("#191919"),
-        .iconSuffix       = "w",
         .labelColor       = blue,
         .activeLabelColor = indigo,
         .added            = green,
         .modified         = blue,
         .deleted          = red,
         .colors{red, orange, yellow, green, blue, indigo, violet},
+        .iconSuffix = "w",
     };
     const Palette palette(colors);
 }  // namespace dark
@@ -83,13 +83,13 @@ namespace pink {
         .dark             = background.darker(150),
         .mid              = background.darker(100),
         .base             = QColor::fromString("#FFD6E3"),
-        .iconSuffix       = "b",
         .labelColor       = blue,
         .activeLabelColor = indigo,
         .added            = green,
         .modified         = blue,
         .deleted          = red,
         .colors{red, orange, yellow, green, blue, indigo, violet},
+        .iconSuffix = "b",
     };
     const Palette palette(colors);
 }  // namespace pink
@@ -103,17 +103,16 @@ QColor Palette::light() const { return _colors.light; }
 QColor Palette::dark() const { return _colors.dark; }
 QColor Palette::mid() const { return _colors.mid; }
 QColor Palette::base() const { return _colors.base; }
-
-QPalette Palette::palette() const {
-    return {text(), background(), light(), dark(), mid(), text(), base()};
-}
-
-std::string Palette::iconSuffix() const { return _colors.iconSuffix; }
 QColor Palette::labelColor() const { return _colors.labelColor; }
 QColor Palette::activeLabelColor() const { return _colors.activeLabelColor; }
 QColor Palette::added() const { return _colors.added; }
 QColor Palette::modified() const { return _colors.modified; }
 QColor Palette::deleted() const { return _colors.deleted; }
+
+QPalette Palette::palette() const {
+    return {text(), background(), light(), dark(), mid(), text(), base()};
+}
+std::string Palette::iconSuffix() const { return _colors.iconSuffix; }
 std::vector<QColor> Palette::colors() const { return _colors.colors; }
 
 ActivePalette::ActivePalette() { set("system"); }
@@ -156,11 +155,11 @@ QColor ActivePalette::light() const { return _current->light(); }
 QColor ActivePalette::dark() const { return _current->dark(); }
 QColor ActivePalette::mid() const { return _current->background(); }
 QColor ActivePalette::base() const { return _current->base(); }
-QPalette ActivePalette::palette() const { return _current->palette(); }
-std::string ActivePalette::iconSuffix() const { return _current->iconSuffix(); }
 QColor ActivePalette::labelColor() const { return _current->labelColor(); }
 QColor ActivePalette::activeLabelColor() const { return _current->activeLabelColor(); }
 QColor ActivePalette::added() const { return _current->added(); }
 QColor ActivePalette::modified() const { return _current->modified(); }
 QColor ActivePalette::deleted() const { return _current->deleted(); }
+QPalette ActivePalette::palette() const { return _current->palette(); }
+std::string ActivePalette::iconSuffix() const { return _current->iconSuffix(); }
 std::vector<QColor> ActivePalette::colors() const { return _current->colors(); }

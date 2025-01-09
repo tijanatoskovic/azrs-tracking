@@ -29,8 +29,8 @@ class GitTreeArrow : public QObject, public QGraphicsPolygonItem {
     int _x = 0, _y = 0;
     QPointF _initialPos;
     void storeInitialPosition();
-    void mousePressEvent(QGraphicsSceneMouseEvent *event);
-    QPainterPath shape() const;
+    void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
+    QPainterPath shape() const override;
     void updateArrowShape();
     const GitTreeArrow *_targetArrow = nullptr;
 };

@@ -77,12 +77,14 @@ QColor GitViewWindow::textBrush(const git::File::Status status) {
         case git::File::Status::IGNORED:
             return ActivePalette::get()->lightText();
         case git::File::Status::MODIFIED:
-            return ActivePalette::get()->labelColor();
+            return ActivePalette::get()->modified();
         case git::File::Status::ADDED:
-            return ActivePalette::get()->activeLabelColor();
-        default:
-            throw std::runtime_error("Unknown file status");
+            return ActivePalette::get()->added();
+        case git::File::Status::DELETED:
+            return ActivePalette::get()->deleted();
     }
+
+    throw std::runtime_error("Unknown file status");
 }
 
 void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory &directory) {
