@@ -32,7 +32,7 @@
          </size>
         </property>
         <property name="text">
-         <string>pull</string>
+         <string>Pull</string>
         </property>
        </widget>
       </item>
@@ -45,7 +45,7 @@
          </size>
         </property>
         <property name="text">
-         <string>push</string>
+         <string>Push</string>
         </property>
        </widget>
       </item>
@@ -71,7 +71,7 @@
       <item>
        <widget class="QPushButton" name="branchButton">
         <property name="text">
-         <string>New branch</string>
+         <string>New Branch</string>
         </property>
        </widget>
       </item>
@@ -79,7 +79,7 @@
        <widget class="QComboBox" name="comboBoxStash">
         <property name="maximumSize">
          <size>
-          <width>130</width>
+          <width>16777215</width>
           <height>16777215</height>
          </size>
         </property>
@@ -149,7 +149,7 @@
      <x>0</x>
      <y>0</y>
      <width>800</width>
-     <height>26</height>
+     <height>23</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuBack">

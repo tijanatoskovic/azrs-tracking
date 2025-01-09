@@ -26,7 +26,7 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     ui.gitGraphicsView->horizontalScrollBar()->setSliderPosition(0);
     ui.gitFilesView->setModel(&_model);
     ui.gitFilesView->setContextMenuPolicy(Qt::CustomContextMenu);
-
+    ui.comboBoxStash->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     _deletedFiles = _repo.getDeletedFiles();
 
     _repo.addFileCallback([this](const std::string &) { emit filesRedraw(); });
@@ -188,6 +188,9 @@ void GitViewWindow::showContextMenu(const QPoint &point) {
             menu.exec(ui.gitFilesView->viewport()->mapToGlobal(point));
         }
     }
+    QFontMetrics fontMetrics(ui.comboBoxStash->font());
+    int maxWidth = fontMetrics.horizontalAdvance("Select an action");
+    ui.comboBoxStash->setFixedWidth(maxWidth);
 }
 
 void GitViewWindow::addFile(const git::File *file) { _repo.addToStageArea(file); }
@@ -226,10 +229,10 @@ void GitViewWindow::redraw() {
 
     ui.comboBoxStash->addItem(QIcon(QString::fromStdString(
                                   ":/icons/stash_" + ActivePalette::get()->iconSuffix() + ".svg")),
-                              tr("stash"));
+                              tr("Stash"));
     ui.comboBoxStash->addItem(
         QIcon(QString::fromStdString(":/icons/pop_" + ActivePalette::get()->iconSuffix() + ".svg")),
-        tr("pop"));
+        tr("Pop"));
 
     _repo.updateCommits();
     _gitTreeScene.redraw();
