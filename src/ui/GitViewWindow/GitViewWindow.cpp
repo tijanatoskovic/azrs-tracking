@@ -196,12 +196,11 @@ void GitViewWindow::showContextMenu(const QPoint &point) {
 
 void GitViewWindow::addFile(const git::File *file) { _repo.addToStageArea(file); }
 
-void GitViewWindow::handleComboBox(int idx) const {
+void GitViewWindow::handleComboBox(const int idx) const {
     if (idx == 0) {
         return;
     }
-
-    if (ui.comboBoxStash->itemText(idx) == "Stash") {
+    if (idx == 1) {
         try {
             _repo.stashPush();
         } catch (const std::runtime_error &e) {
@@ -221,7 +220,7 @@ void GitViewWindow::redraw() {
     ui.comboBoxStash->blockSignals(true);
     ui.comboBoxStash->clear();
     ui.comboBoxStash->addItem(tr("Select an action"));
-    ui.comboBoxStash->setItemData(0, QVariant(0), Qt::UserRole - 1);
+    ui.comboBoxStash->setItemData(0, Qt::ItemIsEnabled, Qt::UserRole-1);
 
     ui.pullButton->setIcon(QIcon(
         QString::fromStdString(":/icons/pull_" + ActivePalette::get()->iconSuffix() + ".png")));
