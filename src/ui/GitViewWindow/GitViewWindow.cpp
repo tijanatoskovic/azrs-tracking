@@ -201,7 +201,7 @@ void GitViewWindow::handleComboBox(int idx) const {
         return;
     }
 
-    if (ui.comboBoxStash->itemText(idx) == "stash") {
+    if (ui.comboBoxStash->itemText(idx) == "Stash") {
         try {
             _repo.stashPush();
         } catch (const std::runtime_error &e) {
