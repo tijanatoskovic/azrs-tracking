@@ -7,3 +7,4 @@ AlignConsecutiveAssignments: AcrossComments
 NamespaceIndentation: All
 InsertBraces: true
 AllowShortFunctionsOnASingleLine: All
+InsertNewlineAtEOF: true

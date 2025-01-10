@@ -178,12 +178,12 @@ void GitViewWindow::showContextMenu(const QPoint &point) {
     if (index.isValid()) {
         const QStandardItem *item = _model.itemFromIndex(index);
         // QStandardItem --> File
-        auto *file = static_cast<git::File *>(item->data(Qt::UserRole).value<void *>());
+        const auto *file = static_cast<git::File *>(item->data(Qt::UserRole).value<void *>());
         if (file != nullptr) {
             QMenu menu(this);
             const QAction *addAction = menu.addAction("add");
-            connect(addAction, &QAction::triggered, this, [this, file]() { addFile(file); });
-            QAction *cancelAction = menu.addAction("cancel");
+            connect(addAction, &QAction::triggered, this, [this, file] { addFile(file); });
+            const QAction *cancelAction = menu.addAction("cancel");
             connect(cancelAction, &QAction::triggered, &menu, &QMenu::close);
 
             menu.exec(ui.gitFilesView->viewport()->mapToGlobal(point));
@@ -220,7 +220,7 @@ void GitViewWindow::redraw() {
     ui.comboBoxStash->blockSignals(true);
     ui.comboBoxStash->clear();
     ui.comboBoxStash->addItem(tr("Select an action"));
-    ui.comboBoxStash->setItemData(0, Qt::ItemIsEnabled, Qt::UserRole-1);
+    ui.comboBoxStash->setItemData(0, Qt::ItemIsEnabled, Qt::UserRole - 1);
 
     ui.pullButton->setIcon(QIcon(
         QString::fromStdString(":/icons/pull_" + ActivePalette::get()->iconSuffix() + ".png")));

@@ -203,8 +203,8 @@ std::map<std::string, std::unique_ptr<git::Commit>> &git::Repository::getCommits
 
 void git::Repository::stashPop() const {
     bool hasStash = false;
-    auto callback = [](size_t, const char*, const git_oid*, void* payload) {
-        *reinterpret_cast<bool*>(payload) = true;
+    auto callback = [](size_t, const char *, const git_oid *, void *payload) {
+        *reinterpret_cast<bool *>(payload) = true;
         return 1;
     };
 
@@ -231,12 +231,8 @@ int ask(std::string &output, const std::string &prompt, bool isPassword) {
     return output.empty() ? -1 : 0;
 }
 
-int cred_acquire_cb(git_credential **out,
-                const char *,
-                const char *usernameFromUrl,
-                unsigned int allowedTypes,
-                void *)
-{
+int cred_acquire_cb(git_credential **out, const char *, const char *usernameFromUrl,
+                    unsigned int allowedTypes, void *) {
     std::string username, password, privkey, pubkey;
 
     if (usernameFromUrl) {

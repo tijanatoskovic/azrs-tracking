@@ -20,21 +20,19 @@ namespace git {
             git_annotated_commit **annotated;
             size_t annotated_count;
         };
-        Branch(const Branch &other);
-        Branch(const Branch &other, Repository *repo);
-        Branch(Branch &&other) noexcept;
-        Branch(Branch &&other, Repository *repo);
+        Branch(const Branch &other)     = delete;
+        Branch(Branch &&other) noexcept = delete;
 
         ~Branch();
 
-        Branch &operator=(const Branch &other);
-        Branch &operator=(Branch &&other) noexcept;
+        Branch &operator=(const Branch &other)     = delete;
+        Branch &operator=(Branch &&other) noexcept = delete;
 
         [[nodiscard]] Commit *getLastCommit() const;
 
         static std::vector<std::unique_ptr<Branch>> getAllBranches(Repository *repo);
         void merge(const std::string &mergingBranch, bool noCommit) const;
-        void rebase(Branch *targetBranch);
+        void rebase(const Branch *targetBranch) const;
 
         [[nodiscard]] Repository *getRepository() const;
         void checkout() const;
@@ -51,8 +49,7 @@ namespace git {
         void resolveHeads(merge_options *opts) const;
         void performFastforward(const git_oid *target_oid, int isUnborn) const;
         void createMergeCommit(git_index *index, const merge_options *opts) const;
-        static void outputConflicts(git_index *index);
-        int resolveRefish(git_annotated_commit **commit, const char *refish) const;
+        git_annotated_commit *resolveRefish(const char *refish) const;
     };
 }  // namespace git
 

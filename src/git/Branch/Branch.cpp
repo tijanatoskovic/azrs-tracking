@@ -10,72 +10,25 @@
 git::Branch::Branch(git_reference* branch, Repository* repo) : _repo(repo) {
     _branch = branch;
 
-    git_object* commit = nullptr;
+    git_object* commit;
     check(git_reference_peel(&commit, _branch, GIT_OBJECT_COMMIT),
           "Failed to get commit reference");
 
     _lastCommit = Commit::create(reinterpret_cast<git_commit*>(commit), repo);
 }
 
-git::Branch::Branch(const Branch& other) : _repo(other._repo), _lastCommit(other._lastCommit) {
-    _branch = other._branch;
-
-    check(git_reference_dup(&_branch, other._branch),
-          "Failed to duplicate the reference to the branch");
-}
-
-git::Branch::Branch(Branch&& other) noexcept : _repo(other._repo), _lastCommit(other._lastCommit) {
-    _branch = other._branch;
-}
-
-git::Branch::Branch(const Branch& other, Repository* repo)
-    : _repo(repo), _lastCommit(other._lastCommit) {
-    _branch = other._branch;
-}
-
-git::Branch::Branch(Branch&& other, Repository* repo)
-    : _repo(repo), _lastCommit(other._lastCommit) {
-    _branch = other._branch;
-}
-
 git::Branch::~Branch() { git_reference_free(_branch); }
-
-git::Branch& git::Branch::operator=(const Branch& other) {
-    if (this == &other) {
-        return *this;
-    }
-
-    Branch temp(other);
-    std::swap(_branch, temp._branch);
-    std::swap(_repo, temp._repo);
-    std::swap(_lastCommit, temp._lastCommit);
-
-    return *this;
-}
-
-git::Branch& git::Branch::operator=(Branch&& other) noexcept {
-    if (this == &other) {
-        return *this;
-    }
-
-    Branch temp(std::move(other));
-    std::swap(_branch, temp._branch);
-    std::swap(_repo, temp._repo);
-    std::swap(_lastCommit, temp._lastCommit);
-
-    return *this;
-}
 
 std::vector<std::unique_ptr<git::Branch>> git::Branch::getAllBranches(Repository* repo) {
     Deferer defer;
 
-    git_branch_iterator* iterator = nullptr;
+    git_branch_iterator* iterator;
     check(git_branch_iterator_new(&iterator, repo->_repo, GIT_BRANCH_ALL),
           "Failed to create branch iterator");
     defer([&iterator] { git_branch_iterator_free(iterator); });
 
-    git_reference* branchRef = nullptr;
-    git_branch_t branchType  = GIT_BRANCH_LOCAL;
+    git_reference* branchRef;
+    git_branch_t branchType = GIT_BRANCH_LOCAL;
     std::vector<std::unique_ptr<Branch>> branches;
 
     while (git_branch_next(&branchRef, &branchType, iterator) == 0) {
@@ -94,6 +47,7 @@ std::unique_ptr<git::Branch> git::Branch::create(git_reference* branch, Reposito
 git::Repository* git::Branch::getRepository() const { return _repo; }
 
 void git::Branch::checkout() const {
+    Deferer defer;
     git_checkout_options opts = GIT_CHECKOUT_OPTIONS_INIT;
     opts.checkout_strategy    = GIT_CHECKOUT_SAFE;
 
@@ -102,29 +56,27 @@ void git::Branch::checkout() const {
     status_opts.show               = GIT_STATUS_SHOW_INDEX_AND_WORKDIR;
     status_opts.flags              = GIT_STATUS_OPT_INCLUDE_UNTRACKED;
 
-    git_status_list* status_list = nullptr;
+    git_status_list* status_list;
     check(git_status_list_new(&status_list, _repo->_repo, &status_opts),
           "Failed to get status list");
+    defer([&status_list] { git_status_list_free(status_list); });
 
-    size_t changes_count = git_status_list_entrycount(status_list);
-
-    std::string error_message;
+    const size_t changes_count = git_status_list_entrycount(status_list);
     if (changes_count > 0) {
-        error_message = "Cannot checkout branch: You have " + std::to_string(changes_count) +
-                        " uncommitted changes. Please commit or stash them.\n";
+        const std::string error_message = "Cannot checkout branch: You have " +
+                                          std::to_string(changes_count) +
+                                          " uncommitted changes. Please commit or stash them.\n";
 
-        git_status_list_free(status_list);
         throw std::runtime_error(error_message);
     }
 
-    git_status_list_free(status_list);
-
     // izvrsiti checkout
-    git_object* target_tree = nullptr;
+    git_object* target_tree;
     check(git_reference_peel(&target_tree, _branch, GIT_OBJECT_TREE),
           "Failed to peel reference to tree");
+    defer([&target_tree] { git_object_free(target_tree); });
+
     check(git_checkout_tree(_repo->_repo, target_tree, &opts), "Checkout failed");
-    git_object_free(target_tree);
 
     // azurirati head na ciljnu granu
     check(git_repository_set_head(_repo->_repo, git_reference_name(_branch)),
@@ -132,23 +84,18 @@ void git::Branch::checkout() const {
 }
 
 std::string git::Branch::getBranchName() const {
-    const char* branch_name = nullptr;
+    const char* branch_name;
     check(git_branch_name(&branch_name, _branch), "Failed to get branch name");
 
     return {branch_name};
 }
 
 git_reference* git::Branch::getBranchReference() const {
-    git_reference* ref      = nullptr;
-    std::string fullRefName = "refs/heads/" + this->getBranchName();
-    int err                 = git_reference_lookup(&ref, _repo->_repo, fullRefName.c_str());
-    if (err != 0) {
-        std::string errMsg = "Failed to get reference for branch: " + this->getBranchName();
-        if (git_error_last()) {
-            errMsg += ". Git error: " + std::string(git_error_last()->message);
-        }
-        throw std::runtime_error(errMsg);
-    }
+    git_reference* ref;
+    const auto fullRefName = "refs/heads/" + getBranchName();
+    check(git_reference_lookup(&ref, _repo->_repo, fullRefName.c_str()),
+          "Failed to get reference to branch");
+
     return ref;
 }
 
@@ -161,6 +108,7 @@ static void mergeOptsInit(git::Branch::merge_options* opts) {
     opts->annotated_count = 0;
 }
 
+// TODO: !?!?!?!?!?
 void* xrealloc(void* oldp, size_t newsz) {
     void* p = realloc(oldp, newsz);
     if (p == nullptr) {
@@ -178,28 +126,29 @@ static void optsAddRefish(git::Branch::merge_options* opts, const char* refish) 
 }
 
 void git::Branch::merge(const std::string& mergingBranch, bool noCommit) const {
+    Deferer defer;
     merge_options opts;
 
     mergeOptsInit(&opts);
 
-    int state = git_repository_state(_repo->_repo);
-    if (state != GIT_REPOSITORY_STATE_NONE) {
+    if (git_repository_state(_repo->_repo) != GIT_REPOSITORY_STATE_NONE) {
         throw std::invalid_argument("Git repository state not supported.");
     }
 
     // TODO: Napomena za UI tim, ovde treba da se ubaci
     optsAddRefish(&opts, mergingBranch.c_str());
+    defer([&opts] { free(opts.heads); });
     // ukoliko mergujemo dev sa main
 
     resolveHeads(&opts);
+    defer([&opts] { free(opts.annotated); });
 
     git_merge_analysis_t analysis;
     git_merge_preference_t preference;
-    int err = git_merge_analysis(&analysis, &preference, _repo->_repo,
-                                 const_cast<const git_annotated_commit**>(opts.annotated),
-                                 opts.annotated_count);
-    if(err < 0)
-        throw std::runtime_error("Failed merge analysis.");
+    check(git_merge_analysis(&analysis, &preference, _repo->_repo,
+                             const_cast<const git_annotated_commit**>(opts.annotated),
+                             opts.annotated_count),
+          "Failed merge analysis.");
 
     if (analysis & GIT_MERGE_ANALYSIS_UP_TO_DATE) {
         return;
@@ -219,327 +168,197 @@ void git::Branch::merge(const std::string& mergingBranch, bool noCommit) const {
         checkout_opts.checkout_strategy = GIT_CHECKOUT_FORCE | GIT_CHECKOUT_ALLOW_CONFLICTS;
 
         if (preference & GIT_MERGE_PREFERENCE_FASTFORWARD_ONLY) {
-            throw std::invalid_argument("FastForward only option already set");
+            throw std::invalid_argument("Fast-forward only option already set");
         }
 
-        err = git_merge(_repo->_repo, const_cast<const git_annotated_commit**>(opts.annotated),
-                        opts.annotated_count, &merge_opts, &checkout_opts);
-        if(err < 0)
-            throw std::runtime_error("Failed merge.");
+        check(git_merge(_repo->_repo, const_cast<const git_annotated_commit**>(opts.annotated),
+                        opts.annotated_count, &merge_opts, &checkout_opts),
+              "Failed merge.");
 
-        err = git_repository_state_cleanup(_repo->_repo);
-        if(err < 0)
-            throw std::runtime_error("Failed cleanup.");
+        check(git_repository_state_cleanup(_repo->_repo), "Failed cleanup.");
     }
 
     // ako smo stigli do ovde onda znaci da smo zapravo uradili merge
 
     git_index* index;
-    err = git_repository_index(&index, _repo->_repo);
-    if(err < 0)
-        throw std::runtime_error("Failed merge index.");
+    check(git_repository_index(&index, _repo->_repo), "Failed merge index.");
+    defer([&index] { git_index_free(index); });
 
     if (git_index_has_conflicts(index)) {
-        outputConflicts(index);
         throw std::runtime_error("There are conflicts to be resolved.");
-
-    } if (noCommit) {
-        createMergeCommit(index, &opts);
     }
 
-    free(opts.heads);
-    free(opts.annotated);
-    git_index_free(index);
+    if (noCommit) {
+        createMergeCommit(index, &opts);
+    }
 }
 
 void git::Branch::resolveHeads(merge_options* opts) const {
+    // TODO: !?!?
     auto** annotated = static_cast<git_annotated_commit**>(
         calloc(opts->heads_count, sizeof(git_annotated_commit*)));
-    size_t annotated_count = 0;
-    int err                = 0;
 
     for (size_t i = 0; i < opts->heads_count; i++) {
-        err = resolveRefish(&annotated[annotated_count++], opts->heads[i]);
-        if (err != 0) {
-            fprintf(stderr, "failed to resolve refish %s: %s\n", opts->heads[i],
-                    git_error_last()->message);
-            annotated_count--;
-        }
-    }
-
-    if (annotated_count != opts->heads_count) {
-        throw std::invalid_argument("Failed to resolve refish refish count");
+        annotated[i] = resolveRefish(opts->heads[i]);
     }
 
     opts->annotated       = annotated;
-    opts->annotated_count = annotated_count;
+    opts->annotated_count = opts->heads_count;
 }
 
 void git::Branch::performFastforward(const git_oid* targetOid, const int isUnborn) const {
-    git_checkout_options ff_checkout_options = GIT_CHECKOUT_OPTIONS_INIT;
-    git_reference* target_ref;
-    git_reference* new_target_ref;
-    git_object* target = nullptr;
-    git_index* index   = nullptr;
-    int err            = 0;
+    Deferer defer;
 
-    err = git_repository_index(&index, _repo->_repo);
-    if(err < 0)
-        throw std::runtime_error("Failed to get repository index.");
+    git_index* index;
+    check(git_repository_index(&index, _repo->_repo), "Failed to get repository index.");
+    defer([&index] { git_index_free(index); });
+
     if (git_index_has_conflicts(index)) {
-        git_index_clear(index);
-    }
-    git_index_free(index);
-
-    err = git_object_lookup(&target, _repo->_repo, targetOid, GIT_OBJECT_COMMIT);
-    if(err < 0)
-        throw std::runtime_error("Failed to get repository object.");
-
-    ff_checkout_options.checkout_strategy = GIT_CHECKOUT_FORCE | GIT_CHECKOUT_REMOVE_UNTRACKED;
-
-    err = git_checkout_tree(_repo->_repo, target, &ff_checkout_options);
-    if (err != 0) {
-        git_object_free(target);
-        throw std::invalid_argument("Failed to checkout tree");
+        throw std::invalid_argument("There are conflicts to be resolved.");
     }
 
+    git_object* target;
+    check(git_object_lookup(&target, _repo->_repo, targetOid, GIT_OBJECT_COMMIT),
+          "Failed to get repository object.");
+    defer([&target] { git_object_free(target); });
+
+    git_checkout_options ff_checkout_options = GIT_CHECKOUT_OPTIONS_INIT;
+    ff_checkout_options.checkout_strategy    = GIT_CHECKOUT_FORCE | GIT_CHECKOUT_REMOVE_UNTRACKED;
+
+    check(git_checkout_tree(_repo->_repo, target, &ff_checkout_options), "Failed to checkout tree");
+
+    git_reference* target_ref;
     if (isUnborn) {
         git_reference* head_ref;
-        err = git_reference_lookup(&head_ref, _repo->_repo, "HEAD");
-        if(err < 0)
-            throw std::invalid_argument("Failed to get reference to HEAD");
+        check(git_reference_lookup(&head_ref, _repo->_repo, "HEAD"),
+              "Failed to get reference to HEAD");
+        defer([&head_ref] { git_reference_free(head_ref); });
 
         const char* symbolic_ref = git_reference_symbolic_target(head_ref);
-        git_reference_free(head_ref);
 
-        err = git_reference_create(&target_ref, _repo->_repo, symbolic_ref, targetOid, 0, nullptr);
-        if(err < 0)
-            throw std::invalid_argument("Failed to create reference to HEAD");
+        check(git_reference_create(&target_ref, _repo->_repo, symbolic_ref, targetOid, 0, nullptr),
+              "Failed to create reference to HEAD");
+        defer([&target_ref] { git_reference_free(target_ref); });
+
     } else {
-        err = git_repository_head(&target_ref, _repo->_repo);
-        if(err < 0)
-            throw std::invalid_argument("Failed to get reference to HEAD");
+        check(git_repository_head(&target_ref, _repo->_repo), "Failed to get reference to HEAD");
+        defer([&target_ref] { git_reference_free(target_ref); });
     }
 
-    err = git_reference_set_target(&new_target_ref, target_ref, targetOid, nullptr);
-    if(err < 0)
-        throw std::invalid_argument("Failed to set target to HEAD");
-
-    git_reference_free(target_ref);
-    git_reference_free(new_target_ref);
-    git_object_free(target);
+    git_reference* new_target_ref;
+    check(git_reference_set_target(&new_target_ref, target_ref, targetOid, nullptr),
+          "Failed to set target to HEAD");
+    defer([&new_target_ref] { git_reference_free(new_target_ref); });
 }
 
-int git::Branch::resolveRefish(git_annotated_commit** commit, const char* refish) const {
-    git_reference* ref;
-    git_object* obj;
+git_annotated_commit* git::Branch::resolveRefish(const char* refish) const {
     int err = 0;
 
+    git_reference* ref;
     err = git_reference_dwim(&ref, _repo->_repo, refish);
     if (err == GIT_OK) {
-        git_annotated_commit_from_ref(commit, _repo->_repo, ref);
+        git_annotated_commit* commit;
+        git_annotated_commit_from_ref(&commit, _repo->_repo, ref);
         git_reference_free(ref);
-        return 0;
+        return commit;
     }
 
+    git_object* obj;
     err = git_revparse_single(&obj, _repo->_repo, refish);
     if (err == GIT_OK) {
-        err = git_annotated_commit_lookup(commit, _repo->_repo, git_object_id(obj));
+        git_annotated_commit* commit;
+        check(git_annotated_commit_lookup(&commit, _repo->_repo, git_object_id(obj)),
+              "Failed to lookup annotated commit");
         git_object_free(obj);
+        return commit;
     }
 
-    return err;
+    throw std::runtime_error("Failed to resolve refish");
 }
 
 void git::Branch::createMergeCommit(git_index* index, const merge_options* opts) const {
-    git_oid tree_oid, commit_oid;
-    git_tree* tree                     = nullptr;
-    git_signature* sign                = nullptr;
-    git_annotated_commit* merge_commit = nullptr;
-    git_reference* merge_ref           = nullptr;
-    git_reference* head_ref            = nullptr;
+    Deferer defer;
 
-    constexpr const char* MERGE_COMMIT_MSG = "Merge %s '%s'";
+    git_reference* head_ref;
+    check(git_repository_head(&head_ref, _repo->_repo), "Failed to retrieve HEAD");
+    defer([&head_ref] { git_reference_free(head_ref); });
+
+    git_annotated_commit* merge_commit = resolveRefish(opts->heads[0]);
+    defer([&merge_commit] { git_annotated_commit_free(merge_commit); });
+
+    git_reference* merge_ref;
+    check(git_reference_dwim(&merge_ref, _repo->_repo, opts->heads[0]), "Failed to resolve HEAD");
+    defer([&merge_ref] { git_reference_free(merge_ref); });
+
+    git_signature* sign;
+    const auto author = _repo->getAuthor();
+    check(git_signature_now(&sign, author.getName().c_str(), author.getEmail().c_str()),
+          "Failed to retrieve signature");
+    defer([&sign] { git_signature_free(sign); });
+
+    const char* msg_target;
+    check(git_branch_name(&msg_target, merge_ref), "Failed to resolve HEAD");
+    const auto msg = std::format("Merge branch '{}'", msg_target);
 
     auto parents = std::unique_ptr<git_commit*[]>(new git_commit*[opts->annotated_count + 1]);
-
-    const char* msg_target = nullptr;
-    size_t msglen          = 0;
-
-    if(git_repository_head(&head_ref, _repo->_repo))
-        throw std::invalid_argument("Failed to retrieve HEAD");
-
-    if (resolveRefish(&merge_commit, opts->heads[0])) {
-        throw std::runtime_error("Failed to resolve HEAD");
-    }
-
-    if(git_reference_dwim(&merge_ref, _repo->_repo, opts->heads[0]))
-        throw std::invalid_argument("Failed to resolve HEAD");
-
-    // potpis za merge commit
-    git_config* config            = nullptr;
-    git_config_entry* entry_name  = nullptr;
-    git_config_entry* entry_email = nullptr;
-    const char* name              = nullptr;
-    const char* email             = nullptr;
-
-    if(git_repository_config(&config, _repo->_repo))
-            throw std::invalid_argument("Failed to retrieve config");
-
-    if(git_config_get_entry(&entry_name, config, "user.name"))
-        throw std::invalid_argument("Failed to retrieve entry name");
-    name = entry_name->value;
-
-    if(git_config_get_entry(&entry_email, config, "user.email"))
-        throw std::invalid_argument("Failed to retrieve entry email");
-    email = entry_email->value;
-
-    if(git_signature_now(&sign, name, email))
-        throw std::invalid_argument("Failed to retrieve signature");
-
-    git_config_entry_free(entry_name);
-    git_config_entry_free(entry_email);
-    git_config_free(config);
-
-    if (merge_ref != nullptr) {
-        if(git_branch_name(&msg_target, merge_ref))
-            throw std::invalid_argument("Failed to resolve HEAD");
-    } else {
-        msg_target = git_oid_tostr_s(git_annotated_commit_id(merge_commit));
-    }
-
-    msglen =
-        snprintf(nullptr, 0, MERGE_COMMIT_MSG, (merge_ref ? "branch" : "commit"), msg_target) + 1;
-    auto msg = std::unique_ptr<char[]>(new char[msglen]);
-    int err      = snprintf(msg.get(), msglen, MERGE_COMMIT_MSG, (merge_ref ? "branch" : "commit"),
-                        msg_target);
-    if (err < 0) {
-        throw std::runtime_error("Failed to generate commit message");
-    }
-
-    err = git_reference_peel(reinterpret_cast<git_object**>(&parents[0]), head_ref,
-                             GIT_OBJECT_COMMIT);
-    if(err < 0)
-        throw std::invalid_argument("Failed to retrieve HEAD");
+    check(git_reference_peel(reinterpret_cast<git_object**>(&parents[0]), head_ref,
+                             GIT_OBJECT_COMMIT),
+          "Failed to retrieve HEAD");
 
     for (size_t i = 0; i < opts->annotated_count; i++) {
-        if(git_commit_lookup(&parents[i + 1], _repo->_repo,
-                                     git_annotated_commit_id(opts->annotated[i])))
+        if (git_commit_lookup(&parents[i + 1], _repo->_repo,
+                              git_annotated_commit_id(opts->annotated[i]))) {
             throw std::invalid_argument("Failed to retrieve HEAD");
+        }
     }
 
-    if(git_index_write_tree(&tree_oid, index))
-        throw std::invalid_argument("Failed to write tree");
-    if(git_tree_lookup(&tree, _repo->_repo, &tree_oid))
-        throw std::invalid_argument("Failed to lookup tree");
+    git_oid tree_oid;
+    check(git_index_write_tree(&tree_oid, index), "Failed to write tree");
 
-    err = git_commit_create(&commit_oid, _repo->_repo, git_reference_name(head_ref), sign, sign,
-                            nullptr, msg.get(), tree, opts->annotated_count + 1,
-                            const_cast<const git_commit**>(parents.get()));
-    if(err < 0)
-        throw std::invalid_argument("Failed to create commit");
+    git_tree* tree;
+    check(git_tree_lookup(&tree, _repo->_repo, &tree_oid), "Failed to lookup tree");
+    defer([&tree] { git_tree_free(tree); });
 
-    git_tree_free(tree);
-    git_signature_free(sign);
-    git_reference_free(merge_ref);
-    git_reference_free(head_ref);
+    git_oid commit_oid;
+    check(git_commit_create(&commit_oid, _repo->_repo, git_reference_name(head_ref), sign, sign,
+                            nullptr, msg.c_str(), tree, opts->annotated_count + 1,
+                            const_cast<const git_commit**>(parents.get())),
+          "Failed to create commit");
 }
 
-void git::Branch::outputConflicts(git_index* index) {
-    git_index_conflict_iterator* conflicts;
-    const git_index_entry *ancestor, *our, *their;
-    int err = git_index_conflict_iterator_new(&conflicts, index);
-    if(err < 0)
-        throw std::invalid_argument("Failed to create conflicts");
-
-    while ((err = git_index_conflict_next(&ancestor, &our, &their, conflicts)) == 0) {
-        std::string conflictMessage =
-            "Conflict: ancestor: " + std::string(ancestor ? ancestor->path : "NULL") +
-            " our: " + std::string(our ? our->path : "NULL") +
-            " their: " + std::string(their ? their->path : "NULL");
-        throw std::invalid_argument(conflictMessage);
-    }
-
-    if (err != GIT_ITEROVER) {
-        throw std::runtime_error("Error iterating conflicts");
-    }
-
-    git_index_conflict_iterator_free(conflicts);
-}
-
-void git::Branch::rebase(git::Branch* targetBranch) {
+void git::Branch::rebase(const Branch* targetBranch) const {
     Deferer defer;
-    git_rebase* rb                   = nullptr;
-    git_annotated_commit *asrcCommit = nullptr, *atargetCommit = nullptr;
-    git_signature* signature = nullptr;
-    git_index* index         = nullptr;
+
+    git_annotated_commit* asrcCommit = resolveRefish(getLastCommit()->getHash().c_str());
+    defer([&asrcCommit] { git_annotated_commit_free(asrcCommit); });
+
+    git_annotated_commit* atargetCommit =
+        resolveRefish(targetBranch->_lastCommit->getHash().c_str());
+    defer([&atargetCommit] { git_annotated_commit_free(atargetCommit); });
+
     git_rebase_options rbOpts;
-
-    git_config* config            = nullptr;
-    git_config_entry* entry_name  = nullptr;
-    git_config_entry* entry_email = nullptr;
-    const char* name              = nullptr;
-    const char* email             = nullptr;
-
-    Repository* repo = getRepository();
-
-    defer([&]() {
-        if (asrcCommit) {
-            git_annotated_commit_free(asrcCommit);
-        }
-        if (atargetCommit) {
-            git_annotated_commit_free(atargetCommit);
-        }
-        if (signature) {
-            git_signature_free(signature);
-        }
-        if (rb) {
-            git_rebase_free(rb);
-        }
-        if (index) {
-            git_index_free(index);
-        }
-        if (entry_name) {
-            git_config_entry_free(entry_name);
-        }
-        if (entry_email) {
-            git_config_entry_free(entry_email);
-        }
-        if (config) {
-            git_config_free(config);
-        }
-    });
-
-    Commit* srcCommit = getLastCommit();
-    check(resolveRefish(&asrcCommit, srcCommit->getHash().c_str()), "Failed to resolve source");
-
-    Commit* targetCommit = targetBranch->_lastCommit;
-    check(resolveRefish(&atargetCommit, targetCommit->getHash().c_str()),
-          "Failed to resolve target");
-
     check(git_rebase_options_init(&rbOpts, GIT_REBASE_OPTIONS_VERSION),
           "Failed initializing rebase opts");
     rbOpts.inmemory = false;
 
-    int result = git_rebase_init(&rb, repo->_repo, asrcCommit, nullptr, atargetCommit, &rbOpts);
-    if (result < 0) {
-        throw std::runtime_error("Failed initializing rebase");
-    }
+    git_rebase* rb;
+    check(git_rebase_init(&rb, _repo->_repo, asrcCommit, nullptr, atargetCommit, &rbOpts),
+          "Failed initializing rebase");
+    defer([&rb] { git_rebase_free(rb); });
 
-    check(git_repository_config(&config, _repo->_repo), "Failed to open repo config");
-    check(git_config_get_entry(&entry_name, config, "user.name"), "Failed to get user.name");
-    name = entry_name->value;
-    check(git_config_get_entry(&entry_email, config, "user.email"), "Failed to get user.email");
-    email = entry_email->value;
-    check(git_signature_now(&signature, name, email), "Failed to create signature");
+    git_signature* signature;
+    const auto author = _repo->getAuthor();
+    check(git_signature_now(&signature, author.getName().c_str(), author.getEmail().c_str()),
+          "Failed to create signature");
+    defer([&signature] { git_signature_free(signature); });
 
     git_oid final_commit_id;
-    git_rebase_operation* op = nullptr;
-    while (git_rebase_next(&op, rb) == 0) {
-        index = nullptr;
-        check(git_repository_index(&index, repo->_repo), "Failed to get repository index");
+    git_rebase_operation* op;
+    while (git_rebase_next(&op, rb) == GIT_OK) {
+        git_index* index;
+        check(git_repository_index(&index, _repo->_repo), "Failed to get repository index");
+        defer([&index] { git_index_free(index); });
         if (git_index_has_conflicts(index)) {
-            git_index_free(index);
             throw std::runtime_error("Rebase conflicts detected");
         }
 
@@ -549,16 +368,12 @@ void git::Branch::rebase(git::Branch* targetBranch) {
     }
     check(git_rebase_finish(rb, signature), "Failed to finish rebase");
 
-    git_reference* branch_ref = nullptr;
-    std::string branch_name   = "refs/heads/" + getBranchName();
-    int error                 = git_reference_create(&branch_ref, repo->_repo, branch_name.c_str(),
-                                                     &final_commit_id, true, "rebase: updating branch reference");
-    if (error < 0) {
-        throw std::runtime_error("Failed to update branch reference");
-    }
-    if (branch_ref) {
-        git_reference_free(branch_ref);
-    }
+    git_reference* branch_ref;
+    const auto branch_name = "refs/heads/" + getBranchName();
+    check(git_reference_create(&branch_ref, _repo->_repo, branch_name.c_str(), &final_commit_id,
+                               true, "rebase: updating branch reference"),
+          "Failed to update branch reference");
+    defer([&branch_ref] { git_reference_free(branch_ref); });
 
-    check(git_repository_set_head(repo->_repo, branch_name.c_str()), "Failed to update HEAD");
+    check(git_repository_set_head(_repo->_repo, branch_name.c_str()), "Failed to update HEAD");
 }
