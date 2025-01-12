@@ -189,29 +189,21 @@ void GitViewWindow::showContextMenu(const QPoint &point) {
             menu.exec(ui.gitFilesView->viewport()->mapToGlobal(point));
         }
     }
-    QFontMetrics fontMetrics(ui.comboBoxStash->font());
-    int maxWidth = fontMetrics.horizontalAdvance("Select an action");
-    ui.comboBoxStash->setFixedWidth(maxWidth);
 }
 
 void GitViewWindow::addFile(const git::File *file) { _repo.addToStageArea(file); }
 
 void GitViewWindow::handleComboBox(const int idx) const {
-    if (idx == 0) {
-        return;
-    }
-    if (idx == 1) {
-        try {
+    try {
+        if (idx == 1) {
             _repo.stashPush();
-        } catch (const std::runtime_error &e) {
-            QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
-        }
-    } else {
-        try {
+        } else if (idx == 2) {
             _repo.stashPop();
-        } catch (const std::runtime_error &e) {
-            QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
+        } else {
+            return;
         }
+    } catch (const std::runtime_error &e) {
+        QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
     }
     ui.comboBoxStash->setCurrentIndex(0);
 }
