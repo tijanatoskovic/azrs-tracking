@@ -24,8 +24,6 @@ class GitTreeNode : public QObject, public QGraphicsEllipseItem {
     float getX() const;
     float getY() const;
 
-    void hoverEnterEvent(QGraphicsSceneHoverEvent *event) override;
-    void hoverLeaveEvent(QGraphicsSceneHoverEvent *event) override;
     void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
     void setHeadColor();
     void resetHeadColor();
