@@ -96,32 +96,34 @@ bool GitTreeArrow::checkCollision(const GitTreeArrow *otherArrow) const {
 }
 
 void GitTreeArrow::contextMenuDragAndDrop(const GitTreeArrow *otherArrow, const QPointF &pos) {
-    if (!otherArrow) {
+    _targetArrow = otherArrow;
+
+    if (!_targetArrow) {
         restorePosition();
         return;
     }
 
-    _targetArrow = otherArrow;
+    auto *currentBranch = _branch->getRepository()->findCurrentBranch();
+    if (!currentBranch) {
+        restorePosition();
+        return;
+    }
+
+    if (currentBranch->getBranchName() != _targetArrow->getBranch()->getBranchName()) {
+        restorePosition();
+        return;
+    }
 
     QMenu menu;
 
-    if (_branch->getRepository()->findCurrentBranch() == nullptr) {
-        restorePosition();
-        return;
-    }
+    auto *mergeAction  = menu.addAction("Merge " + _text + " into " + _targetArrow->_text);
+    auto *rebaseAction = menu.addAction("Rebase " + _text + " onto " + _targetArrow->_text);
+    menu.addAction("Cancel");
 
-    if (_branch->getRepository()->findCurrentBranch()->getBranchName() ==
-        _targetArrow->getBranch()->getBranchName()) {
-        const auto *mergeAction = menu.addAction("Merge " + _text + " into " + otherArrow->_text);
-        const auto *rebaseAction = menu.addAction("Rebase " + _text + " onto " + otherArrow->_text);
-        menu.addAction("Cancel");
+    connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::merge);
+    connect(rebaseAction, &QAction::triggered, this, &GitTreeArrow::rebase);
 
-        connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::merge);
-        connect(rebaseAction, &QAction::triggered, this, &GitTreeArrow::rebase);
-
-        menu.exec(QCursor::pos());
-        }
-
+    menu.exec(QCursor::pos());
     restorePosition();
 }
 
