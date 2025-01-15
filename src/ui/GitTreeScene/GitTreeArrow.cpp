@@ -96,38 +96,34 @@ bool GitTreeArrow::checkCollision(const GitTreeArrow *otherArrow) const {
 }
 
 void GitTreeArrow::contextMenuDragAndDrop(const GitTreeArrow *otherArrow, const QPointF &pos) {
-    if (!otherArrow) {
+    _targetArrow = otherArrow;
+
+    if (!_targetArrow) {
         restorePosition();
         return;
     }
 
-    _targetArrow = otherArrow;
+    auto *currentBranch = _branch->getRepository()->findCurrentBranch();
+    if (!currentBranch) {
+        restorePosition();
+        return;
+    }
+
+    if (currentBranch->getBranchName() != _targetArrow->getBranch()->getBranchName()) {
+        restorePosition();
+        return;
+    }
 
     QMenu menu;
 
-    if (_branch->getRepository()->findCurrentBranch() == nullptr) {
-        restorePosition();
-        return;
-    }
+    auto *mergeAction  = menu.addAction("Merge " + _text + " into " + _targetArrow->_text);
+    auto *rebaseAction = menu.addAction("Rebase " + _text + " onto " + _targetArrow->_text);
+    menu.addAction("Cancel");
 
-    if (_branch->getRepository()->findCurrentBranch()->getBranchName() ==
-        _targetArrow->getBranch()->getBranchName()) {
-        const auto *mergeAction = menu.addAction("Merge " + _text + " into " + otherArrow->_text);
-        menu.addAction("Cancel");
+    connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::merge);
+    connect(rebaseAction, &QAction::triggered, this, &GitTreeArrow::rebase);
 
-        connect(mergeAction, &QAction::triggered, this, &GitTreeArrow::merge);
-        menu.exec(QCursor::pos());
-    }
-
-    if (_branch->getRepository()->findCurrentBranch()->getBranchName() ==
-        _branch->getBranchName()) {
-        const auto *rebaseAction = menu.addAction("Rebase " + _text + " onto " + otherArrow->_text);
-        menu.addAction("Cancel");
-
-        connect(rebaseAction, &QAction::triggered, this, &GitTreeArrow::rebase);
-        menu.exec(QCursor::pos());
-    }
-
+    menu.exec(QCursor::pos());
     restorePosition();
 }
 
@@ -136,29 +132,6 @@ void GitTreeArrow::merge() const {
         if (!_targetArrow) {
             return;
         }
-
-        const git::Repository *repo      = _branch->getRepository();
-        const git::Branch *currentBranch = repo->findCurrentBranch();
-
-        // Provera detached HEAD stanja
-        if (!currentBranch) {
-            QMessageBox::warning(
-                nullptr, tr("Warning"),
-                tr("Cannot perform merge in detached HEAD state. Please checkout a branch first."));
-            return;
-        }
-
-        // Provera da li je grana NA KOJU prevlacimo (_targetArrow) aktivna
-        if (currentBranch->getBranchName() != _targetArrow->getBranch()->getBranchName()) {
-            QMessageBox::warning(
-                nullptr, tr("Warning"),
-                tr("Cannot merge. The target branch must be active. Please checkout %1 first.")
-                    .arg(QString::fromStdString(_targetArrow->getBranch()->getBranchName())));
-            return;
-        }
-
-        // Ovde smo sigurni da je ciljna grana aktivna, možemo izvršiti merge
-        //_branch->merge(_text.toStdString(), true);
         _targetArrow->getBranch()->merge(_text.toStdString(), true);
 
     } catch (const std::runtime_error &e) {
@@ -171,32 +144,6 @@ void GitTreeArrow::rebase() const {
         if (!_targetArrow) {
             return;
         }
-
-        git::Repository *repo      = _branch->getRepository();
-        git::Branch *currentBranch = repo->findCurrentBranch();
-
-        // Provera detached HEAD stanja
-        if (!currentBranch) {
-            QMessageBox::warning(nullptr, tr("Warning"),
-                                 tr("Cannot perform rebase in detached HEAD state. Please checkout "
-                                    "a branch first."));
-            return;
-        }
-
-        // Provera da li je grana koja se rebase-uje aktivna
-        if (currentBranch->getBranchName() != _branch->getBranchName()) {
-            QMessageBox::warning(nullptr, tr("Warning"),
-                                 tr("Please checkout %1 before performing the rebase operation.")
-                                     .arg(QString::fromStdString(_branch->getBranchName())));
-            return;
-        }
-
-        // Provera da li pokušavamo da rebase-ujemo na istu granu
-        if (_branch->getBranchName() == _targetArrow->getBranch()->getBranchName()) {
-            QMessageBox::warning(nullptr, tr("Warning"), tr("Cannot rebase a branch onto itself."));
-            return;
-        }
-
         _branch->rebase(_targetArrow->getBranch());
     } catch (const std::runtime_error &e) {
         QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
