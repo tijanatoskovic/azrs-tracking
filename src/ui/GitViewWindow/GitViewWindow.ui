@@ -25,12 +25,6 @@
      <layout class="QHBoxLayout" name="gitCommandsHLayout">
       <item>
        <widget class="QPushButton" name="pullButton">
-        <property name="maximumSize">
-         <size>
-          <width>100</width>
-          <height>16777215</height>
-         </size>
-        </property>
         <property name="text">
          <string>Pull</string>
         </property>
@@ -38,12 +32,6 @@
       </item>
       <item>
        <widget class="QPushButton" name="pushButton">
-        <property name="maximumSize">
-         <size>
-          <width>100</width>
-          <height>16777215</height>
-         </size>
-        </property>
         <property name="text">
          <string>Push</string>
         </property>
@@ -51,18 +39,6 @@
       </item>
       <item>
        <widget class="QPushButton" name="commitButton">
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>0</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>16777215</width>
-          <height>16777215</height>
-         </size>
-        </property>
         <property name="text">
          <string>Commit</string>
         </property>
@@ -77,12 +53,6 @@
       </item>
       <item>
        <widget class="QComboBox" name="comboBoxStash">
-        <property name="maximumSize">
-         <size>
-          <width>16777215</width>
-          <height>16777215</height>
-         </size>
-        </property>
        </widget>
       </item>
      </layout>
@@ -109,9 +79,12 @@
          </property>
          <property name="maximumSize">
           <size>
-           <width>250</width>
+           <width>500</width>
            <height>16777215</height>
           </size>
+         </property>
+         <property name="contextMenuPolicy">
+          <enum>Qt::ContextMenuPolicy::CustomContextMenu</enum>
          </property>
          <property name="editTriggers">
           <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
@@ -135,6 +108,12 @@
            <width>300</width>
            <height>0</height>
           </size>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+         </property>
+         <property name="renderHints">
+          <set>QPainter::RenderHint::Antialiasing|QPainter::RenderHint::TextAntialiasing</set>
          </property>
         </widget>
        </widget>

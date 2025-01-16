@@ -36,12 +36,11 @@ namespace git {
         [[nodiscard]] std::string getMessage() const;
 
         void amend(const Author &author, const std::string &msg) const;
-        void setHead() const;
+        void checkout() const;
         void revert(const Author &author, const std::string &msg) const;
         Repository *getRepository() const;
 
        private:
-        git_commit *_commit;
         Repository *_repo;
 
         set _parents;

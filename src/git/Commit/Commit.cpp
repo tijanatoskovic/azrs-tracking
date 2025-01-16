@@ -6,11 +6,13 @@
 #include <stdexcept>
 
 #include "git/git.hpp"
+
 bool git::Commit::Comparator::operator()(const Commit *lhs, const Commit *rhs) const {
     return *lhs < *rhs;
 }
 
-git::Commit::Commit(git_commit *commit, Repository *repo) : _commit(commit), _repo(repo) {
+git::Commit::Commit(git_commit *commit, Repository *repo) : _repo(repo) {
+    _commit = commit;
     if (_commit == nullptr) {
         throw std::invalid_argument("Error! Commit pointer cannot be null.");
     }
@@ -39,7 +41,7 @@ git::Commit *git::Commit::create(git_commit *commit, Repository *repo) {
     auto *newCommit = new Commit(commit, repo);
     commits[_hash]  = std::unique_ptr<Commit>(newCommit);
 
-    size_t parentCount = git_commit_parentcount(commit);
+    const size_t parentCount = git_commit_parentcount(commit);
     for (size_t i = 0; i < parentCount; ++i) {
         git_commit *parent = nullptr;
         check(git_commit_parent(&parent, commit, i), "Failed to get parent commit");
@@ -94,7 +96,7 @@ void git::Commit::amend(const Author &author, const std::string &msg) const {
     defer([&tree] { git_tree_free(tree); });
 }
 
-void git::Commit::setHead() const {
+void git::Commit::checkout() const {
     Deferer defer;
     git_reference *current_head  = nullptr;
     git_status_list *status_list = nullptr;
@@ -155,13 +157,6 @@ bool git::Commit::isMerged(const git_commit *commit1, const git_commit *commit2,
 }
 void git::Commit::revert(const Author &author, const std::string &msg) const {
     Deferer defer;
-    git_oid treeOid;
-    git_tree *revertTree     = nullptr;
-    git_index *index         = nullptr;
-    git_signature *signature = nullptr;
-    git_commit *headCommit   = nullptr;
-    git_commit *revertCommit = _commit;
-    git_commit *parentCommit = nullptr;
 
     git_reference *head = nullptr;
     check(git_repository_head(&head, _repo->_repo), "Failed to retrieve HEAD");
@@ -169,14 +164,16 @@ void git::Commit::revert(const Author &author, const std::string &msg) const {
 
     git_object *headObject = nullptr;
     check(git_reference_peel(&headObject, head, GIT_OBJECT_COMMIT), "Failed to peel HEAD");
-    headCommit = reinterpret_cast<git_commit *>(headObject);
+
+    auto headCommit = reinterpret_cast<git_commit *>(headObject);
     defer([&headCommit]() { git_commit_free(headCommit); });
 
+    git_index *index = nullptr;
     check(git_repository_index(&index, _repo->_repo),
           "Failed to retrieve the index of the repository.");
     defer([&index]() { git_index_free(index); });
     // if headCommit and revertCommit aren't on the same branch but share a merge commit (their
-    // branches are merged) it is not necessary to checkout the branch containg the commit to
+    // branches are merged) it is not necessary to checkout the branch containing the commit to
     // revert. however, if the branch (of commit to revert) isn't merged to the currently active
     // branch, then the checkout is needed.
     if (!isMerged(headCommit, _commit, _repo)) {
@@ -185,16 +182,17 @@ void git::Commit::revert(const Author &author, const std::string &msg) const {
             "branch. Please checkout the branch containing the commit first.");
     }
 
-    unsigned int parentCount = git_commit_parentcount(revertCommit);
+    git_commit *parentCommit = nullptr;
+    unsigned int parentCount = git_commit_parentcount(_commit);
     unsigned int mainline    = 0;
     if (parentCount > 1) {
-        check(git_commit_parent(&parentCommit, revertCommit, 0),
+        check(git_commit_parent(&parentCommit, _commit, 0),
               "Failed to find first parent of merge commit.");
         mainline = 1;
     }
 
     git_index *revertIndex = nullptr;
-    check(git_revert_commit(&revertIndex, _repo->_repo, revertCommit,
+    check(git_revert_commit(&revertIndex, _repo->_repo, _commit,
                             mainline ? parentCommit : headCommit, mainline, nullptr),
           "Failed to revert commit.");
     defer([&revertIndex]() { git_index_free(revertIndex); });
@@ -210,12 +208,15 @@ void git::Commit::revert(const Author &author, const std::string &msg) const {
 
     check(git_index_write(index), "Failed to write repository index");
 
+    git_oid treeOid;
     check(git_index_write_tree(&treeOid, index), "Failed to write tree");
 
+    git_tree *revertTree = nullptr;
     check(git_tree_lookup(&revertTree, _repo->_repo, &treeOid),
           "Failed to retrieve the revert tree");
     defer([&revertTree]() { git_tree_free(revertTree); });
 
+    git_signature *signature = nullptr;
     check(git_signature_now(&signature, author.getName().c_str(), author.getEmail().c_str()),
           "Failed to create signature");
 

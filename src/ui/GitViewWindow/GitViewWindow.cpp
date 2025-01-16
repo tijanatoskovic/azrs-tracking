@@ -18,13 +18,7 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     ui.setupUi(this);
 
     ui.gitGraphicsView->setScene(&_gitTreeScene);
-    ui.gitGraphicsView->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    ui.gitGraphicsView->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    ui.gitGraphicsView->setRenderHint(QPainter::Antialiasing);
-    ui.gitGraphicsView->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     ui.gitFilesView->setModel(&_model);
-    ui.gitFilesView->setContextMenuPolicy(Qt::CustomContextMenu);
-    ui.comboBoxStash->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     _deletedFiles = _repo.getDeletedFiles();
 
     _repo.addFileCallback([this](const std::string &) { emit filesRedraw(); });
@@ -41,10 +35,10 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
     connect(ui.comboBoxStash, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
             &GitViewWindow::handleComboBox);
 
-    connect(ui.actionSystem, &QAction::triggered, [this] { ActivePalette::get()->set("system"); });
-    connect(ui.actionDark, &QAction::triggered, [this] { ActivePalette::get()->set("dark"); });
-    connect(ui.actionLight, &QAction::triggered, [this] { ActivePalette::get()->set("light"); });
-    connect(ui.actionPink, &QAction::triggered, [this] { ActivePalette::get()->set("pink"); });
+    connect(ui.actionSystem, &QAction::triggered, [] { ActivePalette::get()->set("system"); });
+    connect(ui.actionDark, &QAction::triggered, [] { ActivePalette::get()->set("dark"); });
+    connect(ui.actionLight, &QAction::triggered, [] { ActivePalette::get()->set("light"); });
+    connect(ui.actionPink, &QAction::triggered, [] { ActivePalette::get()->set("pink"); });
     connect(ui.actionSettings, &QAction::triggered, this, &GitViewWindow::repoSettings);
 
     connect(ui.commitButton, &QPushButton::clicked, this, &GitViewWindow::createCommit);
@@ -89,22 +83,12 @@ QColor GitViewWindow::textBrush(const git::File::Status status) {
 }
 
 void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory &directory) {
-    QString displayText     = nullptr;
-    QStandardItem *nameItem = nullptr;
     for (const auto &file : directory.getFiles()) {
-        QColor color = textBrush(file->getStatus());
-        displayText  = QString::fromStdString(file->getName());
+        auto displayText = QString::fromStdString(file->getName());
 
-        nameItem = new QStandardItem(displayText);
-
-        nameItem->setData(QVariant::fromValue(static_cast<void *>(file.get())), Qt::UserRole);
-
-        if (file->getStatus() == git::File::Status::CURRENT) {
-            parentItem->appendRow(nameItem);
-        } else {
-            nameItem->setForeground(color);
-            parentItem->appendRow(nameItem);
-        }
+        auto *nameItem = new QStandardItem(displayText);
+        nameItem->setForeground(textBrush(file->getStatus()));
+        parentItem->appendRow(nameItem);
 
         if (const auto *dir = dynamic_cast<const git::Directory *>(file.get())) {
             populateTree(nameItem, *dir);
@@ -225,9 +209,10 @@ void GitViewWindow::redraw() {
     ui.comboBoxStash->addItem(
         QIcon(QString::fromStdString(":/icons/pop_" + ActivePalette::get()->iconSuffix() + ".svg")),
         tr("Pop"));
+    ui.comboBoxStash->blockSignals(false);
 
     _repo.updateCommits();
-    _gitTreeScene.redraw();
+    _gitTreeScene.draw();
     auto rect             = _gitTreeScene.itemsBoundingRect();
     const auto rectOrigin = rect.topLeft();
     rect.setTopLeft(QPoint(0, 0));
@@ -235,7 +220,6 @@ void GitViewWindow::redraw() {
     _gitTreeScene.setSceneRect(rect);
 
     updateFileTree();
-    ui.comboBoxStash->blockSignals(false);
 }
 
 void GitViewWindow::updateFileTree() {
@@ -247,7 +231,7 @@ void GitViewWindow::updateFileTree() {
     populateTree(_model.invisibleRootItem(), _currentDirectory);
 
     for (const auto &file : _deletedFiles) {
-        auto *nameItem = new QStandardItem(QString::fromStdString(file));
+        auto *nameItem = std::move(new QStandardItem(QString::fromStdString(file)));
         nameItem->setForeground(ActivePalette::get()->deleted());
         _model.appendRow(nameItem);
     }

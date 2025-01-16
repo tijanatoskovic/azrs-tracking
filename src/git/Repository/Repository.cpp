@@ -123,7 +123,7 @@ git::Branch *git::Repository::addBranch(const std::string &branchName) {
 
     _branches = Branch::getAllBranches(this);
     for (const auto &branch : _branches) {
-        if (branch->getBranchName() == branchName) {
+        if (branch->getName() == branchName) {
             return branch.get();
         }
     }
@@ -202,9 +202,9 @@ std::map<std::string, std::unique_ptr<git::Commit>> &git::Repository::getCommits
 }
 
 void git::Repository::stashPop() const {
-    bool hasStash = false;
-    auto callback = [](size_t, const char *, const git_oid *, void *payload) {
-        *reinterpret_cast<bool *>(payload) = true;
+    bool hasStash       = false;
+    const auto callback = [](size_t, const char *, const git_oid *, void *payload) {
+        *static_cast<bool *>(payload) = true;
         return 1;
     };
 
@@ -276,7 +276,7 @@ void git::Repository::push() const {
     git_remote *remote  = nullptr;
     std::string refspec = "refs/heads/";
 
-    std::string currentBranch = findCurrentBranch()->getBranchName();
+    std::string currentBranch = findCurrentBranch()->getName();
 
     refspec += currentBranch;
 
@@ -325,7 +325,7 @@ void git::Repository::pull() {
         throw std::runtime_error("Current branch not found");
     }
 
-    std::string branchName = currentBranch->getBranchName();
+    std::string branchName = currentBranch->getName();
 
     git_buf remote_name_buf = {};
     std::string remoteName;
@@ -495,7 +495,7 @@ git::Branch *git::Repository::findCurrentBranch() const {
     std::string branchName = fullRefName.substr(prefix.length());
 
     for (const auto &branch : _branches) {
-        if (branch->getBranchName() == branchName) {
+        if (branch->getName() == branchName) {
             return branch.get();
         }
     }

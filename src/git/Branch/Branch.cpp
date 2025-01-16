@@ -83,7 +83,7 @@ void git::Branch::checkout() const {
           "Could not update HEAD to target branch");
 }
 
-std::string git::Branch::getBranchName() const {
+std::string git::Branch::getName() const {
     const char* branch_name;
     check(git_branch_name(&branch_name, _branch), "Failed to get branch name");
 
@@ -92,7 +92,7 @@ std::string git::Branch::getBranchName() const {
 
 git_reference* git::Branch::getBranchReference() const {
     git_reference* ref;
-    const auto fullRefName = "refs/heads/" + getBranchName();
+    const auto fullRefName = "refs/heads/" + getName();
     check(git_reference_lookup(&ref, _repo->_repo, fullRefName.c_str()),
           "Failed to get reference to branch");
 
@@ -131,8 +131,12 @@ void git::Branch::merge(const std::string& mergingBranch, bool noCommit) const {
 
     mergeOptsInit(&opts);
 
+    if (_repo->findCurrentBranch() != this) {
+        throw std::runtime_error("Not checked out to the correct branch.");
+    }
+
     if (git_repository_state(_repo->_repo) != GIT_REPOSITORY_STATE_NONE) {
-        throw std::invalid_argument("Git repository state not supported.");
+        throw std::runtime_error("Git repository state not supported.");
     }
 
     // TODO: Napomena za UI tim, ovde treba da se ubaci
@@ -151,8 +155,9 @@ void git::Branch::merge(const std::string& mergingBranch, bool noCommit) const {
           "Failed merge analysis.");
 
     if (analysis & GIT_MERGE_ANALYSIS_UP_TO_DATE) {
-        return;
+        throw std::runtime_error("Nothing to do.");
     }
+
     if (analysis & GIT_MERGE_ANALYSIS_UNBORN ||
         (analysis & GIT_MERGE_ANALYSIS_FASTFORWARD &&
          !(preference & GIT_MERGE_PREFERENCE_NO_FASTFORWARD))) {
@@ -168,7 +173,7 @@ void git::Branch::merge(const std::string& mergingBranch, bool noCommit) const {
         checkout_opts.checkout_strategy = GIT_CHECKOUT_FORCE | GIT_CHECKOUT_ALLOW_CONFLICTS;
 
         if (preference & GIT_MERGE_PREFERENCE_FASTFORWARD_ONLY) {
-            throw std::invalid_argument("Fast-forward only option already set");
+            throw std::runtime_error("Fast-forward only option already set");
         }
 
         check(git_merge(_repo->_repo, const_cast<const git_annotated_commit**>(opts.annotated),
@@ -214,7 +219,7 @@ void git::Branch::performFastforward(const git_oid* targetOid, const int isUnbor
     defer([&index] { git_index_free(index); });
 
     if (git_index_has_conflicts(index)) {
-        throw std::invalid_argument("There are conflicts to be resolved.");
+        throw std::runtime_error("There are conflicts to be resolved.");
     }
 
     git_object* target;
@@ -308,7 +313,7 @@ void git::Branch::createMergeCommit(git_index* index, const merge_options* opts)
     for (size_t i = 0; i < opts->annotated_count; i++) {
         if (git_commit_lookup(&parents[i + 1], _repo->_repo,
                               git_annotated_commit_id(opts->annotated[i]))) {
-            throw std::invalid_argument("Failed to retrieve HEAD");
+            throw std::runtime_error("Failed to retrieve HEAD");
         }
     }
 
@@ -369,7 +374,7 @@ void git::Branch::rebase(const Branch* targetBranch) const {
     check(git_rebase_finish(rb, signature), "Failed to finish rebase");
 
     git_reference* branch_ref;
-    const auto branch_name = "refs/heads/" + getBranchName();
+    const auto branch_name = "refs/heads/" + getName();
     check(git_reference_create(&branch_ref, _repo->_repo, branch_name.c_str(), &final_commit_id,
                                true, "rebase: updating branch reference"),
           "Failed to update branch reference");

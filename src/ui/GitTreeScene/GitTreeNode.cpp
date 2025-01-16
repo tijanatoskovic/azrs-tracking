@@ -1,10 +1,10 @@
 #include "GitTreeNode.hpp"
 
-#include <QGraphicsSceneHoverEvent>
+#include <QGraphicsSceneEvent>
 #include <QMenu>
 #include <QMessageBox>
-#include <QToolTip>
 
+#include "ui/palette.hpp"
 #include "ui_AmendDialog.h"
 #include "ui_RevertDialog.h"
 
@@ -13,44 +13,20 @@ namespace {
 }
 
 GitTreeNode::GitTreeNode(git::Commit *commit, const float x, const float y, const QColor color,
-                         GitTreeScene *scene, QGraphicsItem *parent)
-    : QGraphicsEllipseItem(x - (r / 2), y - (r / 2), r, r, parent),
-      _commit(commit),
-      _scene(scene),
-      _x(x),
-      _y(y) {
+                         const bool head, QGraphicsItem *parent)
+    : QGraphicsEllipseItem(x - (r / 2), y - (r / 2), r, r, parent), _commit(commit), _x(x), _y(y) {
     setPen(Qt::NoPen);
-    setBrush(color);
+    setBrush(head ? ActivePalette::get()->text() : color);
     setToolTip(QString("Author: %1\nEmail: %2")
                    .arg(QString::fromStdString(_commit->getAuthor().getName()))
                    .arg(QString::fromStdString(_commit->getAuthor().getEmail())));
 }
 
-GitTreeNode::GitTreeNode(const GitTreeNode &other)
-    : QGraphicsEllipseItem(other._x, other._y, r, r, other.parentItem()),
-      _commit(other._commit),
-      _scene(other._scene),
-      _x(other._x),
-      _y(other._y) {
-    setPen(Qt::NoPen);
-    setBrush(Qt::green);
-}
-
-GitTreeNode::GitTreeNode(GitTreeNode &&other) noexcept
-    : QGraphicsEllipseItem(other._x, other._y, r, r, other.parentItem()),
-      _commit(other._commit),
-      _scene(other._scene),
-      _x(other._x),
-      _y(other._y) {
-    setPen(Qt::NoPen);
-    setBrush(Qt::green);
-}
+GitTreeNode::GitTreeNode(git::Commit *commit, const QPoint position, const QColor color, bool head,
+                         QGraphicsItem *parent)
+    : GitTreeNode(commit, position.x(), position.y(), color, head, parent) {}
 
 git::Commit *GitTreeNode::getCommit() const { return _commit; }
-
-float GitTreeNode::getX() const { return _x; }
-
-float GitTreeNode::getY() const { return _y; }
 
 void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     QMenu contextMenu;
@@ -63,30 +39,23 @@ void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
         contextMenu.removeAction(amendAction);
     }
 
-    connect(headAction, &QAction::triggered, this, &GitTreeNode::setHeadColor);
-    connect(headAction, &QAction::triggered, this, &GitTreeNode::setHeadCallback);
+    connect(headAction, &QAction::triggered, this, &GitTreeNode::checkout);
     connect(amendAction, &QAction::triggered, this, &GitTreeNode::amendCommit);
-
     connect(revertAction, &QAction::triggered, this, &GitTreeNode::revert);
 
     contextMenu.exec(event->screenPos());
 }
 
-void GitTreeNode::setHeadColor() { setBrush(Qt::blue); }
-
-void GitTreeNode::resetHeadColor() { setBrush(Qt::green); }
-
-void GitTreeNode::setHeadCallback() {
+void GitTreeNode::checkout() const {
     try {
-        _commit->setHead();
-        _scene->updateHead(this);
+        _commit->checkout();
     } catch (const std::runtime_error &e) {
         QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
     }
 }
 
-void GitTreeNode::revert() {
-    QDialog revertDialog = QDialog(nullptr);
+void GitTreeNode::revert() const {
+    QDialog revertDialog(nullptr);
     Ui::RevertDialog dialog;
 
     dialog.setupUi(&revertDialog);
@@ -98,11 +67,11 @@ void GitTreeNode::revert() {
     cursor.movePosition(QTextCursor::End);
     dialog.teRevert->setTextCursor(cursor);
     revertDialog.exec();
-    bool ok = revertDialog.result() == QDialog::Accepted;
 
-    if (!ok) {
+    if (revertDialog.result() != QDialog::Accepted) {
         return;
     }
+
     try {
         std::string commitMessage = dialog.teRevert->toPlainText().toStdString();
         if (commitMessage.empty()) {
@@ -129,9 +98,7 @@ void GitTreeNode::amendCommit() const {
 
     amendDialog.exec();
 
-    bool ok = amendDialog.result() == QDialog::Accepted;
-
-    if (!ok) {
+    if (amendDialog.result() != QDialog::Accepted) {
         return;
     }
 

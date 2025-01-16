@@ -36,7 +36,7 @@ namespace git {
 
         [[nodiscard]] Repository *getRepository() const;
         void checkout() const;
-        [[nodiscard]] std::string getBranchName() const;
+        [[nodiscard]] std::string getName() const;
         [[nodiscard]] git_reference *getBranchReference() const;
 
        private:
