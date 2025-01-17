@@ -13,12 +13,19 @@ class GitTreeScene : public QGraphicsScene {
     void draw();
 
    private:
+    struct Node {
+        git::Commit *commit;
+        QPoint position;
+        std::vector<int> parents;
+    };
+    std::vector<Node> calculatePositions() const;
+    QPoint toSceneCoords(const QPoint &coords) const;
     void reset();
 
     static QColor color(int x);
-    static QPoint toSceneCoords(const QPoint &coords);
 
     git::Repository *_repo;
+    int _nodeCount;
     std::vector<std::unique_ptr<GitTreeNode>> _nodes;
     std::vector<std::unique_ptr<GitTreeLine>> _lines;
     std::vector<std::unique_ptr<GitTreeLabel>> _labels;

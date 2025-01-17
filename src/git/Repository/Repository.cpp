@@ -435,11 +435,11 @@ git::Commit *git::Repository::findCommitByOid(const std::string &oid) const {
 }
 
 git::Commit *git::Repository::findCurrentHead() const {
-    if (_repo == nullptr) {
-        throw std::runtime_error("Repository is null");
-    }
-
     Deferer defer;
+
+    if (_initialCommit == nullptr) {
+        return nullptr;
+    }
 
     git_reference *headRef = nullptr;
     check(git_repository_head(&headRef, _repo), "Failed to retrieve repository HEAD");
@@ -473,6 +473,10 @@ git::Commit *git::Repository::findCurrentHead() const {
 
 git::Branch *git::Repository::findCurrentBranch() const {
     Deferer defer;
+
+    if (_initialCommit == nullptr) {
+        return nullptr;
+    }
 
     git_reference *headRef = nullptr;
     check(git_repository_head(&headRef, _repo), "Failed to retrieve repository HEAD");

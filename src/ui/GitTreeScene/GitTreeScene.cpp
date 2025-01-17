@@ -13,7 +13,7 @@ namespace {
 }  // namespace
 
 GitTreeScene::GitTreeScene(git::Repository *repo, QObject *parent)
-    : QGraphicsScene(parent), _repo(repo) {}
+    : QGraphicsScene(parent), _repo(repo), _nodeCount(0) {}
 
 void GitTreeScene::reset() {
     _nodes.clear();
@@ -21,16 +21,11 @@ void GitTreeScene::reset() {
     _labels.clear();
 }
 
-void GitTreeScene::draw() {
-    reset();
-
+std::vector<GitTreeScene::Node> GitTreeScene::calculatePositions() const {
     auto *initCommit = _repo->getInitialCommit();
     if (!initCommit) {
-        return;
+        return {};
     }
-
-    const git::Branch *activeBranch = _repo->findCurrentBranch();
-    const git::Commit *head         = _repo->findCurrentHead();
 
     git::Commit::set queue;
     queue.insert(initCommit);
@@ -42,6 +37,8 @@ void GitTreeScene::draw() {
     std::map<std::string, int> childX;
     std::map<std::string, std::set<int>> borrowedXs;
     std::map<int, int> labelPosition;
+
+    std::vector<Node> nodes;
 
     const auto nextX = [&childX, &maxWidth, &returnedX](const git::Commit *parent,
                                                         const bool fstChild) {
@@ -76,19 +73,6 @@ void GitTreeScene::draw() {
             }
         }
 
-        for (const auto *parent : currNode->getParents()) {
-            const auto start = position[parent->getHash()];
-            const auto end   = position[currHash];
-            const auto maxX  = std::max(start.x(), end.x());
-
-            for (int i = start.y(); i <= end.y(); ++i) {
-                labelPosition[i] = std::max(labelPosition[i], maxX);
-            }
-
-            _lines.push_back(std::make_unique<GitTreeLine>(toSceneCoords(start), toSceneCoords(end),
-                                                           color(maxX)));
-        }
-
         bool fstChild = true;
         auto children = currNode->getChildren();
 
@@ -109,33 +93,68 @@ void GitTreeScene::draw() {
             fstChild          = false;
         }
 
-        _nodes.push_back(std::make_unique<GitTreeNode>(
-            currNode, toSceneCoords(position[currHash]), color(position[currHash].x()),
-            activeBranch == nullptr && head != nullptr && head->getHash() == currHash));
+        std::vector<int> parents;
+        parents.reserve(parents.size());
+        for (const auto &parent : currNode->getParents()) {
+            parents.push_back(position[parent->getHash()].y());
+        }
+
+        nodes.push_back({.commit = currNode, .position = position[currHash], .parents = parents});
     }
 
-    for (const auto &line : _lines) {
-        addItem(line.get());
-    }
+    return nodes;
+}
 
-    int i = 0;
-    for (const auto &node : _nodes) {
-        addItem(node.get());
+void GitTreeScene::draw() {
+    reset();
 
-        const auto commit = node->getCommit();
+    const git::Branch *activeBranch = _repo->findCurrentBranch();
+    const git::Commit *head         = _repo->findCurrentHead();
 
-        _labels.push_back(
-            std::make_unique<GitTreeLabel>(commit, toSceneCoords({labelPosition[i], i}),
-                                           color(position[node->getCommit()->getHash()].x())));
+    const auto nodes = calculatePositions();
+    _nodeCount       = nodes.size();
 
-        addItem(_labels.back().get());
 
-        ++i;
-    }
+    std::map<int, int> labelPosition;
+    std::map<std::string, std::vector<git::Branch *>> pointedByBranch;
 
     for (const auto &branch : _repo->getBranches()) {
-        _labels[position[branch->getLastCommit()->getHash()].y()]->addBranch(
-            branch.get(), activeBranch != nullptr && (activeBranch == branch.get()));
+        pointedByBranch[branch->getLastCommit()->getHash()].push_back(branch.get());
+    }
+
+    for (const auto &[commit, position, parents] : nodes) {
+        for (const auto parent : parents) {
+            const auto parentPosition = nodes[parent].position;
+            const auto maxX           = std::max(parentPosition.x(), position.x());
+
+            for (int i = parentPosition.y(); i <= position.y(); ++i) {
+                labelPosition[i] = std::max(labelPosition[i], maxX);
+            }
+
+            auto line = std::make_unique<GitTreeLine>(toSceneCoords(position),
+                                                      toSceneCoords(parentPosition), color(maxX));
+            addItem(line.get());
+            _lines.push_back(std::move(line));
+        }
+    }
+
+    for (const auto &[commit, position, parents] : nodes) {
+        auto node = std::make_unique<GitTreeNode>(
+            commit, toSceneCoords(position), color(position.x()),
+            activeBranch == nullptr && head != nullptr && head->getHash() == commit->getHash());
+        addItem(node.get());
+        _nodes.push_back(std::move(node));
+
+        auto label = std::make_unique<GitTreeLabel>(
+            commit, toSceneCoords({labelPosition[position.y()], position.y()}),
+            color(position.x()));
+        addItem(label.get());
+        _labels.push_back(std::move(label));
+
+        for (const auto branch : pointedByBranch[commit->getHash()]) {
+            _labels[position.y()]->addBranch(branch,
+                                             activeBranch != nullptr && (activeBranch == branch));
+        }
     }
 }
 
@@ -143,6 +162,6 @@ QColor GitTreeScene::color(const int x) {
     return ActivePalette::get()->colors()[x % ActivePalette::get()->colors().size()];
 }
 
-QPoint GitTreeScene::toSceneCoords(const QPoint &coords) {
-    return {(coords.x() * offsetX) + margin, (coords.y() * offsetY) + margin};
+QPoint GitTreeScene::toSceneCoords(const QPoint &coords) const {
+    return {(coords.x() * offsetX) + margin, ((_nodeCount - coords.y() - 1) * offsetY) + margin};
 }
