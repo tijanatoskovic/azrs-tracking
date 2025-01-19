@@ -87,6 +87,7 @@ void GitViewWindow::populateTree(QStandardItem *parentItem, const git::Directory
         auto displayText = QString::fromStdString(file->getName());
 
         auto *nameItem = new QStandardItem(displayText);
+        nameItem->setData(QVariant::fromValue(static_cast<void *>(file.get())), Qt::UserRole);
         nameItem->setForeground(textBrush(file->getStatus()));
         parentItem->appendRow(nameItem);
 
@@ -158,17 +159,16 @@ void GitViewWindow::createNewBranch() {
 
 void GitViewWindow::showContextMenu(const QPoint &point) {
     // determine which item was clicked
-    const QModelIndex index = ui.gitFilesView->indexAt(point);
-    if (index.isValid()) {
+    if (const QModelIndex index = ui.gitFilesView->indexAt(point); index.isValid()) {
         const QStandardItem *item = _model.itemFromIndex(index);
         // QStandardItem --> File
-        const auto *file = static_cast<git::File *>(item->data(Qt::UserRole).value<void *>());
-        if (file != nullptr) {
+        if (const auto *file = static_cast<git::File *>(item->data(Qt::UserRole).value<void *>());
+            file != nullptr) {
             QMenu menu(this);
             const QAction *addAction = menu.addAction("add");
-            connect(addAction, &QAction::triggered, this, [this, file] { addFile(file); });
+            connect(addAction, &QAction::triggered, this, [this, file] { addFile(file); ui.gitFilesView->selectionModel()->clearSelection(); });
             const QAction *cancelAction = menu.addAction("cancel");
-            connect(cancelAction, &QAction::triggered, &menu, &QMenu::close);
+            connect(cancelAction, &QAction::triggered, &menu, [this, &menu] { menu.close(); ui.gitFilesView->selectionModel()->clearSelection(); });
 
             menu.exec(ui.gitFilesView->viewport()->mapToGlobal(point));
         }
