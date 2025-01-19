@@ -58,7 +58,7 @@ namespace git {
         void loop();
         void stop();
         void updateFiles();
-        void addToStageArea(const File *file);
+        void add(const File *file) const;
         void updateCommits();
 
         RepositoryConfig *getConfig() const;

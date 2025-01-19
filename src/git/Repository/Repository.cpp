@@ -600,9 +600,31 @@ void git::Repository::updateFiles() {
     updateFileStatus();
 }
 
-void git::Repository::addToStageArea(const File *file) {
-    // TODO: implementirati metod
-    std::cout << file->getPath() << std::endl;
+void git::Repository::add(const File *file) const {
+    Deferer defer;
+
+    git_index *index = nullptr;
+    check(git_repository_index(&index, _repo), "Failed to retrieve the index of a repository.");
+    defer([&index] { git_index_free(index); });
+
+    const std::string absoluteFilePath = file->getPath();
+    std::string filePath = absoluteFilePath.substr(_dir.getPath().size());
+    if (filePath[0] == '/') {
+        filePath = filePath.substr(1);
+    }
+
+    if (const auto dir = dynamic_cast<const Directory*>(file)) {
+        for (const auto& childFile : dir->getFiles()) {
+            add(childFile.get());
+        }
+    } else {
+        int ignored;
+        check(git_status_should_ignore(&ignored, _repo, filePath.c_str()), "Failed to check if the ignore rules apply to a given file.");
+        if (!ignored) {
+            check(git_index_add_bypath(index, filePath.c_str()), "Failed to add file to the staging area.");
+            check(git_index_write(index), "Failed to write changes to the index.");
+        }
+    }
 }
 
 git::RepositoryConfig *git::Repository::getConfig() const { return _config.get(); }

@@ -175,7 +175,13 @@ void GitViewWindow::showContextMenu(const QPoint &point) {
     }
 }
 
-void GitViewWindow::addFile(const git::File *file) { _repo.addToStageArea(file); }
+void GitViewWindow::addFile(const git::File *file) {
+    try {
+        _repo.add(file);
+    } catch (const std::runtime_error &e) {
+        QMessageBox::critical(nullptr, tr("Error"), QString::fromStdString(e.what()));
+    }
+}
 
 void GitViewWindow::handleComboBox(const int idx) const {
     try {
