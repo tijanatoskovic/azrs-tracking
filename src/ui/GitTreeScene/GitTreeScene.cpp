@@ -114,7 +114,6 @@ void GitTreeScene::draw() {
     const auto nodes = calculatePositions();
     _nodeCount       = nodes.size();
 
-
     std::map<int, int> labelPosition;
     std::map<std::string, std::vector<git::Branch *>> pointedByBranch;
 

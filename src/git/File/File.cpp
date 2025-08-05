@@ -12,7 +12,7 @@ std::string git::File::getName() const { return _path.filename(); }
 std::string git::File::getParent() const { return _path.parent_path(); }
 
 git::File::Status git::File::getStatus() const {
-    if (auto statuses = _repo->getFileStatus(); statuses.contains(_path)) {
+    if (auto statuses = _repo->getFileStatuses(); statuses.contains(_path)) {
         return statuses[_path];
     }
 

@@ -7,13 +7,13 @@
 #include "ui/SettingsDialog/SettingsDialog.hpp"
 #include "ui_CloneDialog.h"
 
-MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(), _gitViewWindow(nullptr) {
-    ui.setupUi(this);
+MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), _ui(), _gitViewWindow(nullptr) {
+    _ui.setupUi(this);
 
-    connect(ui.open_button, &QPushButton::clicked, this, &MainWindow::open);
-    connect(ui.clone_button, &QPushButton::clicked, this, &MainWindow::clone);
-    connect(ui.new_button, &QPushButton::clicked, this, &MainWindow::newRepo);
-    connect(ui.config_button, &QPushButton::clicked, this, &MainWindow::config);
+    connect(_ui.open_button, &QPushButton::clicked, this, &MainWindow::open);
+    connect(_ui.clone_button, &QPushButton::clicked, this, &MainWindow::clone);
+    connect(_ui.new_button, &QPushButton::clicked, this, &MainWindow::newRepository);
+    connect(_ui.config_button, &QPushButton::clicked, this, &MainWindow::config);
 }
 
 void MainWindow::openNewWindow(const std::string &path) {
@@ -67,7 +67,7 @@ void MainWindow::clone() {
     }
 }
 
-void MainWindow::newRepo() {
+void MainWindow::newRepository() {
     const QString repoPath = QFileDialog::getExistingDirectory(
         this, tr("New Repository..."), QDir::homePath(),
         QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);

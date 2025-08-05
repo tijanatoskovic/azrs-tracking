@@ -29,39 +29,45 @@ namespace git {
         Repository &operator=(const Repository &other) = delete;
         Repository &operator=(Repository &&other)      = delete;
 
-        static std::string cloneRepository(const std::string &url, const std::string &path);
-        static std::string newRepository(const std::string &path);
-        void commit(const std::string &message, const Author &author);
-        Branch *addBranch(const std::string &branchName);
         const Directory &getDirectory() const;
-        const std::vector<std::unique_ptr<Branch>> &getBranches() const;
-        Author getAuthor() const;
-        Commit *getInitialCommit() const;
-        [[nodiscard]] std::map<std::string, File::Status> getFileStatus() const;
-        void updateFileStatus();
+        [[nodiscard]] std::map<std::string, File::Status> getFileStatuses() const;
         std::vector<std::string> getDeletedFiles();
 
+        const std::vector<std::unique_ptr<Branch>> &getBranches() const;
+
+        Commit *getInitialCommit() const;
         [[nodiscard]] std::map<std::string, std::unique_ptr<Commit>> &getCommits();
+
+        Author getAuthor() const;
+        RepositoryConfig *getConfig() const;
 
         Commit *findCommitByOid(const std::string &oid) const;
         Commit *findCurrentHead() const;
         Branch *findCurrentBranch() const;
 
+        Branch *addBranch(const std::string &branchName);
+
+        void add(const File *file) const;
+        void commit(const std::string &message, const Author &author);
+
+        void push() const;
+        void pull() const;
+
         void stashPush() const;
         void stashPop() const;
 
-        void push() const;
-        void pull();
+        void updateFiles();
+        void updateCommits();
+        void updateFileStatus();
 
         void addFileCallback(const FileCallback &callback);
         void addGitCallback(const GitCallback &callback);
+
         void loop();
         void stop();
-        void updateFiles();
-        void add(const File *file) const;
-        void updateCommits();
 
-        RepositoryConfig *getConfig() const;
+        static std::string cloneRepository(const std::string &url, const std::string &path);
+        static std::string newRepository(const std::string &path);
 
        private:
         Directory _dir;
@@ -78,8 +84,8 @@ namespace git {
         std::vector<std::unique_ptr<uv_fs_event_t>> _uvEvents;
         std::unique_ptr<uv_loop_t> _uvLoop;
 
-        void fileHandle(const std::string &filename);
-        void gitHandle();
+        void fileHandle(const std::string &filename) const;
+        void gitHandle() const;
     };
 }  // namespace git
 

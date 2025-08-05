@@ -18,7 +18,7 @@ git::Repository::Repository(const std::string &path)
     _config = std::make_unique<RepositoryConfig>(this);
 }
 
-inline void git::Repository::updateCommits() {
+void git::Repository::updateCommits() {
     _branches.clear();
     _branches = Branch::getAllBranches(this);
 
@@ -33,7 +33,7 @@ inline void git::Repository::updateCommits() {
 git::Repository::~Repository() {
     stop();
 
-    if (_uvLoop.get()) {
+    if (_uvLoop) {
         uv_loop_close(_uvLoop.get());
     }
 
@@ -223,11 +223,7 @@ void git::Repository::stashPop() const {
 
 int ask(std::string &output, const std::string &prompt, bool isPassword) {
     std::cout << prompt << " ";
-    if (isPassword) {
-        std::getline(std::cin, output);
-    } else {
-        std::getline(std::cin, output);
-    }
+    std::getline(std::cin, output);
     return output.empty() ? -1 : 0;
 }
 
@@ -276,9 +272,12 @@ void git::Repository::push() const {
     git_remote *remote  = nullptr;
     std::string refspec = "refs/heads/";
 
-    std::string currentBranch = findCurrentBranch()->getName();
+    const auto currentBranch = findCurrentBranch();
+    if (!currentBranch) {
+        throw std::runtime_error("Not on a branch");
+    }
 
-    refspec += currentBranch;
+    refspec += currentBranch->getName();
 
     const char *refspecArray[] = {refspec.c_str()};
     git_strarray refspecs      = {const_cast<char **>(refspecArray), 1};
@@ -317,15 +316,15 @@ void git::Repository::push() const {
     git_remote_free(remote);
 }
 
-void git::Repository::pull() {
-    git_remote *remote    = nullptr;
-    Branch *currentBranch = findCurrentBranch();
+void git::Repository::pull() const {
+    git_remote *remote          = nullptr;
+    const Branch *currentBranch = findCurrentBranch();
 
     if (currentBranch == nullptr) {
         throw std::runtime_error("Current branch not found");
     }
 
-    std::string branchName = currentBranch->getName();
+    const std::string branchName = currentBranch->getName();
 
     git_buf remote_name_buf = {};
     std::string remoteName;
@@ -422,7 +421,7 @@ void git::Repository::stashPush() const {
     }
 }
 
-std::map<std::string, git::File::Status> git::Repository::getFileStatus() const {
+std::map<std::string, git::File::Status> git::Repository::getFileStatuses() const {
     return _statuses;
 }
 
@@ -515,13 +514,13 @@ void git::Repository::addGitCallback(const GitCallback &callback) {
     _gitCallbacks.push_back(callback);
 }
 
-void git::Repository::fileHandle(const std::string &filename) {
+void git::Repository::fileHandle(const std::string &filename) const {
     for (auto &callback : _fileCallbacks) {
         callback(filename);
     }
 }
 
-void git::Repository::gitHandle() {
+void git::Repository::gitHandle() const {
     for (auto &callback : _gitCallbacks) {
         callback();
     }
@@ -532,7 +531,7 @@ void git::Repository::loop() {
         throw std::runtime_error("Loop already running");
     }
 
-    _uvLoop.reset(new uv_loop_t);
+    _uvLoop = std::make_unique<uv_loop_t>();
     check(uv_loop_init(_uvLoop.get()), "Error initializing loop");
 
     auto dirCallback = [this](const File::Type type, const std::string &path) {
@@ -546,7 +545,7 @@ void git::Repository::loop() {
                 event,
                 [](uv_fs_event_t *handle, const char *filename, const int, const int) {
                     constexpr size_t maxPathLength = 1024;
-                    std::array<char, maxPathLength + 1> buff;
+                    std::array<char, maxPathLength + 1> buff{};
                     size_t pathLength = maxPathLength;
                     uv_fs_event_getpath(handle, buff.data(), &pathLength);
 
@@ -568,7 +567,7 @@ void git::Repository::loop() {
                 event,
                 [](uv_fs_event_t *handle, const char *filename, const int, const int) {
                     constexpr size_t maxPathLength = 1024;
-                    std::array<char, maxPathLength + 1> buff;
+                    std::array<char, maxPathLength + 1> buff{};
                     size_t pathLength = maxPathLength;
                     uv_fs_event_getpath(handle, buff.data(), &pathLength);
 
@@ -608,20 +607,22 @@ void git::Repository::add(const File *file) const {
     defer([&index] { git_index_free(index); });
 
     const std::string absoluteFilePath = file->getPath();
-    std::string filePath = absoluteFilePath.substr(_dir.getPath().size());
+    std::string filePath               = absoluteFilePath.substr(_dir.getPath().size());
     if (filePath[0] == '/') {
         filePath = filePath.substr(1);
     }
 
-    if (const auto dir = dynamic_cast<const Directory*>(file)) {
-        for (const auto& childFile : dir->getFiles()) {
+    if (const auto dir = dynamic_cast<const Directory *>(file)) {
+        for (const auto &childFile : dir->getFiles()) {
             add(childFile.get());
         }
     } else {
         int ignored;
-        check(git_status_should_ignore(&ignored, _repo, filePath.c_str()), "Failed to check if the ignore rules apply to a given file.");
+        check(git_status_should_ignore(&ignored, _repo, filePath.c_str()),
+              "Failed to check if the ignore rules apply to a given file.");
         if (!ignored) {
-            check(git_index_add_bypath(index, filePath.c_str()), "Failed to add file to the staging area.");
+            check(git_index_add_bypath(index, filePath.c_str()),
+                  "Failed to add file to the staging area.");
             check(git_index_write(index), "Failed to write changes to the index.");
         }
     }

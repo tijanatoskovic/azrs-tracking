@@ -28,17 +28,16 @@ namespace git {
         Branch &operator=(const Branch &other)     = delete;
         Branch &operator=(Branch &&other) noexcept = delete;
 
-        [[nodiscard]] Commit *getLastCommit() const;
-
-        static std::vector<std::unique_ptr<Branch>> getAllBranches(Repository *repo);
-        void merge(const std::string &mergingBranch, bool noCommit) const;
-        void rebase(const Branch *targetBranch) const;
-
-        [[nodiscard]] Repository *getRepository() const;
-        void checkout() const;
         [[nodiscard]] std::string getName() const;
+        [[nodiscard]] Repository *getRepository() const;
+        [[nodiscard]] Commit *getLastCommit() const;
         [[nodiscard]] git_reference *getBranchReference() const;
 
+        void merge(const std::string &mergingBranch, bool noCommit) const;
+        void rebase(const Branch *targetBranch) const;
+        void checkout() const;
+
+        static std::vector<std::unique_ptr<Branch>> getAllBranches(Repository *repo);
        private:
         Repository *_repo;
         Commit *_lastCommit;

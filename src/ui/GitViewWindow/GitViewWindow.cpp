@@ -166,9 +166,15 @@ void GitViewWindow::showContextMenu(const QPoint &point) {
             file != nullptr) {
             QMenu menu(this);
             const QAction *addAction = menu.addAction("add");
-            connect(addAction, &QAction::triggered, this, [this, file] { addFile(file); ui.gitFilesView->selectionModel()->clearSelection(); });
+            connect(addAction, &QAction::triggered, this, [this, file] {
+                addFile(file);
+                ui.gitFilesView->selectionModel()->clearSelection();
+            });
             const QAction *cancelAction = menu.addAction("cancel");
-            connect(cancelAction, &QAction::triggered, &menu, [this, &menu] { menu.close(); ui.gitFilesView->selectionModel()->clearSelection(); });
+            connect(cancelAction, &QAction::triggered, &menu, [this, &menu] {
+                menu.close();
+                ui.gitFilesView->selectionModel()->clearSelection();
+            });
 
             menu.exec(ui.gitFilesView->viewport()->mapToGlobal(point));
         }

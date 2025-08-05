@@ -52,6 +52,6 @@ void GitTreeLabel::addBranch(git::Branch *branch, const bool active) {
     _commitMessage->setPos(_position + QPoint(_maxX, -_commitMessage->boundingRect().height() / 2));
 }
 
-const std::vector<std::unique_ptr<GitTreeBranch>> &GitTreeLabel::branches() const {
+const std::vector<std::unique_ptr<GitTreeBranch>> &GitTreeLabel::getBranches() const {
     return _branches;
 }

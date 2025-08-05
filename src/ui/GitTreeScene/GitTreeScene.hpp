@@ -18,17 +18,18 @@ class GitTreeScene : public QGraphicsScene {
         QPoint position;
         std::vector<int> parents;
     };
-    std::vector<Node> calculatePositions() const;
-    QPoint toSceneCoords(const QPoint &coords) const;
-    void reset();
-
-    static QColor color(int x);
 
     git::Repository *_repo;
     int _nodeCount;
     std::vector<std::unique_ptr<GitTreeNode>> _nodes;
     std::vector<std::unique_ptr<GitTreeLine>> _lines;
     std::vector<std::unique_ptr<GitTreeLabel>> _labels;
+
+    std::vector<Node> calculatePositions() const;
+    QPoint toSceneCoords(const QPoint &coords) const;
+    void reset();
+
+    static QColor color(int x);
 };
 
 #endif  // GITTREESCENE_HPP

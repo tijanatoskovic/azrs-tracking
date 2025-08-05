@@ -14,6 +14,8 @@ class GitTreeBranch : public QObject, public QGraphicsPathItem {
     GitTreeBranch(git::Branch *branch, QPoint position, bool active = false,
                   QGraphicsItem *parent = nullptr);
 
+    git::Branch *getBranch() const;
+
    protected:
     void dropEvent(QGraphicsSceneDragDropEvent *event) override;
     void dragEnterEvent(QGraphicsSceneDragDropEvent *event) override;
@@ -21,8 +23,6 @@ class GitTreeBranch : public QObject, public QGraphicsPathItem {
     void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
     void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
 
-   public:
-    git::Branch *getBranch() const;
 
    private slots:
     void checkout() const;

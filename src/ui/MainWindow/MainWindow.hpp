@@ -17,11 +17,11 @@ class MainWindow : public QMainWindow {
    private slots:
     void open();
     void clone();
-    void newRepo();
+    void newRepository();
     void config();
 
    private:
-    Ui::MainWindow ui;
+    Ui::MainWindow _ui;
     std::unique_ptr<GitViewWindow> _gitViewWindow;
 };
 

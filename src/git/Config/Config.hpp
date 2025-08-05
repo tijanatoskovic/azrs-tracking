@@ -20,8 +20,6 @@ namespace git {
         Config &operator=(const Config &other) = delete;
         Config &operator=(Config &&other)      = delete;
 
-        static Config *global();
-
         template <std::same_as<std::string>>
         std::optional<std::string> getThis(const std::string &conf) const {
             Deferer defer;
@@ -63,6 +61,8 @@ namespace git {
 
         void set(const std::string &conf, const std::string &value) const;
         void set(const std::string &conf, int value) const;
+
+        static Config *global();
 
        protected:
         explicit Config(git_config *config);

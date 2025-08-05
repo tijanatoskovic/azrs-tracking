@@ -20,7 +20,7 @@ class GitTreeNode : public QObject, public QGraphicsEllipseItem {
    private slots:
     void checkout() const;
     void revert() const;
-    void amendCommit() const;
+    void amend() const;
 
    private:
     git::Commit *_commit;

@@ -40,7 +40,7 @@ void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     }
 
     connect(headAction, &QAction::triggered, this, &GitTreeNode::checkout);
-    connect(amendAction, &QAction::triggered, this, &GitTreeNode::amendCommit);
+    connect(amendAction, &QAction::triggered, this, &GitTreeNode::amend);
     connect(revertAction, &QAction::triggered, this, &GitTreeNode::revert);
 
     contextMenu.exec(event->screenPos());
@@ -84,7 +84,7 @@ void GitTreeNode::revert() const {
     }
 }
 
-void GitTreeNode::amendCommit() const {
+void GitTreeNode::amend() const {
     QDialog amendDialog(nullptr);
     Ui::AmendDialog dialogUi;
 

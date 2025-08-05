@@ -27,7 +27,7 @@ git::Directory::Directory(const std::string& dirPath, Repository* repo) : File(d
 const std::vector<std::unique_ptr<git::File>>& git::Directory::getFiles() const { return _files; }
 
 git::File::Status git::Directory::getStatus() const {
-    auto statuses = _repo->getFileStatus();
+    auto statuses = _repo->getFileStatuses();
     if (statuses.contains(_path)) {
         return statuses[_path];
     }

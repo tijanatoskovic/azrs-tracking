@@ -18,7 +18,7 @@ class SettingsDialog : public QDialog {
     void deleteRemote();
 
    private:
-    Ui::SettingsDialog ui;
+    Ui::SettingsDialog _ui;
     git::Repository *_repo;
 
     void setupLocalTab() const;

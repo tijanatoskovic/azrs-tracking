@@ -13,8 +13,8 @@ class GitTreeLabel : public QGraphicsItem {
     QRectF boundingRect() const override;
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
 
+    const std::vector<std::unique_ptr<GitTreeBranch>> &getBranches() const;
     void addBranch(git::Branch *branch, bool active = false);
-    const std::vector<std::unique_ptr<GitTreeBranch>> &branches() const;
 
    private:
     git::Commit *_commit;
