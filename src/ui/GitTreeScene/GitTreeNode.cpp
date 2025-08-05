@@ -31,9 +31,9 @@ git::Commit *GitTreeNode::getCommit() const { return _commit; }
 void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     QMenu contextMenu;
 
-    const QAction *headAction   = contextMenu.addAction("Checkout");
-    const QAction *revertAction = contextMenu.addAction("Revert");
-    QAction *amendAction        = contextMenu.addAction("Amend");
+    const QAction *headAction   = contextMenu.addAction(tr("Checkout"));
+    const QAction *revertAction = contextMenu.addAction(tr("Revert"));
+    QAction *amendAction        = contextMenu.addAction(tr("Amend"));
 
     if (!_commit->getChildren().empty()) {
         contextMenu.removeAction(amendAction);

@@ -138,7 +138,7 @@ QPixmap GitTreeBranch::pixmap() {
 
 void GitTreeBranch::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     QMenu menu;
-    const QAction *checkoutAction = menu.addAction("Checkout");
+    const QAction *checkoutAction = menu.addAction(tr("Checkout"));
 
     connect(checkoutAction, &QAction::triggered, this, &GitTreeBranch::checkout);
 
@@ -160,7 +160,7 @@ void GitTreeBranch::droppedBranch(const GitTreeBranch *other) {
 
     const auto *mergeAction  = menu.addAction("Merge " + other->_text + " into " + _text);
     const auto *rebaseAction = menu.addAction("Rebase " + other->_text + " onto " + _text);
-    menu.addAction("Cancel");
+    menu.addAction(tr("Cancel"));
 
     connect(mergeAction, &QAction::triggered, [this, &other] { merge(other); });
     connect(rebaseAction, &QAction::triggered, [this, &other] { rebase(other); });
