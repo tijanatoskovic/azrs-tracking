@@ -208,19 +208,16 @@ void git::Repository::stashPop() const {
         return 1;
     };
 
-    if (git_stash_foreach(_repo, callback, &hasStash) < 0) {
-        throw std::runtime_error("Failed to list stash entries");
-    }
+    check(git_stash_foreach(_repo, callback, &hasStash), "Failed to list stash entries");
 
     if (!hasStash) {
         throw std::runtime_error("No stash entries found");
     }
 
-    if (git_stash_pop(_repo, 0, nullptr) != 0) {
-        throw std::runtime_error("Failed to pop stash");
-    }
+    check(git_stash_pop(_repo, 0, nullptr), "Failed to pop stash");
 }
 
+// TODO: password input
 int ask(std::string &output, const std::string &prompt, bool isPassword) {
     std::cout << prompt << " ";
     std::getline(std::cin, output);
@@ -267,56 +264,43 @@ int cred_acquire_cb(git_credential **out, const char *, const char *usernameFrom
 }
 
 void git::Repository::push() const {
-    git_push_options options;
-    git_remote_callbacks callbacks;
-    git_remote *remote  = nullptr;
-    std::string refspec = "refs/heads/";
+    Deferer defer;
 
     const auto currentBranch = findCurrentBranch();
     if (!currentBranch) {
         throw std::runtime_error("Not on a branch");
     }
 
-    refspec += currentBranch->getName();
-
+    std::string refspec = "refs/heads/" + currentBranch->getName();
     const char *refspecArray[] = {refspec.c_str()};
     git_strarray refspecs      = {const_cast<char **>(refspecArray), 1};
 
     git_strarray remotes;
-    if (git_remote_list(&remotes, _repo) != 0) {
-        throw std::runtime_error("Failed to list remotes");
-    }
-
-    const char *remoteName = remotes.count > 0 ? remotes.strings[0] : nullptr;
-
-    if (remoteName == nullptr) {
+    check(git_remote_list(&remotes, _repo), "Failed to list remotes");
+    defer([&remotes] {git_strarray_free(&remotes); });
+    if (remotes.count <= 0) {
         throw std::runtime_error("No remotes found in the repository");
     }
 
-    if (git_remote_lookup(&remote, _repo, remoteName) != 0) {
-        throw std::runtime_error("Failed to get remote handle");
-    }
+    const char *remoteName = remotes.strings[0];
 
-    git_strarray_free(&remotes);
+    git_remote *remote  = nullptr;
+    check(git_remote_lookup(&remote, _repo, remoteName), "Failed to get remote handle");
+    defer([&remote] {git_remote_free(remote); });
 
-    if (git_remote_init_callbacks(&callbacks, GIT_REMOTE_CALLBACKS_VERSION) != 0) {
-        throw std::runtime_error("Failed to initialize callbacks");
-    }
+    git_remote_callbacks callbacks;
+    check(git_remote_init_callbacks(&callbacks, GIT_REMOTE_CALLBACKS_VERSION), "Failed to initialize callbacks");
     callbacks.credentials = cred_acquire_cb;
 
-    if (git_push_options_init(&options, GIT_PUSH_OPTIONS_VERSION) != GIT_OK) {
-        throw std::runtime_error("Failed to initialize push options");
-    }
+    git_push_options options;
+    check(git_push_options_init(&options, GIT_PUSH_OPTIONS_VERSION), "Failed to initialize push options");
     options.callbacks = callbacks;
 
-    if (git_remote_push(remote, &refspecs, &options) != 0) {
-        throw std::runtime_error("Failed to push refspec");
-    }
-
-    git_remote_free(remote);
+    check(git_remote_push(remote, &refspecs, &options), "Failed to push refspec");
 }
 
 void git::Repository::pull() const {
+    Deferer defer;
     git_remote *remote          = nullptr;
     const Branch *currentBranch = findCurrentBranch();
 
@@ -329,68 +313,49 @@ void git::Repository::pull() const {
     git_buf remote_name_buf = {};
     std::string remoteName;
 
-    if (git_branch_upstream_remote(&remote_name_buf, _repo, ("refs/heads/" + branchName).c_str()) !=
-        0) {
-        throw std::runtime_error("Failed to get upstream remote name");
-    }
+    check(git_branch_upstream_remote(&remote_name_buf, _repo, ("refs/heads/" + branchName).c_str()),
+          "Failed to get upstream remote name");
+    defer([&remote_name_buf]() { git_buf_dispose(&remote_name_buf); });
     remoteName = remote_name_buf.ptr;
-    git_buf_dispose(&remote_name_buf);
 
-    if (git_remote_lookup(&remote, _repo, remoteName.c_str()) != 0) {
-        throw std::runtime_error("Failed to get remote handle");
-    }
+    check(git_remote_lookup(&remote, _repo, remoteName.c_str()), "Failed to get remote handle");
+    defer([&remote] { git_remote_free(remote); });
 
-    if (git_remote_fetch(remote, nullptr, nullptr, nullptr) != 0) {
-        git_remote_free(remote);
-        throw std::runtime_error("Failed to fetch from remote");
-    }
-
-    git_remote_free(remote);
+    check(git_remote_fetch(remote, nullptr, nullptr, nullptr), "Failed to fetch from remote");
 
     git_oid oid;
-    std::string refName = "refs/remotes/" + remoteName + "/" + branchName;
-    if (git_reference_name_to_id(&oid, _repo, refName.c_str()) != 0) {
-        throw std::runtime_error("Failed to find the remote branch");
-    }
+    const std::string refName = "refs/remotes/" + remoteName + "/" + branchName;
+    check(git_reference_name_to_id(&oid, _repo, refName.c_str()),
+          "Failed to find the remote branch");
 
     git_object *remoteCommit = nullptr;
-    if (git_object_lookup(&remoteCommit, _repo, &oid, GIT_OBJECT_COMMIT) != 0) {
-        throw std::runtime_error("Failed to lookup remote commit");
-    }
+    check(git_object_lookup(&remoteCommit, _repo, &oid, GIT_OBJECT_COMMIT),
+          "Failed to lookup remote commit");
+    defer([&remoteCommit] { git_object_free(remoteCommit); });
 
     git_reference *headRef = nullptr;
-    if (git_repository_head(&headRef, _repo) != 0) {
-        git_object_free(remoteCommit);
-        throw std::runtime_error("Failed to get repository HEAD");
-    }
+    check(git_repository_head(&headRef, _repo), "Failed to get repository HEAD");
+    defer([headRef] { git_reference_free(headRef); });
 
     git_object *localCommit = nullptr;
-    if (git_reference_peel(&localCommit, headRef, GIT_OBJECT_COMMIT) != 0) {
-        git_object_free(remoteCommit);
-        git_reference_free(headRef);
-        throw std::runtime_error("Failed to peel HEAD");
-    }
-    git_reference_free(headRef);
+    check(git_reference_peel(&localCommit, headRef, GIT_OBJECT_COMMIT), "Failed to peel HEAD");
+    defer([&localCommit] { git_object_free(localCommit); });
 
     try {
         currentBranch->merge(refName, false);
     } catch (const std::exception &e) {
-        git_object_free(remoteCommit);
-        git_object_free(localCommit);
         throw std::runtime_error("Merge failed: " + std::string(e.what()));
     }
-
-    git_object_free(remoteCommit);
-    git_object_free(localCommit);
 }
 
 void git::Repository::stashPush() const {
+    Deferer defer;
     git_oid stashId;
 
     std::vector<std::string> modifiedFiles;
-    for (const auto &file : _statuses) {
-        if (file.second == File::Status::MODIFIED) {
-            std::filesystem::path fullPath(file.first);
+    for (const auto &[filename, status] : _statuses) {
+        if (status == File::Status::MODIFIED) {
+            std::filesystem::path fullPath(filename);
             std::string fileName = fullPath.filename().string();
 
             modifiedFiles.push_back(fileName);
@@ -401,8 +366,8 @@ void git::Repository::stashPush() const {
     git_reference *head = nullptr;
     if (git_repository_head(&head, _repo) == 0) {
         currentBranch = git_reference_shorthand(head);
-        git_reference_free(head);
     }
+    defer([&head] { git_reference_free(head); });
 
     std::string stashMessage = "WIP on " + currentBranch + ": ";
     for (const auto &file : modifiedFiles) {
@@ -410,15 +375,10 @@ void git::Repository::stashPush() const {
     }
 
     git_signature *signature = nullptr;
-    if (git_signature_now(&signature, "Your Name", "your.email@example.com") != 0) {
-        throw std::runtime_error("Failed to create signature");
-    }
+    check(git_signature_now(&signature, "Your Name", "your.email@example.com"), "Failed to create signature");
+    defer([&signature] { git_signature_free(signature); });
 
-    if (git_stash_save(&stashId, _repo, signature, stashMessage.c_str(), GIT_STASH_DEFAULT) != 0) {
-        const git_error *err = git_error_last();
-        throw std::runtime_error("Error stashing changes: " +
-                                 std::string(err ? err->message : "Unknown error"));
-    }
+    check(git_stash_save(&stashId, _repo, signature, stashMessage.c_str(), GIT_STASH_DEFAULT), "Error stashing changes");
 }
 
 std::map<std::string, git::File::Status> git::Repository::getFileStatuses() const {
@@ -486,13 +446,12 @@ git::Branch *git::Repository::findCurrentBranch() const {
         return nullptr;  // Nema aktivnog branch-a
     }
 
-    const char *refName = git_reference_name(headRef);
-    std::string fullRefName(refName);
+    const std::string fullRefName(git_reference_name(headRef));
 
     // provera da li referenca počinje sa "refs/heads/"
     const std::string prefix = "refs/heads/";
     if (fullRefName.find(prefix) != 0) {
-        return nullptr;  // Nije branch referenca
+        return nullptr;
     }
 
     std::string branchName = fullRefName.substr(prefix.length());

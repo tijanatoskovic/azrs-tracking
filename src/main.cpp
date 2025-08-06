@@ -7,6 +7,8 @@
 int main(int argc, char *argv[]) {
     git::init();
 
+    qputenv("SNAP", "1");
+
     QApplication app(argc, argv);
     QApplication::setStyle("fusion");
     ActivePalette::get()->set("system");

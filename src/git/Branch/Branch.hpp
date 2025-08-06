@@ -14,12 +14,10 @@ namespace git {
     class Branch : public Object {
        public:
         struct merge_options {
-            const char **heads;
-            size_t heads_count;
-
-            git_annotated_commit **annotated;
-            size_t annotated_count;
+            std::vector<std::string> heads;
+            std::vector<git_annotated_commit *> annotated;
         };
+
         Branch(const Branch &other)     = delete;
         Branch(Branch &&other) noexcept = delete;
 
@@ -31,13 +29,13 @@ namespace git {
         [[nodiscard]] std::string getName() const;
         [[nodiscard]] Repository *getRepository() const;
         [[nodiscard]] Commit *getLastCommit() const;
-        [[nodiscard]] git_reference *getBranchReference() const;
 
-        void merge(const std::string &mergingBranch, bool noCommit) const;
+        void merge(const std::string &mergingBranch, bool createCommit) const;
         void rebase(const Branch *targetBranch) const;
         void checkout() const;
 
         static std::vector<std::unique_ptr<Branch>> getAllBranches(Repository *repo);
+
        private:
         Repository *_repo;
         Commit *_lastCommit;

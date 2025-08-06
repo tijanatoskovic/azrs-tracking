@@ -146,7 +146,8 @@ void SettingsDialog::formatRow(const int row, const std::string &firstCol,
 
 void SettingsDialog::deleteRemote() {
     try {
-        const QList<QModelIndex> selectedIndexes = _ui.tableWidget->selectionModel()->selectedRows();
+        const QList<QModelIndex> selectedIndexes =
+            _ui.tableWidget->selectionModel()->selectedRows();
         QList<int> selectedRows;
         for (const QModelIndex &index : selectedIndexes) {
             selectedRows.append(index.row());

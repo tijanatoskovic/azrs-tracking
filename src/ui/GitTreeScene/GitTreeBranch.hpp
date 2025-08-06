@@ -23,7 +23,6 @@ class GitTreeBranch : public QObject, public QGraphicsPathItem {
     void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
     void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
 
-
    private slots:
     void checkout() const;
     void merge(const GitTreeBranch *other) const;
