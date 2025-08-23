@@ -2,9 +2,6 @@
 #define DIRECTORY_HPP
 
 #include <functional>
-#include <memory>
-#include <string>
-#include <vector>
 
 #include "git/File/File.hpp"
 

@@ -5,7 +5,6 @@
 
 #include <chrono>
 #include <set>
-#include <string>
 
 #include "git/Author/Author.hpp"
 #include "git/Branch/Branch.hpp"

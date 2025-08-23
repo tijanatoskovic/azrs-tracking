@@ -1,6 +1,6 @@
 #include "Author.hpp"
 
-git::Author::Author() : _name(), _email() {}
+git::Author::Author() = default;
 
 git::Author::Author(std::string name, std::string email)
     : _name(std::move(name)), _email(std::move(email)) {}

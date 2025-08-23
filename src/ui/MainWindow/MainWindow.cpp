@@ -1,11 +1,11 @@
 #include "MainWindow.hpp"
 
 #include <QFileDialog>
-#include <QInputDialog>
 #include <QMessageBox>
 
 #include "ui/SettingsDialog/SettingsDialog.hpp"
 #include "ui_CloneDialog.h"
+#include "ui_CredentialsDialog.h"
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), _ui(), _gitViewWindow(nullptr) {
     _ui.setupUi(this);
@@ -14,6 +14,24 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), _ui(), _gitViewWi
     connect(_ui.clone_button, &QPushButton::clicked, this, &MainWindow::clone);
     connect(_ui.new_button, &QPushButton::clicked, this, &MainWindow::newRepository);
     connect(_ui.config_button, &QPushButton::clicked, this, &MainWindow::config);
+
+    git::Repository::addCredentialsCallback([this](const std::string &fromUrl) {
+        QDialog credentialsDialog(this);
+        Ui::CredentialsDialog dialogUi;
+        dialogUi.setupUi(&credentialsDialog);
+
+        if (!fromUrl.empty()) {
+            dialogUi.leUsername->setText(QString::fromStdString(fromUrl));
+        }
+
+        credentialsDialog.exec();
+        if (credentialsDialog.result() != QDialog::Accepted) {
+            return std::make_pair(std::string(), std::string());
+        }
+
+        return std::make_pair(dialogUi.leUsername->text().toStdString(),
+                              dialogUi.lePassword->text().toStdString());
+    });
 }
 
 void MainWindow::openNewWindow(const std::string &path) {

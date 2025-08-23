@@ -18,6 +18,8 @@ namespace git {
     class Repository : public Object {
         using FileCallback = std::function<void(const std::string &filename)>;
         using GitCallback  = std::function<void()>;
+        using CredentialsCallback =
+            std::function<std::pair<std::string, std::string>(std::string fromUrl)>;
 
        public:
         explicit Repository(const std::string &path);
@@ -62,6 +64,7 @@ namespace git {
 
         void addFileCallback(const FileCallback &callback);
         void addGitCallback(const GitCallback &callback);
+        static void addCredentialsCallback(const CredentialsCallback &callback);
 
         void loop();
         void stop();
@@ -78,6 +81,7 @@ namespace git {
         std::map<std::string, File::Status> _statuses;
         std::vector<FileCallback> _fileCallbacks;
         std::vector<GitCallback> _gitCallbacks;
+        inline static std::vector<CredentialsCallback> _credsCallbacks;
         std::vector<std::string> _deletedFiles;
         std::unique_ptr<RepositoryConfig> _config;
 
@@ -86,6 +90,10 @@ namespace git {
 
         void fileHandle(const std::string &filename) const;
         void gitHandle() const;
+
+        static int credentials(git_credential **out, const char * /* url */,
+                               const char *usernameFromUrl, unsigned int allowedTypes,
+                               void *payload);
     };
 }  // namespace git
 

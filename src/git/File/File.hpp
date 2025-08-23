@@ -2,7 +2,6 @@
 #define FILE_HPP
 
 #include <filesystem>
-#include <string>
 
 namespace git {
     class Repository;

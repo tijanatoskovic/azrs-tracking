@@ -1,9 +1,5 @@
 #include "Branch.hpp"
 
-#include <cassert>
-#include <cstring>
-#include <stdexcept>
-
 #include "git/git.hpp"
 
 git::Branch::Branch(git_reference* branch, Repository* repo) : _repo(repo) {

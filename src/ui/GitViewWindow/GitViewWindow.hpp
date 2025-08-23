@@ -31,11 +31,11 @@ class GitViewWindow : public QMainWindow {
     void createCommit();
     void createNewBranch();
     void showContextMenu(const QPoint &point);
-    void addFile(const git::File *file);
+    void addFile(const git::File *file) const;
     void handleComboBox(int idx) const;
     void redraw();
     void updateFileTree();
-    void pull();
+    void pull() const;
     void push() const;
     void repoSettings();
 
@@ -44,9 +44,6 @@ class GitViewWindow : public QMainWindow {
     void filesRedraw();
 
    private:
-    static void populateTree(QStandardItem *parentItem, const git::Directory &directory);
-    static QColor textBrush(git::File::Status status);
-
     Ui::GitViewWindow ui;
     git::Repository _repo;
     QStandardItemModel _model;
@@ -54,6 +51,9 @@ class GitViewWindow : public QMainWindow {
     std::unique_ptr<MainWindow> _mainWindow;
     std::unique_ptr<std::thread> _watcherThread;
     std::vector<std::string> _deletedFiles;
+
+    static void populateTree(QStandardItem *parentItem, const git::Directory &directory);
+    static QColor textBrush(git::File::Status status);
 };
 
 #endif  // GITVIEWWINDOW_HPP

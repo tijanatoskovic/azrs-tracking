@@ -1,8 +1,6 @@
 #include "Directory.hpp"
 
 #include <algorithm>
-#include <filesystem>
-#include <vector>
 
 #include "git/Repository/Repository.hpp"
 

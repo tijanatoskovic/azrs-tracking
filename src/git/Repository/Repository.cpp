@@ -1,15 +1,12 @@
 #include "Repository.hpp"
 
-#include <cstring>
 #include <iostream>
 #include <ranges>
-#include <stdexcept>
 
 #include "git/git.hpp"
 
 git::Repository::Repository(const std::string &path)
     : _dir(path, this), _gitDir(path + "/.git", this), _initialCommit(nullptr), _uvLoop(nullptr) {
-    Deferer defer;
     check(git_repository_open(&_repo, path.c_str()), "Failed to open a repository");
 
     updateCommits();
@@ -42,7 +39,11 @@ git::Repository::~Repository() {
 
 std::string git::Repository::cloneRepository(const std::string &url, const std::string &path) {
     git_repository *repo = nullptr;
-    check(git_clone(&repo, url.c_str(), path.c_str(), nullptr), "Failed to clone the repository");
+    git_clone_options options;
+    git_clone_options_init(&options, GIT_CLONE_OPTIONS_VERSION);
+    options.fetch_opts.follow_redirects = GIT_REMOTE_REDIRECT_ALL;
+    options.fetch_opts.callbacks.credentials = credentials;
+    check(git_clone(&repo, url.c_str(), path.c_str(), &options), "Failed to clone the repository");
 
     git_repository_free(repo);
     return path;
@@ -217,50 +218,32 @@ void git::Repository::stashPop() const {
     check(git_stash_pop(_repo, 0, nullptr), "Failed to pop stash");
 }
 
-// TODO: password input
-int ask(std::string &output, const std::string &prompt, bool isPassword) {
-    std::cout << prompt << " ";
-    std::getline(std::cin, output);
-    return output.empty() ? -1 : 0;
-}
-
-int cred_acquire_cb(git_credential **out, const char *, const char *usernameFromUrl,
-                    unsigned int allowedTypes, void *) {
-    std::string username, password, privkey, pubkey;
-
-    if (usernameFromUrl) {
-        username = usernameFromUrl;
-    } else {
-        if (ask(username, "Username:", false) < 0) {
-            throw std::runtime_error("Failed to get username from url");
+int git::Repository::credentials(git_credential **out, const char * /* url */,
+                                 const char *usernameFromUrl, const unsigned int allowedTypes,
+                                 void * /* payload */) {
+    try {
+        if (usernameFromUrl == nullptr) {
+            usernameFromUrl = "";
         }
+
+        if (allowedTypes & GIT_CREDENTIAL_USERPASS_PLAINTEXT) {
+            for (const auto &_callback : _credsCallbacks) {
+                auto [username, password] = _callback(usernameFromUrl);
+                if (!password.empty()) {
+                    if (git_credential_userpass_plaintext_new(out, username.c_str(),
+                                                              password.c_str()) != 0) {
+                        throw std::runtime_error("Failed to create user password");
+                    }
+                    break;
+                }
+            }
+        }
+    } catch (const std::exception &e) {
+        std::cout << e.what() << std::endl;
+        return -1;
     }
 
-    if (allowedTypes & GIT_CREDENTIAL_SSH_KEY) {
-        if (ask(privkey, "SSH Key:", false) < 0 || ask(password, "Password:", true) < 0) {
-            throw std::runtime_error("Failed to get password from url");
-        }
-        pubkey = privkey + ".pub";
-        if (git_credential_ssh_key_new(out, username.c_str(), pubkey.c_str(), privkey.c_str(),
-                                       password.c_str()) != 0) {
-            throw std::runtime_error("Failed to create ssh key");
-        }
-
-    } else if (allowedTypes & GIT_CREDENTIAL_USERPASS_PLAINTEXT) {
-        if (ask(password, "Password:", true) < 0) {
-            throw std::runtime_error("Failed to get password from url");
-        }
-        if (git_credential_userpass_plaintext_new(out, username.c_str(), password.c_str()) != 0) {
-            throw std::runtime_error("Failed to create user password");
-        }
-
-    } else if (allowedTypes & GIT_CREDENTIAL_USERNAME) {
-        if (git_credential_username_new(out, username.c_str()) != 0) {
-            throw std::runtime_error("Failed to create username from url");
-        }
-    }
-
-    return 0;
+    return (*out != nullptr) ? 0 : 1;
 }
 
 void git::Repository::push() const {
@@ -271,32 +254,42 @@ void git::Repository::push() const {
         throw std::runtime_error("Not on a branch");
     }
 
-    std::string refspec = "refs/heads/" + currentBranch->getName();
+    std::string refspec        = "refs/heads/" + currentBranch->getName();
     const char *refspecArray[] = {refspec.c_str()};
     git_strarray refspecs      = {const_cast<char **>(refspecArray), 1};
 
     git_strarray remotes;
     check(git_remote_list(&remotes, _repo), "Failed to list remotes");
-    defer([&remotes] {git_strarray_free(&remotes); });
+    defer([&remotes] { git_strarray_free(&remotes); });
     if (remotes.count <= 0) {
         throw std::runtime_error("No remotes found in the repository");
     }
 
     const char *remoteName = remotes.strings[0];
 
-    git_remote *remote  = nullptr;
+    git_remote *remote = nullptr;
     check(git_remote_lookup(&remote, _repo, remoteName), "Failed to get remote handle");
-    defer([&remote] {git_remote_free(remote); });
+    defer([&remote] { git_remote_free(remote); });
 
     git_remote_callbacks callbacks;
-    check(git_remote_init_callbacks(&callbacks, GIT_REMOTE_CALLBACKS_VERSION), "Failed to initialize callbacks");
-    callbacks.credentials = cred_acquire_cb;
+    check(git_remote_init_callbacks(&callbacks, GIT_REMOTE_CALLBACKS_VERSION),
+          "Failed to initialize callbacks");
+
+    callbacks.payload     = const_cast<void *>(static_cast<const void *>(this));
+    callbacks.credentials = credentials;
 
     git_push_options options;
-    check(git_push_options_init(&options, GIT_PUSH_OPTIONS_VERSION), "Failed to initialize push options");
-    options.callbacks = callbacks;
+    check(git_push_options_init(&options, GIT_PUSH_OPTIONS_VERSION),
+          "Failed to initialize push options");
+    options.callbacks        = callbacks;
+    options.follow_redirects = GIT_REMOTE_REDIRECT_ALL;
 
-    check(git_remote_push(remote, &refspecs, &options), "Failed to push refspec");
+    const auto err = git_remote_push(remote, &refspecs, &options);
+    if (err == GIT_EAUTH) {
+        throw std::runtime_error("Authentication failed");
+    }
+
+    check(err, "Failed to push");
 }
 
 void git::Repository::pull() const {
@@ -375,10 +368,12 @@ void git::Repository::stashPush() const {
     }
 
     git_signature *signature = nullptr;
-    check(git_signature_now(&signature, "Your Name", "your.email@example.com"), "Failed to create signature");
+    check(git_signature_now(&signature, "Your Name", "your.email@example.com"),
+          "Failed to create signature");
     defer([&signature] { git_signature_free(signature); });
 
-    check(git_stash_save(&stashId, _repo, signature, stashMessage.c_str(), GIT_STASH_DEFAULT), "Error stashing changes");
+    check(git_stash_save(&stashId, _repo, signature, stashMessage.c_str(), GIT_STASH_DEFAULT),
+          "Error stashing changes");
 }
 
 std::map<std::string, git::File::Status> git::Repository::getFileStatuses() const {
@@ -471,6 +466,10 @@ void git::Repository::addFileCallback(const FileCallback &callback) {
 
 void git::Repository::addGitCallback(const GitCallback &callback) {
     _gitCallbacks.push_back(callback);
+}
+
+void git::Repository::addCredentialsCallback(const CredentialsCallback &callback) {
+    _credsCallbacks.push_back(callback);
 }
 
 void git::Repository::fileHandle(const std::string &filename) const {

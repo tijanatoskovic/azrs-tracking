@@ -1,6 +1,5 @@
 #include "GitTreeScene.hpp"
 
-#include <QGraphicsSceneContextMenuEvent>
 #include <ranges>
 
 #include "GitTreeLabel.hpp"

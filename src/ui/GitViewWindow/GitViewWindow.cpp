@@ -181,7 +181,7 @@ void GitViewWindow::showContextMenu(const QPoint &point) {
     }
 }
 
-void GitViewWindow::addFile(const git::File *file) {
+void GitViewWindow::addFile(const git::File *file) const {
     try {
         _repo.add(file);
     } catch (const std::runtime_error &e) {
@@ -249,7 +249,7 @@ void GitViewWindow::updateFileTree() {
     }
 }
 
-void GitViewWindow::pull() {
+void GitViewWindow::pull() const {
     try {
         _repo.pull();
     } catch (const std::runtime_error &e) {

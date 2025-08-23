@@ -3,7 +3,6 @@
 #include <git2.h>
 
 #include <ranges>
-#include <stdexcept>
 
 void git::init() { git_libgit2_init(); }
 

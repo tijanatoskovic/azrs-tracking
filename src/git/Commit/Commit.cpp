@@ -1,10 +1,5 @@
 #include "Commit.hpp"
 
-#include <algorithm>
-#include <chrono>
-#include <cstring>
-#include <stdexcept>
-
 #include "git/git.hpp"
 
 bool git::Commit::Comparator::operator()(const Commit *lhs, const Commit *rhs) const {
