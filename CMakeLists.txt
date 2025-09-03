@@ -25,6 +25,8 @@ else ()
     pkg_check_modules(libuv REQUIRED libuv)
 endif ()
 
+include(GNUInstallDirs)
+
 add_subdirectory(src)
 add_subdirectory(resources)
 add_subdirectory(i18n)
