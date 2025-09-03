@@ -266,7 +266,7 @@ void git::Branch::createMergeCommit(git_index* index, const merge_options* opts)
 
     const char* msg_target;
     check(git_branch_name(&msg_target, merge_ref), "Failed to resolve HEAD");
-    const std::string msg = std::format("Merge branch '{}'", msg_target);
+    const std::string msg = "Merge branch " + std::string(msg_target);
 
     std::vector<git_commit*> parents(opts->annotated.size() + 1);
     check(git_reference_peel(reinterpret_cast<git_object**>(parents.data()), head_ref,
