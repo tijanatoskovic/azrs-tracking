@@ -42,7 +42,7 @@ std::string git::Repository::cloneRepository(const std::string &url, const std::
     git_repository *repo = nullptr;
     git_clone_options options;
     git_clone_options_init(&options, GIT_CLONE_OPTIONS_VERSION);
-    options.fetch_opts.follow_redirects = GIT_REMOTE_REDIRECT_ALL;
+    options.fetch_opts.follow_redirects      = GIT_REMOTE_REDIRECT_ALL;
     options.fetch_opts.callbacks.credentials = credentials;
     check(git_clone(&repo, url.c_str(), path.c_str(), &options), "Failed to clone the repository");
 
@@ -155,6 +155,7 @@ git::Commit *git::Repository::getInitialCommit() const { return _initialCommit; 
 void git::Repository::updateFileStatus() {
     Deferer defer;
 
+    _deletedFiles.clear();
     _statuses.clear();
 
     git_status_options opts = GIT_STATUS_OPTIONS_INIT;
@@ -197,7 +198,8 @@ void git::Repository::updateFileStatus() {
                 if (status & DELETED) {
                     _deletedFiles.emplace_back(path);
                 } else {
-                    throw std::runtime_error("Failed to determine file status");
+                    std::cout << "[LOG] Failed to determine file status: " + std::string{path}
+                              << std::endl;
                 }
             }
         }
@@ -322,7 +324,11 @@ void git::Repository::pull() const {
     check(git_remote_lookup(&remote, _repo, remoteName.c_str()), "Failed to get remote handle");
     defer([&remote] { git_remote_free(remote); });
 
-    check(git_remote_fetch(remote, nullptr, nullptr, nullptr), "Failed to fetch from remote");
+    git_fetch_options opts;
+    git_fetch_options_init(&opts, GIT_FETCH_OPTIONS_VERSION);
+    opts.follow_redirects      = GIT_REMOTE_REDIRECT_ALL;
+    opts.callbacks.credentials = credentials;;
+    check(git_remote_fetch(remote, nullptr, &opts, nullptr), "Failed to fetch from remote");
 
     git_oid oid;
     const std::string refName = "refs/remotes/" + remoteName + "/" + branchName;

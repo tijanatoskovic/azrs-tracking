@@ -109,7 +109,7 @@ void git::Branch::merge(const std::string& mergingBranch, bool createCommit) con
           "Failed merge analysis.");
 
     if (analysis & GIT_MERGE_ANALYSIS_UP_TO_DATE) {
-        throw std::runtime_error("Nothing to do.");
+        return;
     }
 
     if (analysis & GIT_MERGE_ANALYSIS_UNBORN ||
