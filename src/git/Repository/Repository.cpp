@@ -16,6 +16,7 @@ git::Repository::Repository(const std::string &path)
 }
 
 void git::Repository::updateCommits() {
+    _allCommits.clear();
     _branches.clear();
     _branches = Branch::getAllBranches(this);
 

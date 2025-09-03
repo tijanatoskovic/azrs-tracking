@@ -325,7 +325,6 @@ void git::Branch::rebase(const Branch* targetBranch) const {
     while (git_rebase_next(&op, rb) == GIT_OK) {
         git_index* index;
         check(git_repository_index(&index, _repo->_repo), "Failed to get repository index");
-        defer([&index] { git_index_free(index); });
         if (git_index_has_conflicts(index)) {
             throw std::runtime_error("Rebase conflicts detected");
         }
@@ -333,6 +332,7 @@ void git::Branch::rebase(const Branch* targetBranch) const {
         check(git_index_write(index), "Failed to write index");
         check(git_rebase_commit(&final_commit_id, rb, nullptr, signature, nullptr, nullptr),
               "Failed to create rebase commit");
+        git_index_free(index);
     }
     check(git_rebase_finish(rb, signature), "Failed to finish rebase");
 
