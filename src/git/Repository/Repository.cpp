@@ -78,15 +78,22 @@ void git::Repository::commit(const std::string &message, const Author &author) {
           "Failed to create a signature");
     defer([&signature] { git_signature_free(signature); });
 
+    git_commit* parent = nullptr;
     git_reference *headReference = nullptr;
-    check(git_repository_head(&headReference, _repo), "Error retrieving HEAD");
-    defer([&headReference] { git_reference_free(headReference); });
+    const int head_err = git_repository_head(&headReference, _repo);
+    if  (head_err != GIT_EUNBORNBRANCH) {
+        check(head_err, "Error retrieving HEAD");
+    }
 
-    git_object *headCommit = nullptr;
-    check(git_reference_peel(&headCommit, headReference, GIT_OBJECT_COMMIT), "Error peeling HEAD");
+    if (head_err == 0) {
+        defer([&headReference] { git_reference_free(headReference); });
 
-    auto parent = reinterpret_cast<git_commit *>(headCommit);
-    defer([&parent] { git_commit_free(parent); });
+        git_object *headCommit = nullptr;
+        check(git_reference_peel(&headCommit, headReference, GIT_OBJECT_COMMIT), "Error peeling HEAD");
+
+        parent = reinterpret_cast<git_commit *>(headCommit);
+        defer([&parent] { git_commit_free(parent); });
+    }
 
     git_status_list *statusList;
     check(git_status_list_new(&statusList, _repo, nullptr), "Failed to get status list");
