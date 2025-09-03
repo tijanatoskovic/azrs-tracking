@@ -19,7 +19,6 @@ GitViewWindow::GitViewWindow(const std::string &repoPath, QWidget *parent)
 
     ui.gitGraphicsView->setScene(&_gitTreeScene);
     ui.gitFilesView->setModel(&_model);
-    _deletedFiles = _repo.getDeletedFiles();
 
     _repo.addFileCallback([this](const std::string &) { emit filesRedraw(); });
     _repo.addGitCallback([this] { emit gitRedraw(); });
@@ -242,7 +241,8 @@ void GitViewWindow::updateFileTree() {
     _model.setHorizontalHeaderLabels({QString::fromStdString(_currentDirectory.getName())});
     populateTree(_model.invisibleRootItem(), _currentDirectory);
 
-    for (const auto &file : _deletedFiles) {
+    const auto deletedFiles = _repo.getDeletedFiles();
+    for (const auto &file : deletedFiles) {
         auto *nameItem = std::move(new QStandardItem(QString::fromStdString(file)));
         nameItem->setForeground(ActivePalette::get()->deleted());
         _model.appendRow(nameItem);

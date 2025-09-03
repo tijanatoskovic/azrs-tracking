@@ -50,7 +50,6 @@ class GitViewWindow : public QMainWindow {
     GitTreeScene _gitTreeScene;
     std::unique_ptr<MainWindow> _mainWindow;
     std::unique_ptr<std::thread> _watcherThread;
-    std::vector<std::string> _deletedFiles;
 
     static void populateTree(QStandardItem *parentItem, const git::Directory &directory);
     static QColor textBrush(git::File::Status status);

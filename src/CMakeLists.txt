@@ -19,7 +19,6 @@ target_include_directories(GitMosaic PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
-include(GNUInstallDirs)
 install(TARGETS GitMosaic
         BUNDLE DESTINATION .
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

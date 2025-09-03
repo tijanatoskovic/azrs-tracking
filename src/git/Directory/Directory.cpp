@@ -1,6 +1,7 @@
 #include "Directory.hpp"
 
 #include <algorithm>
+#include <ranges>
 
 #include "git/Repository/Repository.hpp"
 
