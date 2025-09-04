@@ -216,7 +216,7 @@ void git::Repository::stashPop() const {
     bool hasStash       = false;
     const auto callback = [](size_t, const char *, const git_oid *, void *payload) {
         *static_cast<bool *>(payload) = true;
-        return 1;
+        return 0;
     };
 
     check(git_stash_foreach(_repo, callback, &hasStash), "Failed to list stash entries");
