@@ -45,6 +45,11 @@ $ cmake . -Bbuild
 $ cmake --build build
 ```
 
+### Run the project
+```sh
+$ ./build/src/GitMosaic
+```
+
 ### Install
 ```sh
 $ sudo cmake --install build
