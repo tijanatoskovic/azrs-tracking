@@ -2,7 +2,10 @@
 
 **GitMosaic** is an application for visualization and interactive work with Git.
 
-![Dark theme](docs/git1.jpg) ![Pink theme](docs/git2.jpg)
+<p align="center">
+  <img src="docs/git1.jpg" alt="Dark theme" width="45%">
+  <img src="docs/git2.jpg" alt="Pink theme" width="45%">
+</p>
 
 ## Setup and Build Instructions
 
