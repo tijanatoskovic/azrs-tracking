@@ -20,35 +20,56 @@ Make sure you have the following installed on your system:
     - `libuv`
     - `qt6`
 
-Install them with
-```bash
-sudo apt install libgit2-dev libuv-dev
-```
-and then build the project:
+You can install them in different ways:
+```sh
+# Ubuntu
+$ sudo apt install libgit2-dev libuv-dev
 
-#### clone repository
-```bash
-git clone https://gitlab.com/matf-bg-ac-rs/course-rs/projects-2024-2025/GitMosaic.git
-cd GitMosaic
+# Fedora
+$ sudo dnf install libgit2-devel libuv-devel
+
+# Conan
+$ ./scripts/setup_conan.sh
 ```
-#### build project
-```bash
-mkdir build
-cd build
-cmake ..
-cmake --build .
+
+### Clone repository
+```sh
+$ git clone https://gitlab.com/matf-bg-ac-rs/course-rs/projects-2024-2025/GitMosaic.git
+$ cd GitMosaic
 ```
-#### install project
-```bash
-sudo cmake --install .
+
+### Build the project
+```sh
+$ mkdir build
+$ cmake . -Bbuild
+$ cmake --build build
 ```
-### DEMO
+
+### Install
+```sh
+$ sudo cmake --install build
+```
+
+## Alternative ways of running the app
+
+### Using a Docker or Podman container
+```sh
+$ ENGINE=docker ./scripts/create_container.sh
+$ docker run git_mosaic
+```
+or
+```sh
+$ ./scripts/create_container.sh
+$ podman run git_mosaic
+```
+
+## DEMO
 https://youtu.be/QQQs_bON4Dc?si=RGFaEE0cidJQRdO0
 
-### Team members
-- <a href="https://gitlab.com/gloopsies">Petar Radojević 156/2021</a>
-- <a href="https://gitlab.com/djurdja_m94">Đurđa Milošević 84/2021</a>
-- <a href="https://gitlab.com/nikolinasobic">Nikolina Šobić 93/2021</a>
-- <a href="https://gitlab.com/teodoraivanovic">Teodora Ivanović 90/2021</a>
-- <a href="https://gitlab.com/tijanatoskovic">Tijana Tošković 102/2021</a>
-- <a href="https://gitlab.com/mishukami">Milica Šuka 293/2021</a>
+## Team members
+- [Petar Radojević 156/2021](https://gitlab.com/gloopsies)
+- [Đurđa Milošević 84/2021](https://gitlab.com/djurdja_m94)
+- [Nikolina Šobić 93/2021](https://gitlab.com/nikolinasobic)
+- [Teodora Ivanović 90/2021](https://gitlab.com/teodoraivanovic)
+- [Tijana Tošković 102/2021](https://gitlab.com/tijanatoskovic)
+- [Milica Šuka 293/2021](https://gitlab.com/mishukami)
