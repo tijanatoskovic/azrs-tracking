@@ -138,18 +138,7 @@ void git::Commit::checkout() const {
     check(git_repository_head(&new_head, _repo->_repo), "Could not verify new HEAD");
     git_reference_free(new_head);
 }
-bool git::Commit::isMerged(const git_commit *commit1, const git_commit *commit2, Repository *repo) {
-    // if commit1 (last commit on branch1) is descendant of commit2 (last commit on branch2) that
-    // means that branch2 is merged to branch1. if commit2 (last commit on branch2) is descendant of
-    // commit1(last commit on branch1) that means that branch1 is merged to branch2.
-    bool merged = false;
-    if (git_graph_descendant_of(repo->_repo, git_commit_id(commit2), git_commit_id(commit1)) == 1 ||
-        git_graph_descendant_of(repo->_repo, git_commit_id(commit1), git_commit_id(commit2)) == 1) {
-        merged = true;
-    }
 
-    return merged;
-}
 void git::Commit::revert(const Author &author, const std::string &msg) const {
     Deferer defer;
 
@@ -167,15 +156,6 @@ void git::Commit::revert(const Author &author, const std::string &msg) const {
     check(git_repository_index(&index, _repo->_repo),
           "Failed to retrieve the index of the repository.");
     defer([&index]() { git_index_free(index); });
-    // if headCommit and revertCommit aren't on the same branch but share a merge commit (their
-    // branches are merged) it is not necessary to checkout the branch containing the commit to
-    // revert. however, if the branch (of commit to revert) isn't merged to the currently active
-    // branch, then the checkout is needed.
-    if (!isMerged(headCommit, _commit, _repo)) {
-        throw std::runtime_error(
-            "The commit to revert is on the branch that isn't merged with the currently active "
-            "branch. Please checkout the branch containing the commit first.");
-    }
 
     git_commit *parentCommit = nullptr;
     unsigned int parentCount = git_commit_parentcount(_commit);

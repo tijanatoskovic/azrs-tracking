@@ -60,7 +60,9 @@ void GitTreeNode::revert() const {
 
     dialog.setupUi(&revertDialog);
     std::string oldCommitMessage = _commit->getMessage();
-    oldCommitMessage.pop_back();
+    if (!oldCommitMessage.empty() && oldCommitMessage.back() == '\n') {
+        oldCommitMessage.pop_back();
+    }
     dialog.teRevert->setText(QString::fromStdString("Revert \"" + oldCommitMessage + "\"\n"));
     dialog.teRevert->setFocus();
     QTextCursor cursor = dialog.teRevert->textCursor();
