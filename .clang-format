@@ -5,4 +5,10 @@ PointerAlignment: Right
 ColumnLimit: 100
 AlignConsecutiveAssignments: AcrossComments
 NamespaceIndentation: All
-AllowShortFunctionsOnASingleLine: All
+AllowShortFunctionsOnASingleLine: Inline
+DerivePointerAlignment: false
+
+SortIncludes: true
+IndentCaseLabels: true
+BreakBeforeBraces: Attach
+Cpp11BracedListStyle: true

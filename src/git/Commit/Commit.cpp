@@ -20,9 +20,13 @@ bool git::Commit::operator<(const Commit &other) const {
     return timestamp < otherTimestamp;
 }
 
-git::Commit::~Commit() { git_commit_free(_commit); }
+git::Commit::~Commit() {
+    git_commit_free(_commit);
+}
 
-std::string git::Commit::getHash() const { return getHash(_commit); }
+std::string git::Commit::getHash() const {
+    return getHash(_commit);
+}
 
 git::Commit *git::Commit::create(git_commit *commit, Repository *repo) {
     const std::string _hash = getHash(commit);
@@ -56,9 +60,13 @@ std::string git::Commit::getHash(const git_commit *commit) {
     return {oidStr.data()};
 }
 
-git::Commit::set git::Commit::getChildren() const { return _children; }
+git::Commit::set git::Commit::getChildren() const {
+    return _children;
+}
 
-git::Commit::set git::Commit::getParents() const { return _parents; }
+git::Commit::set git::Commit::getParents() const {
+    return _parents;
+}
 
 std::chrono::system_clock::time_point git::Commit::getTimestamp() const {
     git_time_t time = git_commit_time(_commit);
@@ -70,7 +78,9 @@ git::Author git::Commit::getAuthor() const {
     return {author->name, author->email};
 }
 
-std::string git::Commit::getMessage() const { return {git_commit_message(_commit)}; }
+std::string git::Commit::getMessage() const {
+    return {git_commit_message(_commit)};
+}
 
 void git::Commit::amend(const Author &author, const std::string &msg) const {
     Deferer defer;
@@ -209,4 +219,6 @@ void git::Commit::revert(const Author &author, const std::string &msg) const {
         "Failed to checkout updated tree to working directory");
 }
 
-git::Repository *git::Commit::getRepository() const { return _repo; }
+git::Repository *git::Commit::getRepository() const {
+    return _repo;
+}

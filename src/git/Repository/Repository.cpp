@@ -42,7 +42,7 @@ std::string git::Repository::cloneRepository(const std::string &url, const std::
     git_repository *repo = nullptr;
     git_clone_options options;
     git_clone_options_init(&options, GIT_CLONE_OPTIONS_VERSION);
-    //options.fetch_opts.follow_redirects      = GIT_REMOTE_REDIRECT_ALL;
+    // options.fetch_opts.follow_redirects      = GIT_REMOTE_REDIRECT_ALL;
     options.fetch_opts.callbacks.credentials = credentials;
     check(git_clone(&repo, url.c_str(), path.c_str(), &options), "Failed to clone the repository");
 
@@ -78,10 +78,10 @@ void git::Repository::commit(const std::string &message, const Author &author) {
           "Failed to create a signature");
     defer([&signature] { git_signature_free(signature); });
 
-    git_commit* parent = nullptr;
+    git_commit *parent           = nullptr;
     git_reference *headReference = nullptr;
-    const int head_err = git_repository_head(&headReference, _repo);
-    if  (head_err != GIT_EUNBORNBRANCH) {
+    const int head_err           = git_repository_head(&headReference, _repo);
+    if (head_err != GIT_EUNBORNBRANCH) {
         check(head_err, "Error retrieving HEAD");
     }
 
@@ -89,7 +89,8 @@ void git::Repository::commit(const std::string &message, const Author &author) {
         defer([&headReference] { git_reference_free(headReference); });
 
         git_object *headCommit = nullptr;
-        check(git_reference_peel(&headCommit, headReference, GIT_OBJECT_COMMIT), "Error peeling HEAD");
+        check(git_reference_peel(&headCommit, headReference, GIT_OBJECT_COMMIT),
+              "Error peeling HEAD");
 
         parent = reinterpret_cast<git_commit *>(headCommit);
         defer([&parent] { git_commit_free(parent); });
@@ -139,7 +140,9 @@ git::Branch *git::Repository::addBranch(const std::string &branchName) {
     throw std::runtime_error("Cannot find branch '" + branchName + "'");
 }
 
-const git::Directory &git::Repository::getDirectory() const { return this->_dir; }
+const git::Directory &git::Repository::getDirectory() const {
+    return this->_dir;
+}
 
 const std::vector<std::unique_ptr<git::Branch>> &git::Repository::getBranches() const {
     return _branches;
@@ -150,7 +153,9 @@ git::Author git::Repository::getAuthor() const {
             _config->get<std::string>("user.email").value()};
 }
 
-git::Commit *git::Repository::getInitialCommit() const { return _initialCommit; }
+git::Commit *git::Repository::getInitialCommit() const {
+    return _initialCommit;
+}
 
 void git::Repository::updateFileStatus() {
     Deferer defer;
@@ -169,8 +174,9 @@ void git::Repository::updateFileStatus() {
     const size_t count = git_status_list_entrycount(statusList);
     for (size_t i = 0; i < count; ++i) {
         if (const git_status_entry *entry = git_status_byindex(statusList, i)) {
-            const char *path      = entry->head_to_index != nullptr ? entry->head_to_index->new_file.path
-                                                         : entry->index_to_workdir->new_file.path;
+            const char *path      = entry->head_to_index != nullptr
+                                        ? entry->head_to_index->new_file.path
+                                        : entry->index_to_workdir->new_file.path;
             const unsigned status = entry->status;
 
             constexpr unsigned ADDED = GIT_STATUS_INDEX_NEW | GIT_STATUS_INDEX_MODIFIED |
@@ -206,7 +212,9 @@ void git::Repository::updateFileStatus() {
     }
 }
 
-std::vector<std::string> git::Repository::getDeletedFiles() { return _deletedFiles; }
+std::vector<std::string> git::Repository::getDeletedFiles() {
+    return _deletedFiles;
+}
 
 std::map<std::string, std::unique_ptr<git::Commit>> &git::Repository::getCommits() {
     return _allCommits;
@@ -291,8 +299,8 @@ void git::Repository::push() const {
     git_push_options options;
     check(git_push_options_init(&options, GIT_PUSH_OPTIONS_VERSION),
           "Failed to initialize push options");
-    options.callbacks        = callbacks;
-    //options.follow_redirects = GIT_REMOTE_REDIRECT_ALL;
+    options.callbacks = callbacks;
+    // options.follow_redirects = GIT_REMOTE_REDIRECT_ALL;
 
     const auto err = git_remote_push(remote, &refspecs, &options);
     if (err == GIT_EAUTH) {
@@ -326,8 +334,9 @@ void git::Repository::pull() const {
 
     git_fetch_options opts;
     git_fetch_options_init(&opts, GIT_FETCH_OPTIONS_VERSION);
-    //opts.follow_redirects      = GIT_REMOTE_REDIRECT_ALL;
-    opts.callbacks.credentials = credentials;;
+    // opts.follow_redirects      = GIT_REMOTE_REDIRECT_ALL;
+    opts.callbacks.credentials = credentials;
+    ;
     check(git_remote_fetch(remote, nullptr, &opts, nullptr), "Failed to fetch from remote");
 
     git_oid oid;
@@ -510,7 +519,7 @@ void git::Repository::loop() {
         if (type == File::Type::DIRECTORY) {
             _uvEvents.emplace_back(new uv_fs_event_t);
             auto *const event = _uvEvents.back().get();
-            event->data      = this;
+            event->data       = this;
 
             uv_fs_event_init(_uvLoop.get(), event);
             uv_fs_event_start(
@@ -532,7 +541,7 @@ void git::Repository::loop() {
         if (type == File::Type::DIRECTORY) {
             _uvEvents.emplace_back(new uv_fs_event_t);
             auto *const event = _uvEvents.back().get();
-            event->data      = this;
+            event->data       = this;
 
             uv_fs_event_init(_uvLoop.get(), event);
             uv_fs_event_start(
@@ -600,4 +609,6 @@ void git::Repository::add(const File *file) const {
     }
 }
 
-git::RepositoryConfig *git::Repository::getConfig() const { return _config.get(); }
+git::RepositoryConfig *git::Repository::getConfig() const {
+    return _config.get();
+}

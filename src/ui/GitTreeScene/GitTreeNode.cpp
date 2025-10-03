@@ -26,7 +26,9 @@ GitTreeNode::GitTreeNode(git::Commit *commit, const QPoint position, const QColo
                          QGraphicsItem *parent)
     : GitTreeNode(commit, position.x(), position.y(), color, head, parent) {}
 
-git::Commit *GitTreeNode::getCommit() const { return _commit; }
+git::Commit *GitTreeNode::getCommit() const {
+    return _commit;
+}
 
 void GitTreeNode::contextMenuEvent(QGraphicsSceneContextMenuEvent *event) {
     QMenu contextMenu;

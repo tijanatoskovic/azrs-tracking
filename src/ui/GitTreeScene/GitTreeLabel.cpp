@@ -39,7 +39,9 @@ GitTreeLabel::GitTreeLabel(git::Commit *commit, const QPoint position, const QCo
     _commitMessage->setPos(position + QPoint(_maxX, -_commitMessage->boundingRect().height() / 2));
 }
 
-QRectF GitTreeLabel::boundingRect() const { return QRect(); }
+QRectF GitTreeLabel::boundingRect() const {
+    return QRect();
+}
 void GitTreeLabel::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
                          QWidget *widget) {}
 

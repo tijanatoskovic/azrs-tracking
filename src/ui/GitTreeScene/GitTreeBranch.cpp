@@ -153,7 +153,9 @@ void GitTreeBranch::checkout() const {
     }
 }
 
-git::Branch *GitTreeBranch::getBranch() const { return _branch; }
+git::Branch *GitTreeBranch::getBranch() const {
+    return _branch;
+}
 
 void GitTreeBranch::droppedBranch(const GitTreeBranch *other) {
     QMenu menu;

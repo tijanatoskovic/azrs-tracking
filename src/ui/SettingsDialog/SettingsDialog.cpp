@@ -42,7 +42,7 @@ void SettingsDialog::setupTable(const git::RepositoryConfig *config) const {
     _ui.tableWidget->setHorizontalHeaderLabels(headers);
     _ui.tableWidget->horizontalHeader()->setStretchLastSection(true);
 
-    const auto& remotes = config->getRemotes();
+    const auto &remotes = config->getRemotes();
 
     _ui.tableWidget->setRowCount(0);
     int currentRow = 0;
@@ -158,7 +158,7 @@ void SettingsDialog::deleteRemote() {
             selectedRows.removeAll(lastRow);
         }
 
-        auto *const config  = _repo->getConfig();
+        auto *const config = _repo->getConfig();
         const auto remotes = config->getRemotes();
 
         for (const auto &row : selectedRows) {

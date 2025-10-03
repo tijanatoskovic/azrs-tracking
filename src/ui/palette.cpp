@@ -97,26 +97,56 @@ namespace pink {
 }  // namespace pink
 
 Palette::Palette(Colors colors) : _colors(std::move(colors)) {}
-QColor Palette::text() const { return _colors.text; }
-QColor Palette::lightText() const { return _colors.lightText; }
-QColor Palette::background() const { return _colors.background; }
-QColor Palette::light() const { return _colors.light; }
-QColor Palette::dark() const { return _colors.dark; }
-QColor Palette::mid() const { return _colors.mid; }
-QColor Palette::base() const { return _colors.base; }
-QColor Palette::labelColor() const { return _colors.labelColor; }
-QColor Palette::activeLabelColor() const { return _colors.activeLabelColor; }
-QColor Palette::added() const { return _colors.added; }
-QColor Palette::modified() const { return _colors.modified; }
-QColor Palette::deleted() const { return _colors.deleted; }
+QColor Palette::text() const {
+    return _colors.text;
+}
+QColor Palette::lightText() const {
+    return _colors.lightText;
+}
+QColor Palette::background() const {
+    return _colors.background;
+}
+QColor Palette::light() const {
+    return _colors.light;
+}
+QColor Palette::dark() const {
+    return _colors.dark;
+}
+QColor Palette::mid() const {
+    return _colors.mid;
+}
+QColor Palette::base() const {
+    return _colors.base;
+}
+QColor Palette::labelColor() const {
+    return _colors.labelColor;
+}
+QColor Palette::activeLabelColor() const {
+    return _colors.activeLabelColor;
+}
+QColor Palette::added() const {
+    return _colors.added;
+}
+QColor Palette::modified() const {
+    return _colors.modified;
+}
+QColor Palette::deleted() const {
+    return _colors.deleted;
+}
 
 QPalette Palette::palette() const {
     return {text(), background(), light(), dark(), mid(), text(), base()};
 }
-std::string Palette::iconSuffix() const { return _colors.iconSuffix; }
-std::vector<QColor> Palette::colors() const { return _colors.colors; }
+std::string Palette::iconSuffix() const {
+    return _colors.iconSuffix;
+}
+std::vector<QColor> Palette::colors() const {
+    return _colors.colors;
+}
 
-ActivePalette::ActivePalette() { set("system"); }
+ActivePalette::ActivePalette() {
+    set("system");
+}
 
 ActivePalette *ActivePalette::get() {
     static ActivePalette palette;
@@ -149,18 +179,48 @@ void ActivePalette::set(const std::string &theme) {
     }
 }
 
-QColor ActivePalette::text() const { return _current->text(); }
-QColor ActivePalette::lightText() const { return _current->lightText(); }
-QColor ActivePalette::background() const { return _current->background(); }
-QColor ActivePalette::light() const { return _current->light(); }
-QColor ActivePalette::dark() const { return _current->dark(); }
-QColor ActivePalette::mid() const { return _current->background(); }
-QColor ActivePalette::base() const { return _current->base(); }
-QColor ActivePalette::labelColor() const { return _current->labelColor(); }
-QColor ActivePalette::activeLabelColor() const { return _current->activeLabelColor(); }
-QColor ActivePalette::added() const { return _current->added(); }
-QColor ActivePalette::modified() const { return _current->modified(); }
-QColor ActivePalette::deleted() const { return _current->deleted(); }
-QPalette ActivePalette::palette() const { return _current->palette(); }
-std::string ActivePalette::iconSuffix() const { return _current->iconSuffix(); }
-std::vector<QColor> ActivePalette::colors() const { return _current->colors(); }
+QColor ActivePalette::text() const {
+    return _current->text();
+}
+QColor ActivePalette::lightText() const {
+    return _current->lightText();
+}
+QColor ActivePalette::background() const {
+    return _current->background();
+}
+QColor ActivePalette::light() const {
+    return _current->light();
+}
+QColor ActivePalette::dark() const {
+    return _current->dark();
+}
+QColor ActivePalette::mid() const {
+    return _current->background();
+}
+QColor ActivePalette::base() const {
+    return _current->base();
+}
+QColor ActivePalette::labelColor() const {
+    return _current->labelColor();
+}
+QColor ActivePalette::activeLabelColor() const {
+    return _current->activeLabelColor();
+}
+QColor ActivePalette::added() const {
+    return _current->added();
+}
+QColor ActivePalette::modified() const {
+    return _current->modified();
+}
+QColor ActivePalette::deleted() const {
+    return _current->deleted();
+}
+QPalette ActivePalette::palette() const {
+    return _current->palette();
+}
+std::string ActivePalette::iconSuffix() const {
+    return _current->iconSuffix();
+}
+std::vector<QColor> ActivePalette::colors() const {
+    return _current->colors();
+}
