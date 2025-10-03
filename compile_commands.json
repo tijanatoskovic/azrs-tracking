@@ -1,0 +1,134 @@
+[
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/GitMosaic_autogen/mocs_compilation.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/mocs_compilation.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/mocs_compilation.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/GitMosaic_autogen/mocs_compilation.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/main.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/main.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/main.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/main.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/ui/palette.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/ui/palette.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/ui/palette.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/ui/palette.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/ui/MainWindow/MainWindow.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/ui/MainWindow/MainWindow.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/ui/MainWindow/MainWindow.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/ui/MainWindow/MainWindow.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/ui/GitViewWindow/GitViewWindow.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/ui/GitViewWindow/GitViewWindow.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/ui/GitViewWindow/GitViewWindow.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/ui/GitViewWindow/GitViewWindow.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/ui/SettingsDialog/SettingsDialog.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/ui/SettingsDialog/SettingsDialog.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/ui/SettingsDialog/SettingsDialog.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/ui/SettingsDialog/SettingsDialog.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/ui/GitTreeScene/GitTreeScene.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/ui/GitTreeScene/GitTreeScene.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/ui/GitTreeScene/GitTreeScene.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/ui/GitTreeScene/GitTreeScene.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/ui/GitTreeScene/GitTreeNode.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/ui/GitTreeScene/GitTreeNode.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/ui/GitTreeScene/GitTreeNode.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/ui/GitTreeScene/GitTreeNode.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/ui/GitTreeScene/GitTreeLine.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/ui/GitTreeScene/GitTreeLine.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/ui/GitTreeScene/GitTreeLine.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/ui/GitTreeScene/GitTreeLine.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/ui/GitTreeScene/GitTreeBranch.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/ui/GitTreeScene/GitTreeBranch.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/ui/GitTreeScene/GitTreeBranch.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/ui/GitTreeScene/GitTreeBranch.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/ui/GitTreeScene/GitTreeLabel.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/ui/GitTreeScene/GitTreeLabel.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/ui/GitTreeScene/GitTreeLabel.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/ui/GitTreeScene/GitTreeLabel.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/git/git.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/git/git.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/git/git.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/git/git.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/git/Repository/Repository.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/git/Repository/Repository.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/git/Repository/Repository.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/git/Repository/Repository.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/git/Commit/Commit.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/git/Commit/Commit.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/git/Commit/Commit.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/git/Commit/Commit.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/git/File/File.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/git/File/File.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/git/File/File.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/git/File/File.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/git/Directory/Directory.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/git/Directory/Directory.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/git/Directory/Directory.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/git/Directory/Directory.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/git/Branch/Branch.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/git/Branch/Branch.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/git/Branch/Branch.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/git/Branch/Branch.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/git/Author/Author.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/git/Author/Author.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/git/Author/Author.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/git/Author/Author.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/git/Config/Config.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/git/Config/Config.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/git/Config/Config.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/git/Config/Config.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/git/Config/RepositoryConfig.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/src/git/Config/RepositoryConfig.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/src/git/Config/RepositoryConfig.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/git/Config/RepositoryConfig.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/__/resources/.qt/rcc/qrc_icons.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/resources/.qt/rcc/qrc_icons.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/resources/.qt/rcc/qrc_icons.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/__/resources/.qt/rcc/qrc_icons.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/__/.qt/rcc/qrc_GitMosaic_translations.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/.qt/rcc/qrc_GitMosaic_translations.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/.qt/rcc/qrc_GitMosaic_translations.cpp",
+  "output": "src/CMakeFiles/GitMosaic.dir/__/.qt/rcc/qrc_GitMosaic_translations.cpp.o"
+}
+]

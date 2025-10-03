@@ -243,7 +243,7 @@ void GitViewWindow::updateFileTree() {
 
     const auto deletedFiles = _repo.getDeletedFiles();
     for (const auto &file : deletedFiles) {
-        auto *nameItem = std::move(new QStandardItem(QString::fromStdString(file)));
+        auto *nameItem = new QStandardItem(QString::fromStdString(file));
         nameItem->setForeground(ActivePalette::get()->deleted());
         _model.appendRow(nameItem);
     }

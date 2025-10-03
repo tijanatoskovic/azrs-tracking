@@ -108,16 +108,16 @@ void git::Branch::merge(const std::string& mergingBranch, bool createCommit) con
                              opts.annotated.size()),
           "Failed merge analysis.");
 
-    if (analysis & GIT_MERGE_ANALYSIS_UP_TO_DATE) {
+    if ((analysis & GIT_MERGE_ANALYSIS_UP_TO_DATE) != 0) {
         return;
     }
 
-    if (analysis & GIT_MERGE_ANALYSIS_UNBORN ||
-        (analysis & GIT_MERGE_ANALYSIS_FASTFORWARD &&
-         !(preference & GIT_MERGE_PREFERENCE_NO_FASTFORWARD))) {
+    if (((analysis & GIT_MERGE_ANALYSIS_UNBORN) != 0) ||
+        (((analysis & GIT_MERGE_ANALYSIS_FASTFORWARD) != 0) &&
+         ((preference & GIT_MERGE_PREFERENCE_NO_FASTFORWARD) == 0))) {
         const git_oid* targetOid = git_annotated_commit_id(opts.annotated[0]);
         performFastforward(targetOid, (analysis & GIT_MERGE_ANALYSIS_UNBORN));
-    } else if (analysis & GIT_MERGE_ANALYSIS_NORMAL) {
+    } else if ((analysis & GIT_MERGE_ANALYSIS_NORMAL) != 0) {
         git_merge_options merge_opts       = GIT_MERGE_OPTIONS_INIT;
         git_checkout_options checkout_opts = GIT_CHECKOUT_OPTIONS_INIT;
 
@@ -126,7 +126,7 @@ void git::Branch::merge(const std::string& mergingBranch, bool createCommit) con
 
         checkout_opts.checkout_strategy = GIT_CHECKOUT_FORCE | GIT_CHECKOUT_ALLOW_CONFLICTS;
 
-        if (preference & GIT_MERGE_PREFERENCE_FASTFORWARD_ONLY) {
+        if ((preference & GIT_MERGE_PREFERENCE_FASTFORWARD_ONLY) != 0) {
             throw std::runtime_error("Fast-forward only option already set");
         }
 
@@ -140,7 +140,7 @@ void git::Branch::merge(const std::string& mergingBranch, bool createCommit) con
     check(git_repository_index(&index, _repo->_repo), "Failed merge index.");
     defer([&index] { git_index_free(index); });
 
-    if (git_index_has_conflicts(index)) {
+    if (git_index_has_conflicts(index) != 0) {
         throw std::runtime_error("There are conflicts to be resolved.");
     }
 
@@ -184,12 +184,12 @@ void git::Branch::performFastforward(const git_oid* targetOid, const int isUnbor
     check(git_repository_index(&index, _repo->_repo), "Failed to get repository index.");
     defer([&index] { git_index_free(index); });
 
-    if (git_index_has_conflicts(index)) {
+    if (git_index_has_conflicts(index) != 0) {
         throw std::runtime_error("There are conflicts to be resolved.");
     }
 
     git_reference* target_ref;
-    if (isUnborn) {
+    if (isUnborn != 0) {
         git_reference* head_ref;
         check(git_reference_lookup(&head_ref, _repo->_repo, "HEAD"),
               "Failed to get reference to HEAD");
@@ -307,7 +307,7 @@ void git::Branch::rebase(const Branch* targetBranch) const {
     git_rebase_options rbOpts;
     check(git_rebase_options_init(&rbOpts, GIT_REBASE_OPTIONS_VERSION),
           "Failed initializing rebase opts");
-    rbOpts.inmemory = false;
+    rbOpts.inmemory = 0;
 
     git_rebase* rb;
     check(git_rebase_init(&rb, _repo->_repo, asrcCommit, nullptr, atargetCommit, &rbOpts),
@@ -325,7 +325,7 @@ void git::Branch::rebase(const Branch* targetBranch) const {
     while (git_rebase_next(&op, rb) == GIT_OK) {
         git_index* index;
         check(git_repository_index(&index, _repo->_repo), "Failed to get repository index");
-        if (git_index_has_conflicts(index)) {
+        if (git_index_has_conflicts(index) != 0) {
             throw std::runtime_error("Rebase conflicts detected");
         }
 
@@ -339,7 +339,7 @@ void git::Branch::rebase(const Branch* targetBranch) const {
     git_reference* branch_ref;
     const auto branch_name = "refs/heads/" + getName();
     check(git_reference_create(&branch_ref, _repo->_repo, branch_name.c_str(), &final_commit_id,
-                               true, "rebase: updating branch reference"),
+                               1, "rebase: updating branch reference"),
           "Failed to update branch reference");
     defer([&branch_ref] { git_reference_free(branch_ref); });
 

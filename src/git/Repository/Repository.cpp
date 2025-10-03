@@ -42,7 +42,7 @@ std::string git::Repository::cloneRepository(const std::string &url, const std::
     git_repository *repo = nullptr;
     git_clone_options options;
     git_clone_options_init(&options, GIT_CLONE_OPTIONS_VERSION);
-    options.fetch_opts.follow_redirects      = GIT_REMOTE_REDIRECT_ALL;
+    //options.fetch_opts.follow_redirects      = GIT_REMOTE_REDIRECT_ALL;
     options.fetch_opts.callbacks.credentials = credentials;
     check(git_clone(&repo, url.c_str(), path.c_str(), &options), "Failed to clone the repository");
 
@@ -105,7 +105,7 @@ void git::Repository::commit(const std::string &message, const Author &author) {
 
     git_oid commitId;
     check(git_commit_create_v(&commitId, _repo, std::string("HEAD").c_str(), signature, signature,
-                              nullptr, message.c_str(), tree, parent ? 1 : 0, parent),
+                              nullptr, message.c_str(), tree, parent != nullptr ? 1 : 0, parent),
           "Error commiting changes");
 
     _branches = Branch::getAllBranches(this);
@@ -122,7 +122,7 @@ git::Branch *git::Repository::addBranch(const std::string &branchName) {
     check(git_reference_peel(&lastObjectOnCurrentBranch, head, GIT_OBJECT_COMMIT),
           "Error finding last commit on current branch.");
 
-    auto lastCommit = reinterpret_cast<git_commit *>(lastObjectOnCurrentBranch);
+    auto *lastCommit = reinterpret_cast<git_commit *>(lastObjectOnCurrentBranch);
     defer([&lastCommit] { git_commit_free(lastCommit); });
 
     git_reference *branch_ref = nullptr;
@@ -169,7 +169,7 @@ void git::Repository::updateFileStatus() {
     const size_t count = git_status_list_entrycount(statusList);
     for (size_t i = 0; i < count; ++i) {
         if (const git_status_entry *entry = git_status_byindex(statusList, i)) {
-            const char *path      = entry->head_to_index ? entry->head_to_index->new_file.path
+            const char *path      = entry->head_to_index != nullptr ? entry->head_to_index->new_file.path
                                                          : entry->index_to_workdir->new_file.path;
             const unsigned status = entry->status;
 
@@ -185,17 +185,17 @@ void git::Repository::updateFileStatus() {
             try {
                 auto canonical = std::filesystem::canonical(getDirectory().getPath() + "/" + path);
 
-                if (status & MODIFIED) {
+                if ((status & MODIFIED) != 0u) {
                     _statuses[canonical] = File::Status::MODIFIED;
-                } else if (status & ADDED) {
+                } else if ((status & ADDED) != 0u) {
                     _statuses[canonical] = File::Status::ADDED;
-                } else if (status & GIT_STATUS_IGNORED) {
+                } else if ((status & GIT_STATUS_IGNORED) != 0u) {
                     _statuses[canonical] = File::Status::IGNORED;
                 } else {
                     _statuses[canonical] = File::Status::CURRENT;
                 }
             } catch (const std::filesystem::filesystem_error &) {
-                if (status & DELETED) {
+                if ((status & DELETED) != 0u) {
                     _deletedFiles.emplace_back(path);
                 } else {
                     std::cout << "[LOG] Failed to determine file status: " + std::string{path}
@@ -236,7 +236,7 @@ int git::Repository::credentials(git_credential **out, const char * /* url */,
             usernameFromUrl = "";
         }
 
-        if (allowedTypes & GIT_CREDENTIAL_USERPASS_PLAINTEXT) {
+        if ((allowedTypes & GIT_CREDENTIAL_USERPASS_PLAINTEXT) != 0u) {
             for (const auto &_callback : _credsCallbacks) {
                 auto [username, password] = _callback(usernameFromUrl);
                 if (!password.empty()) {
@@ -259,8 +259,8 @@ int git::Repository::credentials(git_credential **out, const char * /* url */,
 void git::Repository::push() const {
     Deferer defer;
 
-    const auto currentBranch = findCurrentBranch();
-    if (!currentBranch) {
+    auto *const currentBranch = findCurrentBranch();
+    if (currentBranch == nullptr) {
         throw std::runtime_error("Not on a branch");
     }
 
@@ -292,7 +292,7 @@ void git::Repository::push() const {
     check(git_push_options_init(&options, GIT_PUSH_OPTIONS_VERSION),
           "Failed to initialize push options");
     options.callbacks        = callbacks;
-    options.follow_redirects = GIT_REMOTE_REDIRECT_ALL;
+    //options.follow_redirects = GIT_REMOTE_REDIRECT_ALL;
 
     const auto err = git_remote_push(remote, &refspecs, &options);
     if (err == GIT_EAUTH) {
@@ -326,7 +326,7 @@ void git::Repository::pull() const {
 
     git_fetch_options opts;
     git_fetch_options_init(&opts, GIT_FETCH_OPTIONS_VERSION);
-    opts.follow_redirects      = GIT_REMOTE_REDIRECT_ALL;
+    //opts.follow_redirects      = GIT_REMOTE_REDIRECT_ALL;
     opts.callbacks.credentials = credentials;;
     check(git_remote_fetch(remote, nullptr, &opts, nullptr), "Failed to fetch from remote");
 
@@ -420,7 +420,7 @@ git::Commit *git::Repository::findCurrentHead() const {
 
     Commit *currentHead = nullptr;
 
-    if (git_reference_is_branch(headRef)) {
+    if (git_reference_is_branch(headRef) != 0) {
         git_commit *commit = nullptr;
         check(git_reference_peel(reinterpret_cast<git_object **>(&commit), headRef,
                                  GIT_OBJECT_COMMIT),
@@ -487,13 +487,13 @@ void git::Repository::addCredentialsCallback(const CredentialsCallback &callback
 }
 
 void git::Repository::fileHandle(const std::string &filename) const {
-    for (auto &callback : _fileCallbacks) {
+    for (const auto &callback : _fileCallbacks) {
         callback(filename);
     }
 }
 
 void git::Repository::gitHandle() const {
-    for (auto &callback : _gitCallbacks) {
+    for (const auto &callback : _gitCallbacks) {
         callback();
     }
 }
@@ -509,7 +509,7 @@ void git::Repository::loop() {
     auto dirCallback = [this](const File::Type type, const std::string &path) {
         if (type == File::Type::DIRECTORY) {
             _uvEvents.emplace_back(new uv_fs_event_t);
-            const auto event = _uvEvents.back().get();
+            auto *const event = _uvEvents.back().get();
             event->data      = this;
 
             uv_fs_event_init(_uvLoop.get(), event);
@@ -521,7 +521,7 @@ void git::Repository::loop() {
                     size_t pathLength = maxPathLength;
                     uv_fs_event_getpath(handle, buff.data(), &pathLength);
 
-                    const auto repo = static_cast<Repository *>(handle->data);
+                    auto *const repo = static_cast<Repository *>(handle->data);
                     repo->fileHandle(std::string(buff.data()) + "/" + std::string(filename));
                 },
                 path.c_str(), 0);
@@ -531,7 +531,7 @@ void git::Repository::loop() {
     auto gitCallback = [this](const File::Type type, const std::string &path) {
         if (type == File::Type::DIRECTORY) {
             _uvEvents.emplace_back(new uv_fs_event_t);
-            const auto event = _uvEvents.back().get();
+            auto *const event = _uvEvents.back().get();
             event->data      = this;
 
             uv_fs_event_init(_uvLoop.get(), event);
@@ -543,7 +543,7 @@ void git::Repository::loop() {
                     size_t pathLength = maxPathLength;
                     uv_fs_event_getpath(handle, buff.data(), &pathLength);
 
-                    const auto repo = static_cast<Repository *>(handle->data);
+                    auto *const repo = static_cast<Repository *>(handle->data);
                     repo->gitHandle();
                 },
                 path.c_str(), 0);
@@ -584,7 +584,7 @@ void git::Repository::add(const File *file) const {
         filePath = filePath.substr(1);
     }
 
-    if (const auto dir = dynamic_cast<const Directory *>(file)) {
+    if (const auto *const dir = dynamic_cast<const Directory *>(file)) {
         for (const auto &childFile : dir->getFiles()) {
             add(childFile.get());
         }
@@ -592,7 +592,7 @@ void git::Repository::add(const File *file) const {
         int ignored;
         check(git_status_should_ignore(&ignored, _repo, filePath.c_str()),
               "Failed to check if the ignore rules apply to a given file.");
-        if (!ignored) {
+        if (ignored == 0) {
             check(git_index_add_bypath(index, filePath.c_str()),
                   "Failed to add file to the staging area.");
             check(git_index_write(index), "Failed to write changes to the index.");

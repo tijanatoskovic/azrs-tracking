@@ -44,7 +44,7 @@ namespace git {
 
         static std::unique_ptr<Branch> create(git_reference *branch, Repository *repo);
         void resolveHeads(merge_options *opts) const;
-        void performFastforward(const git_oid *target_oid, int isUnborn) const;
+        void performFastforward(const git_oid *targetOid, int isUnborn) const;
         void createMergeCommit(git_index *index, const merge_options *opts) const;
         git_annotated_commit *resolveRefish(const char *refish) const;
     };

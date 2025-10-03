@@ -41,7 +41,7 @@ git::Commit *git::Commit::create(git_commit *commit, Repository *repo) {
         git_commit *parent = nullptr;
         check(git_commit_parent(&parent, commit, i), "Failed to get parent commit");
 
-        auto parentCommit = create(parent, repo);
+        auto *parentCommit = create(parent, repo);
         newCommit->_parents.insert(parentCommit);
         parentCommit->_children.insert(newCommit);
     }
@@ -97,10 +97,10 @@ void git::Commit::checkout() const {
     git_status_list *status_list = nullptr;
 
     defer([&]() {
-        if (current_head) {
+        if (current_head != nullptr) {
             git_reference_free(current_head);
         }
-        if (status_list) {
+        if (status_list != nullptr) {
             git_status_list_free(status_list);
         }
     });
@@ -149,7 +149,7 @@ void git::Commit::revert(const Author &author, const std::string &msg) const {
     git_object *headObject = nullptr;
     check(git_reference_peel(&headObject, head, GIT_OBJECT_COMMIT), "Failed to peel HEAD");
 
-    auto headCommit = reinterpret_cast<git_commit *>(headObject);
+    auto *headCommit = reinterpret_cast<git_commit *>(headObject);
     defer([&headCommit]() { git_commit_free(headCommit); });
 
     git_index *index = nullptr;
@@ -168,7 +168,7 @@ void git::Commit::revert(const Author &author, const std::string &msg) const {
 
     git_index *revertIndex = nullptr;
     check(git_revert_commit(&revertIndex, _repo->_repo, _commit,
-                            mainline ? parentCommit : headCommit, mainline, nullptr),
+                            mainline != 0u ? parentCommit : headCommit, mainline, nullptr),
           "Failed to revert commit.");
     defer([&revertIndex]() { git_index_free(revertIndex); });
 

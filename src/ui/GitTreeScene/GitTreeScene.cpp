@@ -22,7 +22,7 @@ void GitTreeScene::reset() {
 
 std::vector<GitTreeScene::Node> GitTreeScene::calculatePositions() const {
     auto *initCommit = _repo->getInitialCommit();
-    if (!initCommit) {
+    if (initCommit == nullptr) {
         return {};
     }
 
@@ -149,7 +149,7 @@ void GitTreeScene::draw() {
         addItem(label.get());
         _labels.push_back(std::move(label));
 
-        for (const auto branch : pointedByBranch[commit->getHash()]) {
+        for (auto *const branch : pointedByBranch[commit->getHash()]) {
             _labels[position.y()]->addBranch(branch,
                                              activeBranch != nullptr && (activeBranch == branch));
         }

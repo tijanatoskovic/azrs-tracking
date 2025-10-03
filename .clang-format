@@ -5,6 +5,4 @@ PointerAlignment: Right
 ColumnLimit: 100
 AlignConsecutiveAssignments: AcrossComments
 NamespaceIndentation: All
-InsertBraces: true
 AllowShortFunctionsOnASingleLine: All
-InsertNewlineAtEOF: true
