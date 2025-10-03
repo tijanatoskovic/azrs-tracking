@@ -130,5 +130,17 @@
   "command": "/usr/bin/x86_64-linux-gnu-g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/src/GitMosaic_autogen/include -I/home/toto/Desktop/GitMosaic/GitMosaic/src -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtCore -isystem /home/toto/Qt/6.8.0/gcc_64/include -isystem /home/toto/Qt/6.8.0/gcc_64/mkspecs/linux-g++ -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtWidgets -isystem /home/toto/Qt/6.8.0/gcc_64/include/QtGui -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -fPIC -o src/CMakeFiles/GitMosaic.dir/__/.qt/rcc/qrc_GitMosaic_translations.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/.qt/rcc/qrc_GitMosaic_translations.cpp",
   "file": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/.qt/rcc/qrc_GitMosaic_translations.cpp",
   "output": "src/CMakeFiles/GitMosaic.dir/__/.qt/rcc/qrc_GitMosaic_translations.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/tests/dummy_test_autogen/include -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -o tests/CMakeFiles/dummy_test.dir/dummy_test_autogen/mocs_compilation.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/tests/dummy_test_autogen/mocs_compilation.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/tests/dummy_test_autogen/mocs_compilation.cpp",
+  "output": "tests/CMakeFiles/dummy_test.dir/dummy_test_autogen/mocs_compilation.cpp.o"
+},
+{
+  "directory": "/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug",
+  "command": "/usr/bin/x86_64-linux-gnu-g++ -I/home/toto/Desktop/GitMosaic/GitMosaic/build/Desktop_Qt_6_8_0-Debug/tests/dummy_test_autogen/include -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always -o tests/CMakeFiles/dummy_test.dir/main_tests.cpp.o -c /home/toto/Desktop/GitMosaic/GitMosaic/tests/main_tests.cpp",
+  "file": "/home/toto/Desktop/GitMosaic/GitMosaic/tests/main_tests.cpp",
+  "output": "tests/CMakeFiles/dummy_test.dir/main_tests.cpp.o"
 }
 ]

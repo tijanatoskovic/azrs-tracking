@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
-project(GitMosaic VERSION 0.1 LANGUAGES CXX)
+project(GitMosaic
+    VERSION 0.1
+    DESCRIPTION "GitMosaic project with Qt and libgit2 integration"
+    LANGUAGES CXX)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -11,20 +14,20 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 QUIET REQUIRED COMPONENTS Widgets LinguistTools)
 
 find_package(libgit2 QUIET)
-if (libgit2_FOUND)
-    set(libgit2_LIBRARIES git2)
-else ()
-    find_package(PkgConfig)
+if(NOT libgit2_FOUND)
+    find_package(PkgConfig REQUIRED)
     pkg_check_modules(libgit2 REQUIRED libgit2)
-endif ()
+endif()
+set(LIBGIT2_LIBS ${libgit2_LIBRARIES})
+set(LIBGIT2_INCLUDE_DIRS ${libgit2_INCLUDE_DIRS})
 
 find_package(libuv QUIET)
-if (libuv_FOUND)
-    set(libuv_LIBRARIES uv)
-else ()
-    find_package(PkgConfig)
+if(NOT libuv_FOUND)
+    find_package(PkgConfig REQUIRED)
     pkg_check_modules(libuv REQUIRED libuv)
-endif ()
+endif()
+set(LIBUV_LIBS ${libuv_LIBRARIES})
+set(LIBUV_INCLUDE_DIRS ${libuv_INCLUDE_DIRS})
 
 include(GNUInstallDirs)
 
@@ -41,4 +44,12 @@ if(CMAKE_EXPORT_COMPILE_COMMANDS)
         DEPENDS ${CMAKE_BINARY_DIR}/compile_commands.json
         COMMENT "Copying compile_commands.json to source directory"
     )
+endif()
+
+include(CTest)
+option(BUILD_TESTING "Build tests" ON)
+
+if(BUILD_TESTING)
+    enable_testing()
+    add_subdirectory(tests)
 endif()
