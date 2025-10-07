@@ -18,8 +18,7 @@ GitTreeNode::GitTreeNode(git::Commit *commit, const float x, const float y, cons
     setPen(Qt::NoPen);
     setBrush(head ? ActivePalette::get()->text() : color);
     setToolTip(QString("Author: %1\nEmail: %2")
-                   .arg(QString::fromStdString(_commit->getAuthor().getName()))
-                   .arg(QString::fromStdString(_commit->getAuthor().getEmail())));
+                   .arg(QString::fromStdString(_commit->getAuthor().getName()), QString::fromStdString(_commit->getAuthor().getEmail())));
 }
 
 GitTreeNode::GitTreeNode(git::Commit *commit, const QPoint position, const QColor color, bool head,
