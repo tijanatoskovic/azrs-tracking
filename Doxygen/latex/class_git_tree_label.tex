@@ -1,0 +1,49 @@
+\hypertarget{class_git_tree_label}{}\doxysection{Git\+Tree\+Label Class Reference}
+\label{class_git_tree_label}\index{GitTreeLabel@{GitTreeLabel}}
+
+
+Inheritance diagram for Git\+Tree\+Label\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=169pt]{class_git_tree_label__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Git\+Tree\+Label\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=169pt]{class_git_tree_label__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\Hypertarget{class_git_tree_label_a1cf842fdccb876486fa548ee432009b7}\label{class_git_tree_label_a1cf842fdccb876486fa548ee432009b7}} 
+{\bfseries Git\+Tree\+Label} (\mbox{\hyperlink{classgit_1_1_commit}{git\+::\+Commit}} $\ast$commit, int x, int y, QColor color, QGraphics\+Item $\ast$parent=nullptr)
+\item 
+\mbox{\Hypertarget{class_git_tree_label_a79c679d9589d5e651ff7c20d040567af}\label{class_git_tree_label_a79c679d9589d5e651ff7c20d040567af}} 
+{\bfseries Git\+Tree\+Label} (\mbox{\hyperlink{classgit_1_1_commit}{git\+::\+Commit}} $\ast$commit, QPoint position, QColor color, QGraphics\+Item $\ast$parent=nullptr)
+\item 
+\mbox{\Hypertarget{class_git_tree_label_af6ebaa85be8db8ee5f3a13b0892dddf4}\label{class_git_tree_label_af6ebaa85be8db8ee5f3a13b0892dddf4}} 
+QRectF {\bfseries bounding\+Rect} () const override
+\item 
+\mbox{\Hypertarget{class_git_tree_label_a542d2aced43674359f8f91743dd53821}\label{class_git_tree_label_a542d2aced43674359f8f91743dd53821}} 
+void {\bfseries paint} (QPainter $\ast$painter, const QStyle\+Option\+Graphics\+Item $\ast$option, QWidget $\ast$widget) override
+\item 
+\mbox{\Hypertarget{class_git_tree_label_ae16f70eb9948ed774107881d35309ba7}\label{class_git_tree_label_ae16f70eb9948ed774107881d35309ba7}} 
+const std\+::vector$<$ std\+::unique\+\_\+ptr$<$ \mbox{\hyperlink{class_git_tree_branch}{Git\+Tree\+Branch}} $>$ $>$ \& {\bfseries get\+Branches} () const
+\item 
+\mbox{\Hypertarget{class_git_tree_label_a59e7e7c0318ed69a87d763ff1a3e8591}\label{class_git_tree_label_a59e7e7c0318ed69a87d763ff1a3e8591}} 
+void {\bfseries add\+Branch} (\mbox{\hyperlink{classgit_1_1_branch}{git\+::\+Branch}} $\ast$branch, bool active=false)
+\end{DoxyCompactItemize}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+ui/\+Git\+Tree\+Scene/Git\+Tree\+Label.\+hpp\item 
+ui/\+Git\+Tree\+Scene/Git\+Tree\+Label.\+cpp\end{DoxyCompactItemize}

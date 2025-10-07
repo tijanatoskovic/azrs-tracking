@@ -1,0 +1,76 @@
+\hypertarget{classgit_1_1_file}{}\doxysection{git\+::File Class Reference}
+\label{classgit_1_1_file}\index{git::File@{git::File}}
+
+
+Inheritance diagram for git\+::File\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=160pt]{classgit_1_1_file__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for git\+::File\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=168pt]{classgit_1_1_file__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\Hypertarget{classgit_1_1_file_a3b73105fa1431fe66db081b556f4338d}\label{classgit_1_1_file_a3b73105fa1431fe66db081b556f4338d}} 
+enum class {\bfseries Status} \{ \newline
+{\bfseries CURRENT}
+, {\bfseries IGNORED}
+, {\bfseries ADDED}
+, {\bfseries MODIFIED}
+, \newline
+{\bfseries DELETED}
+ \}
+\item 
+\mbox{\Hypertarget{classgit_1_1_file_acf3525d4460efe74b15ec310dcf73842}\label{classgit_1_1_file_acf3525d4460efe74b15ec310dcf73842}} 
+enum class {\bfseries Type} \{ {\bfseries DIRECTORY}
+, {\bfseries FILE}
+ \}
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\Hypertarget{classgit_1_1_file_a5cb1d997e56c2443718a5f46d5f5fd9f}\label{classgit_1_1_file_a5cb1d997e56c2443718a5f46d5f5fd9f}} 
+{\bfseries File} (const std\+::string \&path, \mbox{\hyperlink{classgit_1_1_repository}{Repository}} $\ast$repo)
+\item 
+\mbox{\Hypertarget{classgit_1_1_file_a095c19ffa1c468fc8d1b2eecad0d0a1d}\label{classgit_1_1_file_a095c19ffa1c468fc8d1b2eecad0d0a1d}} 
+std\+::string {\bfseries get\+Path} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_file_a2009c067033cf4d60f590e625cfe582d}\label{classgit_1_1_file_a2009c067033cf4d60f590e625cfe582d}} 
+std\+::string {\bfseries get\+Name} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_file_a568a6ab77fe4f8ad8f61fc33ce06c285}\label{classgit_1_1_file_a568a6ab77fe4f8ad8f61fc33ce06c285}} 
+std\+::string {\bfseries get\+Parent} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_file_a27a232809f6737b714521f3f4376c19a}\label{classgit_1_1_file_a27a232809f6737b714521f3f4376c19a}} 
+bool {\bfseries operator$<$} (const \mbox{\hyperlink{classgit_1_1_file}{File}} \&other) const
+\item 
+\mbox{\Hypertarget{classgit_1_1_file_af23dd21c69b5d956c08839cb144923cc}\label{classgit_1_1_file_af23dd21c69b5d956c08839cb144923cc}} 
+virtual Status {\bfseries get\+Status} () const
+\end{DoxyCompactItemize}
+\doxysubsection*{Protected Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\Hypertarget{classgit_1_1_file_a41a09344c7c2c6adaaa8089c22912fbf}\label{classgit_1_1_file_a41a09344c7c2c6adaaa8089c22912fbf}} 
+std\+::filesystem\+::path {\bfseries \+\_\+path}
+\item 
+\mbox{\Hypertarget{classgit_1_1_file_afba19b1d716ee60a6634e5e111102d54}\label{classgit_1_1_file_afba19b1d716ee60a6634e5e111102d54}} 
+\mbox{\hyperlink{classgit_1_1_repository}{Repository}} $\ast$ {\bfseries \+\_\+repo}
+\end{DoxyCompactItemize}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+git/\+File/File.\+hpp\item 
+git/\+File/File.\+cpp\end{DoxyCompactItemize}

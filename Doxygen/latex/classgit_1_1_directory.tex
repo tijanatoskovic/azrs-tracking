@@ -1,0 +1,50 @@
+\hypertarget{classgit_1_1_directory}{}\doxysection{git\+::Directory Class Reference}
+\label{classgit_1_1_directory}\index{git::Directory@{git::Directory}}
+
+
+Inheritance diagram for git\+::Directory\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=160pt]{classgit_1_1_directory__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for git\+::Directory\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=168pt]{classgit_1_1_directory__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\Hypertarget{classgit_1_1_directory_a6039f6b5f6d747933072c035c77a6310}\label{classgit_1_1_directory_a6039f6b5f6d747933072c035c77a6310}} 
+using {\bfseries Callback} = std\+::function$<$ void(Type type, const std\+::string \&)$>$
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\Hypertarget{classgit_1_1_directory_a9089cda9f5470012410874fbf6ef26bf}\label{classgit_1_1_directory_a9089cda9f5470012410874fbf6ef26bf}} 
+{\bfseries Directory} (const std\+::string \&dir\+Path, \mbox{\hyperlink{classgit_1_1_repository}{Repository}} $\ast$repo)
+\item 
+\mbox{\Hypertarget{classgit_1_1_directory_a282b8c0384530811c0723f9617a614d2}\label{classgit_1_1_directory_a282b8c0384530811c0723f9617a614d2}} 
+const std\+::vector$<$ std\+::unique\+\_\+ptr$<$ \mbox{\hyperlink{classgit_1_1_file}{File}} $>$ $>$ \& {\bfseries get\+Files} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_directory_a885109e7d7be8cb1d1ea1c356d31b386}\label{classgit_1_1_directory_a885109e7d7be8cb1d1ea1c356d31b386}} 
+Status {\bfseries get\+Status} () const override
+\item 
+\mbox{\Hypertarget{classgit_1_1_directory_a337773b6babdc6b6d3735b257c6b1090}\label{classgit_1_1_directory_a337773b6babdc6b6d3735b257c6b1090}} 
+void {\bfseries recurse} (const Callback \&callback) const
+\end{DoxyCompactItemize}
+\doxysubsection*{Additional Inherited Members}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+git/\+Directory/Directory.\+hpp\item 
+git/\+Directory/Directory.\+cpp\end{DoxyCompactItemize}

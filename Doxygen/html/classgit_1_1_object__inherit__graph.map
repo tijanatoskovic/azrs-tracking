@@ -1,0 +1,8 @@
+<map id="git::Object" name="git::Object">
+<area shape="rect" id="node1" title=" " alt="" coords="185,5,275,32"/>
+<area shape="rect" id="node2" href="$classgit_1_1_branch.html" title=" " alt="" coords="5,80,97,107"/>
+<area shape="rect" id="node3" href="$classgit_1_1_commit.html" title=" " alt="" coords="122,80,221,107"/>
+<area shape="rect" id="node4" href="$classgit_1_1_config.html" title=" " alt="" coords="245,80,333,107"/>
+<area shape="rect" id="node6" href="$classgit_1_1_repository.html" title=" " alt="" coords="357,80,474,107"/>
+<area shape="rect" id="node5" href="$classgit_1_1_repository_config.html" title=" " alt="" coords="209,155,368,181"/>
+</map>

@@ -1,0 +1,953 @@
+\hypertarget{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md1}{}\doxysection{Sadržaj}\label{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md1}
+\mbox{[}\mbox{[}{\itshape TOC}\mbox{]}\mbox{]}\hypertarget{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md2}{}\doxysection{UML dijagram klasa}\label{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md2}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{classDiagram}
+\DoxyCodeLine{    MainWindow -\/-\/o "{}1"{} GitViewWindow}
+\DoxyCodeLine{    MainWindow -\/-\/ SettingsDialog}
+\DoxyCodeLine{    GitViewWindow -\/-\/* "{}1"{} GitTreeScene}
+\DoxyCodeLine{    GitViewWindow -\/-\/* "{}1"{} Repository}
+\DoxyCodeLine{    GitTreeScene -\/-\/ `GitTreeScene::Node`}
+\DoxyCodeLine{    GitTreeScene -\/-\/* "{}0..n"{} GitTreeNode}
+\DoxyCodeLine{    GitTreeScene -\/-\/* "{}0..n"{} GitTreeLine}
+\DoxyCodeLine{    GitTreeScene -\/-\/* "{}0..n"{} GitTreeLabel}
+\DoxyCodeLine{    GitTreeLabel -\/-\/* "{}0..n"{} GitTreeBranch }
+\DoxyCodeLine{}
+\DoxyCodeLine{    Object -\/-\/|> Repository}
+\DoxyCodeLine{    Object -\/-\/|> Branch}
+\DoxyCodeLine{    Object -\/-\/|> Commit}
+\DoxyCodeLine{    Object -\/-\/|> Config}
+\DoxyCodeLine{    Config -\/-\/|> RepositoryConfig}
+\DoxyCodeLine{    File -\/-\/|> Directory}
+\DoxyCodeLine{}
+\DoxyCodeLine{    Repository -\/-\/* "{}1"{} Directory}
+\DoxyCodeLine{    Repository -\/-\/o "{}0..n"{} Commit}
+\DoxyCodeLine{    RepositoryConfig -\/-\/* "{}0..n"{} `RepositoryConfig::Remote`}
+\DoxyCodeLine{    Branch -\/-\/o "{}1"{} Commit}
+\DoxyCodeLine{    Directory -\/-\/> "{}0..n"{} File}
+\DoxyCodeLine{    Commit -\/-\/> "{}1"{} Author}
+\DoxyCodeLine{    File -\/-\/> "{}1"{} `File::Status`}
+\DoxyCodeLine{    File -\/-\/> "{}1"{} `File::Type`}
+\DoxyCodeLine{}
+\DoxyCodeLine{    namespace ui \{}
+\DoxyCodeLine{        class MainWindow \{}
+\DoxyCodeLine{            -\/ \_ui: Ui::MainWindow}
+\DoxyCodeLine{            -\/ \_gitViewWIndow: ui::GitViewWindow}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ open() void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ clone() void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ newRepository() void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ config() void}
+\DoxyCodeLine{}
+\DoxyCodeLine{            + openNewWindow(path: std::string) void}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class GitViewWindow \{}
+\DoxyCodeLine{            -\/ \_ui: Ui::GitViewWindow}
+\DoxyCodeLine{            -\/ \_repo: git::Repository}
+\DoxyCodeLine{            -\/ \_model: QStandardItemModel}
+\DoxyCodeLine{            -\/ \_gitTreeScene: GitTreeScene}
+\DoxyCodeLine{            -\/ \_mainWindow: MainWindow}
+\DoxyCodeLine{            -\/ \_watcherThread: std::thread}
+\DoxyCodeLine{            -\/ \_deletedFiles: std::vector\string~std::string\string~}
+\DoxyCodeLine{            -\/ populateTree(parent: QStandardItem) void}
+\DoxyCodeLine{}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ backToMainWindow() void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ createCommit() void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ createNewBranch() void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ showContextMenu(point: QPoint) void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ addFile(file: git::File) void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ handleComboBox(idx: int) void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ redraw() void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ updateFileTree() void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ pull() void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ push() void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ repoSettings() void}
+\DoxyCodeLine{}
+\DoxyCodeLine{            + \string~\string~signal\string~\string~ gitRedraw() void}
+\DoxyCodeLine{            + \string~\string~signal\string~\string~ filesRedraw() void}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class GitTreeScene \{}
+\DoxyCodeLine{            -\/ \_repo: git::Repository}
+\DoxyCodeLine{            -\/ \_nodeCount: int}
+\DoxyCodeLine{            -\/ \_nodes: std::vector\string~GitTreeNode\string~}
+\DoxyCodeLine{            -\/ \_lines: std::vector\string~GitTreeLine\string~}
+\DoxyCodeLine{            -\/ \_labels: std::vector\string~GitTreeLabel\string~}
+\DoxyCodeLine{            -\/ calculatePositions() std::vector\string~ui::GitTreeScene::Node\string~}
+\DoxyCodeLine{            -\/ toSceneCoords(coords: QPoint) QPoint}
+\DoxyCodeLine{            -\/ reset() void}
+\DoxyCodeLine{}
+\DoxyCodeLine{            + draw() void}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class `GitTreeScene::Node` \{}
+\DoxyCodeLine{            + commit: git::Commit}
+\DoxyCodeLine{            + position: QPoint}
+\DoxyCodeLine{            + parents: std::vector\string~int\string~}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class GitTreeNode \{}
+\DoxyCodeLine{            -\/ \_commit: git::Commit}
+\DoxyCodeLine{            -\/ \_x: float}
+\DoxyCodeLine{            -\/ \_y: float}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ checkout() void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ revert() void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ amend() void}
+\DoxyCodeLine{}
+\DoxyCodeLine{            + getCommit() git::Commit}
+\DoxyCodeLine{            + contextMenuEvent(event: QGraphicsSceneContextMenuEvent) void}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class GitTreeLine \{}
+\DoxyCodeLine{            -\/ \_p1: QPoint}
+\DoxyCodeLine{            -\/ \_p2: QPoint}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class GitTreeLabel \{}
+\DoxyCodeLine{            -\/ \_commit: git::Commit}
+\DoxyCodeLine{            -\/ \_color: QColor}
+\DoxyCodeLine{            -\/ \_position: QPoint}
+\DoxyCodeLine{            -\/ \_maxX: int}
+\DoxyCodeLine{            -\/ \_colorIndicator: QGraphicsRectItem}
+\DoxyCodeLine{            -\/ \_branches: std::vector\string~ui::GitTreeBranch\string~}
+\DoxyCodeLine{            -\/ \_commitMessage: QGraphicsTextItem}
+\DoxyCodeLine{}
+\DoxyCodeLine{            + getBranches() std::vector\string~ui::GitTreeBranch\string~}
+\DoxyCodeLine{            + addBranch(branch: git::Branch, active: bool) void}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class GitTreeBranch \{}
+\DoxyCodeLine{            -\/ \_active: bool}
+\DoxyCodeLine{            -\/ \_text: QString}
+\DoxyCodeLine{            -\/ \_textLabel: QGraphicsTextItem}
+\DoxyCodeLine{            -\/ \_branch: git::Branch}
+\DoxyCodeLine{            -\/ \_position: QPoint}
+\DoxyCodeLine{            -\/ droppedBranch(other: ui::GitTreeBranch) void}
+\DoxyCodeLine{            -\/ pixmap() QPixmap}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ checkout() void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ merge(other: ui::GitTreeBranch) void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ rebase(other: ui::GitTreeBranch) void}
+\DoxyCodeLine{}
+\DoxyCodeLine{            \# dropEvent(event: QGraphicsSceneDragDropEvent) void}
+\DoxyCodeLine{            \# dragEnterEvent(event: QGraphicsSceneDragDropEvent) void}
+\DoxyCodeLine{            \# dragLeaveEvent(event: QGraphicsSceneDragDropEvent) void}
+\DoxyCodeLine{            \# mousePressEvent(event: QGraphicsSceneMouseEvent) void}
+\DoxyCodeLine{            \# contextMenuEvent(event: QGraphicsSceneContextMenuEvent) void}
+\DoxyCodeLine{}
+\DoxyCodeLine{            + getBranch() git::Branch}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{        }
+\DoxyCodeLine{        class SettingsDialog \{}
+\DoxyCodeLine{            -\/ \_ui: Ui::SettingsDialog}
+\DoxyCodeLine{            -\/ \_repo: git::Repository}
+\DoxyCodeLine{            -\/ setupLocalTab() void}
+\DoxyCodeLine{            -\/ setupGlobalTab() void}
+\DoxyCodeLine{            -\/ setupTable(config: git::RepositoryConfig) void}
+\DoxyCodeLine{            -\/ formatRow(row: int, firstCol: std::string, secondCol: std::string) void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ applySettings() void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ addRemote() void}
+\DoxyCodeLine{            -\/ \string~\string~slot\string~\string~ deleteRemote() void}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{    \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{    namespace git \{}
+\DoxyCodeLine{        class Object \{}
+\DoxyCodeLine{            -\/ \_repo: *git\_repository}
+\DoxyCodeLine{            -\/ \_branch: *git\_branch}
+\DoxyCodeLine{            -\/ \_commit: *git\_commit}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class Repository \{}
+\DoxyCodeLine{            -\/ \_dir: git::Directory}
+\DoxyCodeLine{            -\/ \_gitDir: git::Directory}
+\DoxyCodeLine{            -\/ \_branches: std::vector\string~git::Branch\string~}
+\DoxyCodeLine{            -\/ \_initialCommit: git::Commit}
+\DoxyCodeLine{            -\/ \_allCommits: std::unordered\_map\string~std::string, git::Commit\string~}
+\DoxyCodeLine{            -\/ \_statuses: std::map\string~std::string, File::Status\string~}
+\DoxyCodeLine{            -\/ \_fileCallbacks: std::vector\string~FileCallback\string~}
+\DoxyCodeLine{            -\/ \_gitCallbacks: std::vector\string~GitCallback\string~}
+\DoxyCodeLine{            -\/ \_deletedFiles: std::vector\string~std::string\string~}
+\DoxyCodeLine{            -\/ \_config: RepositoryConfig}
+\DoxyCodeLine{            -\/ \_uvEvents: std::vector\string~uv\_fs\_event\_t\string~}
+\DoxyCodeLine{            -\/ \_uvLoop: uv\_loop\_t}
+\DoxyCodeLine{            -\/ fileHandle(filename: std::string) void}
+\DoxyCodeLine{            -\/ gitHandle() void}
+\DoxyCodeLine{}
+\DoxyCodeLine{            + getDirectory() git::Directory}
+\DoxyCodeLine{            + getFileStatuses() std::map\string~std::string, File::Status\string~}
+\DoxyCodeLine{            + getDeletedFiles() std::vector\string~std::string\string~}
+\DoxyCodeLine{            + getBranches() std::vector\string~git::Branch\string~}
+\DoxyCodeLine{            + getInitialCommit() git::Commit}
+\DoxyCodeLine{            + getCommits() std::map\string~std::string, git::Commit\string~}
+\DoxyCodeLine{            + getAuthor() git::Author}
+\DoxyCodeLine{            + getConfig() git::Config}
+\DoxyCodeLine{            + findCommitByOid(oid: std::string) Commit}
+\DoxyCodeLine{            + findCurrentHead() git::Commit}
+\DoxyCodeLine{            + findCurrentBranch() git::Branch}
+\DoxyCodeLine{            + addBranch(branchName: std::string) git::Branch}
+\DoxyCodeLine{            + add(file: git ::File) void}
+\DoxyCodeLine{            + commit(message: std::string, author: git::Author) void}
+\DoxyCodeLine{            + push() void}
+\DoxyCodeLine{            + pull() void}
+\DoxyCodeLine{            + stashPush() void}
+\DoxyCodeLine{            + stashPop() void}
+\DoxyCodeLine{            + updateFiles() void}
+\DoxyCodeLine{            + updateCommits() void}
+\DoxyCodeLine{            + updateFileStatus() void}
+\DoxyCodeLine{            + addFileCallback(callback: git::Repository::FileCallback) void}
+\DoxyCodeLine{            + addGitCallback(callback: git::Repository::GitCallback) void}
+\DoxyCodeLine{            + loop() void}
+\DoxyCodeLine{            + stop() void}
+\DoxyCodeLine{            + cloneRepository(url: std::string, path: std::string) std::string\$}
+\DoxyCodeLine{            + newRepository(path: std::string) std::string\$}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class Branch \{}
+\DoxyCodeLine{            -\/ \_repo: git::Repository}
+\DoxyCodeLine{            -\/ \_lastCommit: git::Commit}
+\DoxyCodeLine{            -\/ create() git::Branch}
+\DoxyCodeLine{            \%\% TODO}
+\DoxyCodeLine{            + getName() std::string}
+\DoxyCodeLine{            + getRepository() git::Repository}
+\DoxyCodeLine{            + getLastCommit() git::Commit}
+\DoxyCodeLine{            + merge() void}
+\DoxyCodeLine{            + rebase() void}
+\DoxyCodeLine{            + checkout() void}
+\DoxyCodeLine{            + getAllBranches() std::vector\string~git::Branch\string~\$}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class Commit \{}
+\DoxyCodeLine{            -\/ \_parents: git::Commit::set}
+\DoxyCodeLine{            -\/ \_children: git::Commit::set}
+\DoxyCodeLine{            -\/ create(commit: git\_commit, repo: git::Repository) git::Commit\$}
+\DoxyCodeLine{            -\/ getHash(commit: git\_commit) std::string\$}
+\DoxyCodeLine{            \%\% TODO: isMerged}
+\DoxyCodeLine{            + getHash() std::string}
+\DoxyCodeLine{            + getChildren() std::vector\string~git::Commit\string~}
+\DoxyCodeLine{            + getParents() std::vector\string~git::Commit\string~}
+\DoxyCodeLine{            + getTimestamp() std::chrono::system\_clock::time\_point}
+\DoxyCodeLine{            + getAuthor() git::Author}
+\DoxyCodeLine{            + getMessage() std::string}
+\DoxyCodeLine{            + amend(author: git::Author, msg: std::string) void}
+\DoxyCodeLine{            + checkout() void}
+\DoxyCodeLine{            + revert(author: git::Author, msg: std::string) void}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class Config \{}
+\DoxyCodeLine{            -\/ \_config: git\_config}
+\DoxyCodeLine{            -\/ getGlobalConfig() git\_config\$}
+\DoxyCodeLine{}
+\DoxyCodeLine{            + get(conf: std::string) T}
+\DoxyCodeLine{            + set(conf: std::string, value: int) void}
+\DoxyCodeLine{            + set(conf: std::string, value: std::string) void}
+\DoxyCodeLine{            + global() Config\$}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class RepositoryConfig \{}
+\DoxyCodeLine{            -\/ \_repo: git::Repository}
+\DoxyCodeLine{            -\/ \_remotes: std::vector\string~git::RepositoryConfig::Remote\string~}
+\DoxyCodeLine{            -\/ getRepoConfig(repo: git::Repository) git\_config\$}
+\DoxyCodeLine{}
+\DoxyCodeLine{            + getRemotes() std::vector\string~git::RepositoryConfig::Remote\string~}
+\DoxyCodeLine{            + addRemote(name: std::string, url: std::string) void}
+\DoxyCodeLine{            + deleteRenite(remote: git::RepositoryConfig::Remote)  void}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class `RepositoryConfig::Remote` \{}
+\DoxyCodeLine{            \_ \_remote: git\_remote}
+\DoxyCodeLine{            \_ \_repo: git::Repository}
+\DoxyCodeLine{}
+\DoxyCodeLine{            + getName() std::string}
+\DoxyCodeLine{            + getUrl() std::string}
+\DoxyCodeLine{            + setUrl(const std::string \&url) void}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class Author \{}
+\DoxyCodeLine{            -\/ \_name: std::string}
+\DoxyCodeLine{            -\/ \_email: std::string}
+\DoxyCodeLine{            + getName() std::string}
+\DoxyCodeLine{            + getEmail() std::string}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class File \{}
+\DoxyCodeLine{            -\/ \string~\string~virtual\string~\string~ priority() int}
+\DoxyCodeLine{            \# \_path: std::filesystem::path}
+\DoxyCodeLine{            \# \_repo: git::Ripository}
+\DoxyCodeLine{            + getPath() std::string}
+\DoxyCodeLine{            + getName() std::string}
+\DoxyCodeLine{            + getParent() std::string}
+\DoxyCodeLine{            + getStatus() git::File::Status}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class Directory \{}
+\DoxyCodeLine{            -\/ \_files: std::vector\string~git::File\string~}
+\DoxyCodeLine{            + getFiles() std::vector\string~git::File\string~}
+\DoxyCodeLine{            + getStatus() git::File::Status}
+\DoxyCodeLine{            + recurse(callback: git::Directory::callback) void}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class `File::Status` \{}
+\DoxyCodeLine{            <<enumeration>>}
+\DoxyCodeLine{            CURRENT}
+\DoxyCodeLine{            MODIFIED}
+\DoxyCodeLine{            ADDED}
+\DoxyCodeLine{            IGNORED}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{        class `File::Type` \{}
+\DoxyCodeLine{            <<enumeration>>}
+\DoxyCodeLine{            DIRECTORY}
+\DoxyCodeLine{            FILE}
+\DoxyCodeLine{        \}}
+\DoxyCodeLine{    \}}
+
+\end{DoxyCode}
+\hypertarget{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md3}{}\doxysection{Slučajevi upotrebe}\label{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md3}
+\hypertarget{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md4}{}\doxysubsection{Otvaranje repozitorijuma}\label{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md4}
+
+\begin{DoxyItemize}
+\item {\bfseries{Kratak opis\+:}} Korisnik bira način otvaranja repozitorijuma iz glavnog prozora aplikacije.
+\item {\bfseries{Akteri\+:}} Korisnik
+\item {\bfseries{Preduslovi\+:}} Aplikacija je pokrenuta i prikazuje glavni prozor.
+\item {\bfseries{Postuslovi\+:}} Otvoren je repozitorijum.
+\item {\bfseries{Osnovni tok\+:}}
+\begin{DoxyEnumerate}
+\item Korisnik bira dugme iz glavnog prozora.
+\begin{DoxyItemize}
+\item 1.\+1. Ako je Korisnik odabrao dugme \char`\"{}\+Open\char`\"{}\+:
+\begin{DoxyItemize}
+\item 1.\+1.\+2. Prelazi se na slučaj upotrebe \char`\"{}\+Otvaranje postojećeg repozitorijuma\char`\"{}.
+\end{DoxyItemize}
+\item 1.\+2. Ako je Korisnik odabrao dugme \char`\"{}\+Clone\char`\"{}\+:
+\begin{DoxyItemize}
+\item 1.\+2.\+1. Prelazi se na slučaj upotrebe \char`\"{}\+Kloniranje repozitorijuma\char`\"{}.
+\end{DoxyItemize}
+\item 1.\+3. Ako je Korisnik odabrao dugme \char`\"{}\+New\char`\"{}\+:
+\begin{DoxyItemize}
+\item 1.\+3.\+1. Prelazi se na slučaj upotrebe \char`\"{}\+Kreiranje repozitorijuma\char`\"{}.
+\end{DoxyItemize}
+\end{DoxyItemize}
+\end{DoxyEnumerate}
+\item {\bfseries{Alternativni tokovi\+:}} /
+\item {\bfseries{Podtokovi\+:}} /
+\item {\bfseries{Specijalni zahtevi\+:}} /
+\item {\bfseries{Dodatne informacije\+:}} /
+\end{DoxyItemize}
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{sequenceDiagram}
+\DoxyCodeLine{    actor Korisnik}
+\DoxyCodeLine{    participant MainWindow}
+\DoxyCodeLine{    participant QFileDialog}
+\DoxyCodeLine{    participant CloneDialog}
+\DoxyCodeLine{}
+\DoxyCodeLine{    activate Korisnik}
+\DoxyCodeLine{    Korisnik -\/>> MainWindow: 1. Izbor dugmeta}
+\DoxyCodeLine{    activate MainWindow}
+\DoxyCodeLine{}
+\DoxyCodeLine{    opt Dugme "{}Open"{}}
+\DoxyCodeLine{        MainWindow -\/>> QFileDialog: 2. Otvara se fajl dijalog}
+\DoxyCodeLine{        activate QFileDialog}
+\DoxyCodeLine{        QFileDialog -\/-\/>> MainWindow: 3. Povratak na MainWindow}
+\DoxyCodeLine{        deactivate QFileDialog}
+\DoxyCodeLine{    end}
+\DoxyCodeLine{}
+\DoxyCodeLine{    opt Dugme "{}Clone"{}}
+\DoxyCodeLine{        MainWindow -\/>> CloneDialog: 4. Otvara se clone dijalog}
+\DoxyCodeLine{        activate CloneDialog}
+\DoxyCodeLine{        CloneDialog -\/-\/>> MainWindow: 5. Povratak na MainWindow}
+\DoxyCodeLine{        deactivate CloneDialog}
+\DoxyCodeLine{    end}
+\DoxyCodeLine{}
+\DoxyCodeLine{    opt Dugme "{}New"{}}
+\DoxyCodeLine{        MainWindow -\/>> QFileDialog: 6. Otvara se fajl dijalog}
+\DoxyCodeLine{        activate QFileDialog}
+\DoxyCodeLine{        QFileDialog -\/-\/>> MainWindow: 7. Povratak na MainWindow}
+\DoxyCodeLine{        deactivate QFileDialog}
+\DoxyCodeLine{    end}
+\DoxyCodeLine{}
+\DoxyCodeLine{    MainWindow -\/-\/>> Korisnik: 8. Povratak}
+\DoxyCodeLine{    deactivate MainWindow}
+\DoxyCodeLine{    deactivate Korisnik}
+
+\end{DoxyCode}
+\hypertarget{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md5}{}\doxysubsection{Otvaranje postojećeg repozitorijuma}\label{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md5}
+
+\begin{DoxyItemize}
+\item {\bfseries{Kratak opis\+:}} Korisnik bira dugme \char`\"{}\+Open\char`\"{} iz glavnog prozora što mu omugućava da otvori Git repozitorijum.
+\item {\bfseries{Akteri\+:}} Korisnik
+\item {\bfseries{Preduslovi\+:}} Prikazan je glavni prozor i Git repozitorijum već postoji.
+\item {\bfseries{Postuslovi\+:}} Repozitorijum je uspešno otvoren.
+\item {\bfseries{Osnovni tok\+:}}
+\begin{DoxyEnumerate}
+\item Korisnik bira dugme \char`\"{}\+Open\char`\"{} dostupno u glavnom prozoru.
+\item Otvara se fajl dijalog.
+\item Korisnik bira vec postojeći Git repozitorijum.
+\item Otvara se prozor za prikaz Git stabla.
+\end{DoxyEnumerate}
+\item {\bfseries{Alternativni tokovi\+:}}
+\begin{DoxyItemize}
+\item {\bfseries{A1\+:}} Korisnik zatvara fajl dijalog, što ga vraća na glavni prozor.
+\item {\bfseries{A2\+:}} Pokušaj otvaranja direktorijuma koji nije pod kontrolom verzije rezultuje pojavom poruke o neuspelom otvaranju.
+\end{DoxyItemize}
+\item {\bfseries{Podtokovi\+:}} /
+\item {\bfseries{Specijalni zahtevi\+:}} /
+\item {\bfseries{Dodatne informacije\+:}} /
+\end{DoxyItemize}
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{sequenceDiagram}
+\DoxyCodeLine{   actor Korisnik}
+\DoxyCodeLine{   activate Korisnik}
+\DoxyCodeLine{   activate MainWindow}
+\DoxyCodeLine{   Korisnik -\/>> MainWindow: 1. Klik na dugme "{}Open"{}}
+\DoxyCodeLine{   activate QFileDialog}
+\DoxyCodeLine{   MainWindow -\/>> QFileDialog: 2. Otvara se fajl dijalog}
+\DoxyCodeLine{   alt Korisnika bira iz fajl dijaloga}
+\DoxyCodeLine{       alt Korisnik bira vec postojeći Git repozitorijum}
+\DoxyCodeLine{           activate GitViewWindow}
+\DoxyCodeLine{           QFileDialog -\/>> GitViewWindow: 3. Otvara se prozor za prikaz Git stabla}
+\DoxyCodeLine{       else A2. Pokusaj otvaranja dir. koji nije pod kontrolom verzija}
+\DoxyCodeLine{           QFileDialog -\/-\/>> Korisnik: 4. Poruka o grešci}
+\DoxyCodeLine{       end}
+\DoxyCodeLine{       deactivate GitViewWindow}
+\DoxyCodeLine{   else A1. Korisnik zatvara fajl dijalog}
+\DoxyCodeLine{       QFileDialog -\/-\/>> MainWindow: 5. Povratak na MainWindow}
+\DoxyCodeLine{       deactivate QFileDialog}
+\DoxyCodeLine{   end}
+\DoxyCodeLine{}
+\DoxyCodeLine{   MainWindow -\/-\/>> Korisnik: 6. Povratak}
+\DoxyCodeLine{   deactivate MainWindow}
+\DoxyCodeLine{   deactivate Korisnik}
+
+\end{DoxyCode}
+\hypertarget{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md6}{}\doxysubsection{Kloniranje repozitorijuma}\label{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md6}
+
+\begin{DoxyItemize}
+\item {\bfseries{Kratak opis\+:}} Korisnik prosleđuje URL i putanju i aplikacija sa datog URL-\/a klonira repozitorijum na datu putanju.
+\item {\bfseries{Akteri\+:}} Korisnik
+\item {\bfseries{Preduslov\+:}} Korisnik je izabrao dugme \char`\"{}\+Clone\char`\"{}.
+\item {\bfseries{Postuslov\+:}} Repozitorijum je kloniran sa prosleđenog URL-\/a na odgovarajuću putanju.
+\item {\bfseries{Osnovni tok\+:}}
+\begin{DoxyItemize}
+\item 1. Aplikacija prikazuje dijalog za unos URL-\/a sa kog se klonira repozitorijum i putanje na koju će se repozitorijum klonirati.
+\item 2. Korisnik unosi URL u polje za unos.
+\item 3. Korisnik bira između dugmadi \char`\"{}\+Open\char`\"{}, \char`\"{}\+Cancel\char`\"{} i \char`\"{}\+OK\char`\"{}.
+\begin{DoxyItemize}
+\item 3.\+1. Ukoliko korisnik izabere dugme \char`\"{}\+Open\char`\"{}, otvara se fajl dijalog za izbor putanje.
+\begin{DoxyItemize}
+\item 3.\+1.\+1. Korisnik bira putanju na koju želi da smesti klonirani repozitorijum.
+\item 3.\+1.\+2. Izabrana putanja se ispisuje unutar polja za unos.
+\item 3.\+1.\+3. Prelazi se na korak 3.
+\end{DoxyItemize}
+\item 3.\+2. Ukoliko korisnik izabere dugme \char`\"{}\+Cancel\char`\"{}\+:
+\begin{DoxyItemize}
+\item 3.\+2.\+1. Zatvara se dijalog za unos URL-\/a i putanje i aplikacija prikazuje glavni meni.
+\item 3.\+2.\+2. Prelazi se na slučaj upotrebe \char`\"{}\+Otvaranje repozitorijuma\char`\"{}.
+\end{DoxyItemize}
+\item 3.\+3. Ukoliko korisnik izabere dugme \char`\"{}\+OK\char`\"{}\+:
+\begin{DoxyItemize}
+\item 3.\+3.\+1. Ukoliko su uneti neispravan URL ili putanja, obaveštava se korisnik.
+\begin{DoxyItemize}
+\item 3.\+3.\+1.\+1. Aplikacija upozorava korisnika da ne može da klonira repozitorijum na datu putanju.
+\item 3.\+3.\+1.\+2. Ukoliko korisnik izabere dugme \char`\"{}\+OK\char`\"{}\+:
+\begin{DoxyItemize}
+\item 3.\+3.\+1.\+2.\+1. Zatvara se prozor sa upozorenjem i aplikacija prikazuje glavni meni.
+\item 3.\+3.\+1.\+2.\+2. Prelazi se na slučaj upotrebe \char`\"{}\+Otvaranje repozitorijuma\char`\"{}.
+\end{DoxyItemize}
+\end{DoxyItemize}
+\item 3.\+3.\+2. Prelazi se na korak 4.
+\end{DoxyItemize}
+\end{DoxyItemize}
+\item 4. Prelazi se na slučaj upotrebe \char`\"{}\+Prikazivanje repozitorijuma\char`\"{}.
+\end{DoxyItemize}
+\item {\bfseries{Alternativni tokovi\+:}} /
+\item {\bfseries{Podtokovi\+:}} /
+\item {\bfseries{Specijalni zahtevi\+:}} Aplikacija je povezana na internet radi dohvatanja repozitorijuma sa udaljenog servera.
+\item {\bfseries{Dodatne informacije\+:}} /
+\end{DoxyItemize}
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{sequenceDiagram}
+\DoxyCodeLine{    actor Korisnik}
+\DoxyCodeLine{    participant MainWindow}
+\DoxyCodeLine{    participant CloneDialog}
+\DoxyCodeLine{    participant QFileDialog}
+\DoxyCodeLine{    participant QMessageBox}
+\DoxyCodeLine{}
+\DoxyCodeLine{    activate Korisnik}
+\DoxyCodeLine{}
+\DoxyCodeLine{    Korisnik -\/>> MainWindow: 1. Klik na dugme "{}Clone"{}}
+\DoxyCodeLine{    activate MainWindow}
+\DoxyCodeLine{}
+\DoxyCodeLine{    MainWindow -\/>> CloneDialog: 2. Otvara se dijalog za unos URL-\/a i putanje}
+\DoxyCodeLine{    activate CloneDialog}
+\DoxyCodeLine{}
+\DoxyCodeLine{    loop Korisnik bira dugme}
+\DoxyCodeLine{        alt Dugme}
+\DoxyCodeLine{}
+\DoxyCodeLine{            opt Dugme "{}Open"{}}
+\DoxyCodeLine{                activate QFileDialog}
+\DoxyCodeLine{                CloneDialog -\/>> QFileDialog: 3. Korisnik bira putanju}
+\DoxyCodeLine{                QFileDialog -\/-\/>> CloneDialog: 4. Ispis izabrane putanje}
+\DoxyCodeLine{            end}
+\DoxyCodeLine{            deactivate QFileDialog}
+\DoxyCodeLine{}
+\DoxyCodeLine{            opt Dugme "{}Cancel"{}}
+\DoxyCodeLine{                CloneDialog -\/-\/>> MainWindow: 5. Povratak na glavni meni}
+\DoxyCodeLine{            end}
+\DoxyCodeLine{}
+\DoxyCodeLine{            opt Dugme "{}OK"{}}
+\DoxyCodeLine{                alt Ispravni URL i putanja}
+\DoxyCodeLine{                    activate GitViewWindow}
+\DoxyCodeLine{                    CloneDialog -\/>> GitViewWindow: 6. Prikaz repozitorijuma}
+\DoxyCodeLine{                    deactivate GitViewWindow}
+\DoxyCodeLine{                else Neispravan URL ili putanja}
+\DoxyCodeLine{                    activate QMessageBox}
+\DoxyCodeLine{                    CloneDialog -\/>> QMessageBox: 7. Obaveštenje o pogrešnoj putanji}
+\DoxyCodeLine{}
+\DoxyCodeLine{                    opt Dugme "{}OK"{} u QMessageBox-\/u}
+\DoxyCodeLine{                        QMessageBox -\/-\/>> CloneDialog: 8. Izlaz iz obaveštenja}
+\DoxyCodeLine{                        deactivate QMessageBox}
+\DoxyCodeLine{                    end}
+\DoxyCodeLine{                end}
+\DoxyCodeLine{            end}
+\DoxyCodeLine{}
+\DoxyCodeLine{            else Korisnik zatvara CloneDialog}
+\DoxyCodeLine{            CloneDialog -\/-\/>> MainWindow: 9. Povratak na glavni meni}
+\DoxyCodeLine{        end}
+\DoxyCodeLine{    end}
+\DoxyCodeLine{}
+\DoxyCodeLine{    MainWindow -\/-\/>> Korisnik: 10. Povratak}
+\DoxyCodeLine{}
+\DoxyCodeLine{    deactivate CloneDialog}
+\DoxyCodeLine{    deactivate MainWindow}
+\DoxyCodeLine{    deactivate Korisnik}
+
+\end{DoxyCode}
+\hypertarget{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md7}{}\doxysubsection{Kreiranje repozitorijuma}\label{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md7}
+
+\begin{DoxyItemize}
+\item {\bfseries{Kratak opis\+:}} Korisnik iz glavnog prozora aplikacije bira lokaciju novog Git repozitorijuma, čime se inicijalizuje novi Git repozitorijum i otvara prozor za iscrtavanje Git stabla.
+\item {\bfseries{Akteri\+:}} Korisnik
+\item {\bfseries{Preduslovi\+:}} Aplikacija je pokrenuta i prikazuje glavni prozor.
+\item {\bfseries{Postuslovi}} Inicijalizovan je novi repozitorijum u fajl sistemu korisnika.
+\item {\bfseries{Osnovni tok\+:}}
+\begin{DoxyEnumerate}
+\item Korisnik bira dugme \char`\"{}\+New Repository\char`\"{} na glavnom prozoru aplikacije.
+\item Glavni prozor prikazuje dijalog za biranje lokalnog direktorijuma koji će postati Git repozitorijum.
+\item Glavni prozor od korisnika, preko dijaloga, dobija putanju izabranog direktorijuma.
+\item Glavni prozor inicijalizuje Git repozitorijum na odabranoj putanji.
+\item Glavni prozor otvara prozor za prikaz Git stabla Git repozitorijuma koji je inicijalizovan.
+\end{DoxyEnumerate}
+\item {\bfseries{Alternativni tokovi\+:}}
+\begin{DoxyItemize}
+\item {\bfseries{A1\+:}} Korisnik zatvara fajl dijalog, što ga vraća na početni prozor i Git repozitorijum se ne inicijalizuje.
+\item {\bfseries{A2\+:}} Neuspešno inicijalizovanje Git repozitorijuma, o čemu se korisnik obaveštava putem message box-\/a.
+\end{DoxyItemize}
+\item {\bfseries{Podtokovi\+:}} /
+\item {\bfseries{Specijalni zahtevi\+:}} /
+\item {\bfseries{Dodatne informacije\+:}} /
+\end{DoxyItemize}
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{sequenceDiagram}
+\DoxyCodeLine{    actor Korisnik}
+\DoxyCodeLine{    activate Korisnik}
+\DoxyCodeLine{    activate MainWindow}
+\DoxyCodeLine{    Korisnik -\/>> MainWindow: 1. Klik na dugme "{}New Repository"{}}
+\DoxyCodeLine{    MainWindow -\/>>+ QFileDialog:  2. Biranje direktorijuma}
+\DoxyCodeLine{    activate QFileDialog}
+\DoxyCodeLine{    alt Korisnik bira}
+\DoxyCodeLine{        QFileDialog -\/-\/>> MainWindow: 3. Odabran direktorijum}
+\DoxyCodeLine{    else Korisnik zatvara dijalog}
+\DoxyCodeLine{        QFileDialog -\/-\/>> Korisnik: A1: Povratak na početak}
+\DoxyCodeLine{    end}
+\DoxyCodeLine{    deactivate QFileDialog}
+\DoxyCodeLine{    create participant Repository}
+\DoxyCodeLine{    MainWindow -\/>> Repository: 4. Inicijalizacija repo-\/a}
+\DoxyCodeLine{    alt Uspešno inicijalizovanje}
+\DoxyCodeLine{        Repository -\/-\/>> MainWindow: 5. Putanja do uspešno inicijalizovanog repo-\/a}
+\DoxyCodeLine{        activate Repository}
+\DoxyCodeLine{        MainWindow -\/>> GitViewWindow: 6. Otvaranje prozora za prikaz}
+\DoxyCodeLine{    else Neuspešno inicijalizovanje}
+\DoxyCodeLine{        MainWindow -\/-\/>> Korisnik: A2: Poruka o grešci}
+\DoxyCodeLine{    end}
+\DoxyCodeLine{    deactivate Repository}
+\DoxyCodeLine{    activate GitViewWindow}
+\DoxyCodeLine{    deactivate GitViewWindow}
+\DoxyCodeLine{    deactivate MainWindow}
+\DoxyCodeLine{    deactivate Korisnik}
+
+\end{DoxyCode}
+\hypertarget{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md8}{}\doxysubsection{Prikazivanje repozitorijuma}\label{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md8}
+
+\begin{DoxyItemize}
+\item {\bfseries{Kratak opis\+:}} Aplikacija prikazuje prozor sa vizuelnom reprezentacijom repozitorijuma. Korisnik može da podešava repozitorijum i izvršava Git komande.
+\item {\bfseries{Akteri\+:}} Korisnik
+\item {\bfseries{Preduslovi\+:}} Otvoren repozitorijum.
+\item {\bfseries{Postuslovi\+:}} Dostupan je vizuelni prikaz repozitorijuma.
+\item {\bfseries{Osnovni tok\+:}}
+\begin{DoxyEnumerate}
+\item Aplikacija prikazuje prozor sa čije leve strane se nalaze fajlovi, a desne Git stablo otvorenog repozitorijuma.
+\item Ako Korisnik želi da izvršava Git komande\+:
+\begin{DoxyItemize}
+\item 2.\+1. Prelazi se na slučaj upotrebe \char`\"{}\+Izvršavanje Git komandi\char`\"{}. Po završetku prelazi se na korak 1.
+\end{DoxyItemize}
+\item Ako Korisnik želi da podešava repozitorijum\+:
+\begin{DoxyItemize}
+\item 3.\+1. Prelazi se na slučaj upotrebe \char`\"{}\+Podešavanje repozitorijuma\char`\"{}. Po završetku prelazi se na korak 1.
+\end{DoxyItemize}
+\end{DoxyEnumerate}
+\item {\bfseries{Alternativni tokovi\+:}} /
+\item {\bfseries{Podtokovi\+:}} /
+\item {\bfseries{Specijalni zahtevi\+:}} /
+\end{DoxyItemize}
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{sequenceDiagram}
+\DoxyCodeLine{    actor Korisnik}
+\DoxyCodeLine{    participant MainWindow}
+\DoxyCodeLine{    participant GitViewWindow}
+\DoxyCodeLine{    participant RepoConfigWindow}
+\DoxyCodeLine{}
+\DoxyCodeLine{    activate Korisnik}
+\DoxyCodeLine{    Korisnik -\/>> MainWindow: 1. Otvaranje prozora za prikaz repozitorijuma}
+\DoxyCodeLine{    activate MainWindow}
+\DoxyCodeLine{    MainWindow -\/>> GitViewWindow: 2. Prikaz repozitorijuma}
+\DoxyCodeLine{    activate GitViewWindow}
+\DoxyCodeLine{}
+\DoxyCodeLine{    opt Korisnik želi da izvrši Git komandu}
+\DoxyCodeLine{        loop Izvrsavanje Git komandi}
+\DoxyCodeLine{            GitViewWindow -\/>> GitViewWindow: 3. Izvrsena Git komanda}
+\DoxyCodeLine{        end}
+\DoxyCodeLine{    end}
+\DoxyCodeLine{}
+\DoxyCodeLine{    opt Korisnik želi da podešava repozitorijum}
+\DoxyCodeLine{        GitViewWindow -\/>> RepoConfigWindow: 4. Podesava se repozitorijum}
+\DoxyCodeLine{        activate RepoConfigWindow}
+\DoxyCodeLine{        RepoConfigWindow-\/-\/>> GitViewWindow: 5. Podesen repozitorijum}
+\DoxyCodeLine{        deactivate RepoConfigWindow}
+\DoxyCodeLine{}
+\DoxyCodeLine{    end}
+\DoxyCodeLine{}
+\DoxyCodeLine{    GitViewWindow -\/-\/>> MainWindow: 6. Povratak na MainWindow preko MenuBara}
+\DoxyCodeLine{    deactivate GitViewWindow}
+\DoxyCodeLine{    MainWindow -\/-\/>> Korisnik: 7. Povratak}
+\DoxyCodeLine{    deactivate MainWindow}
+\DoxyCodeLine{    deactivate Korisnik}
+
+\end{DoxyCode}
+ \hypertarget{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md9}{}\doxysubsection{Prikazivanje fajlova}\label{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md9}
+
+\begin{DoxyItemize}
+\item {\bfseries{Kratak opis\+:}} Pregled svih fajlova koji se nalaze u Git repozitorijumu u opadajućem redosledu, sa pregledom trenutnog statusa svakog fajla
+\item {\bfseries{Akteri\+:}} Korisnik
+\item {\bfseries{Preduslov\+:}} Repozitorijum je otvoren
+\item {\bfseries{Postuslov\+:}} Prikaz svih fajlova datog Git repozitorijuma
+\item {\bfseries{Glavni tok\+:}}
+\begin{DoxyEnumerate}
+\item Korisnik otvara bilo koji direktorijum
+\item Prikaz svih fajlova/poddirektorijuma
+\item Ako korisnik modifikuje fajl\+:
+\begin{DoxyItemize}
+\item 3.\+1. Promena boje fajla u odnosu na njegov status
+\end{DoxyItemize}
+\end{DoxyEnumerate}
+\item {\bfseries{Alternativni tokovi\+:}} /
+\item {\bfseries{Podtokovi\+:}} /
+\item {\bfseries{Specijalni zahtevi\+:}} /
+\item {\bfseries{Dodatne informacije\+:}} /
+\end{DoxyItemize}
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{sequenceDiagram}
+\DoxyCodeLine{}
+\DoxyCodeLine{    actor Korisnik}
+\DoxyCodeLine{    participant GitViewWindow}
+\DoxyCodeLine{    participant gitFilesView}
+\DoxyCodeLine{}
+\DoxyCodeLine{    activate Korisnik}
+\DoxyCodeLine{    Korisnik -\/>>+ GitViewWindow: 1. Prikaz datog repozitorijuma}
+\DoxyCodeLine{    activate GitViewWindow}
+\DoxyCodeLine{    GitViewWindow -\/>> gitFilesView: 2. Korisnik otvara direktorijum}
+\DoxyCodeLine{    activate gitFilesView}
+\DoxyCodeLine{    loop}
+\DoxyCodeLine{        opt Korisnik otvara poddirektorijum}
+\DoxyCodeLine{            gitFilesView -\/>> gitFilesView: 3. Prikaz fajlova podidrektorijuma}
+\DoxyCodeLine{        end}
+\DoxyCodeLine{}
+\DoxyCodeLine{        opt Korisnik modifikuje fajl}
+\DoxyCodeLine{            gitFilesView -\/>> gitFilesView: 4. Promena boje fajla}
+\DoxyCodeLine{        end}
+\DoxyCodeLine{}
+\DoxyCodeLine{    end}
+\DoxyCodeLine{}
+\DoxyCodeLine{    gitFilesView -\/-\/>> GitViewWindow: 5. Povratak}
+\DoxyCodeLine{    deactivate gitFilesView}
+\DoxyCodeLine{    GitViewWindow -\/-\/>> Korisnik: 6. Povratak}
+\DoxyCodeLine{    deactivate GitViewWindow}
+\DoxyCodeLine{    deactivate Korisnik}
+
+\end{DoxyCode}
+\hypertarget{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md10}{}\doxysubsection{Prikazivanje Git stabla}\label{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md10}
+
+\begin{DoxyItemize}
+\item {\bfseries{Kratak opis\+:}} Vizualizacija Git stabla sa čvorovima koji predstavljaju commit-\/ove na svojim granama
+\item {\bfseries{Akteri\+:}} Korisnik
+\item {\bfseries{Preduslov\+:}} Repozitorijum je otvoren
+\item {\bfseries{Postuslov\+:}} Prikaz Git stabla datog Git repozitorijuma
+\item {\bfseries{Glavni tok\+:}}
+\begin{DoxyEnumerate}
+\item Prikazuje se Git stablo sa čvorovima za svaki commit i granama koje ih povezuju
+\item Ukoliko korisnik želi interakciju sa čvorovima\+:
+\begin{DoxyItemize}
+\item 2.\+1. Git stablo se ažurira u realnom vremenu
+\end{DoxyItemize}
+\end{DoxyEnumerate}
+\item {\bfseries{Alternativni tokovi\+:}} /
+\item {\bfseries{Podtokovi\+:}} /
+\item {\bfseries{Specijalni zahtevi\+:}} /
+\item {\bfseries{Dodatne informacije\+:}} /
+\end{DoxyItemize}
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{sequenceDiagram}
+\DoxyCodeLine{}
+\DoxyCodeLine{actor Korisnik}
+\DoxyCodeLine{    participant GitViewWindow}
+\DoxyCodeLine{    participant gitTreeScene}
+\DoxyCodeLine{}
+\DoxyCodeLine{    activate Korisnik}
+\DoxyCodeLine{    Korisnik -\/>> GitViewWindow: 1. Prikaz datog repozitorijuma}
+\DoxyCodeLine{    activate GitViewWindow}
+\DoxyCodeLine{    GitViewWindow -\/>> gitTreeScene: 2. Prikaz stabla repozitorijuma}
+\DoxyCodeLine{    activate gitTreeScene}
+\DoxyCodeLine{}
+\DoxyCodeLine{    loop}
+\DoxyCodeLine{        opt Korisnik interaktuje sa čvorom}
+\DoxyCodeLine{            gitTreeScene -\/>> gitTreeScene: 3. Git stablo se ažurira}
+\DoxyCodeLine{        end}
+\DoxyCodeLine{    end}
+\DoxyCodeLine{}
+\DoxyCodeLine{}
+\DoxyCodeLine{    gitTreeScene -\/-\/>> GitViewWindow: 4. Povratak}
+\DoxyCodeLine{    deactivate gitTreeScene}
+\DoxyCodeLine{    GitViewWindow -\/-\/>> Korisnik: 5. Povratak}
+\DoxyCodeLine{    deactivate GitViewWindow}
+\DoxyCodeLine{    deactivate Korisnik}
+
+\end{DoxyCode}
+\hypertarget{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md11}{}\doxysubsection{Podešavanje repozitorijuma}\label{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md11}
+
+\begin{DoxyItemize}
+\item {\bfseries{Kratak opis\+:}} Podešavanje osnovnih opcija vezanih za repozitorijume poput adrese servera i korisničkih naloga
+\item {\bfseries{Akteri\+:}} Korisnik
+\item {\bfseries{Preduslov\+:}} Repozitorijum je otvoren
+\item {\bfseries{Postuslov\+:}} Sva podešavanja su primenjena i korisnik se vraća na prikaz repozitorijuma
+\item {\bfseries{Osnovni tok\+:}}
+\begin{DoxyEnumerate}
+\item Korisnik otvara prozor za podešavanje repozitorijuma
+\item Promenom polja {\ttfamily korisničko ime} podešava se korisničko ime za buduće commitove
+\item Promenom polja {\ttfamily e-\/mail} podešava se e-\/mail za buduće commitove
+\item Promenom polja {\ttfamily remote} menja se link ka serveru koji se koristi za pull/push
+\end{DoxyEnumerate}
+\item {\bfseries{Alternativni tokovi\+:}}
+\begin{DoxyItemize}
+\item {\bfseries{A1\+:}} Neočekivani izlazak iz programa\+: Ukoliko korisnik neočekivano izađe iz aplikacije, sve promene će biti sačuvane i zatvoriće se svi prozori
+\item {\bfseries{A2\+:}} Korisnik je uneo neispravno korisničko ime, korisniku se prikazuje greška i korisničko ime nije sačuvano
+\item {\bfseries{A3\+:}} Korisnik je uneo neispravnu e-\/mail adresu, korisniku se prikazuje greška i e-\/mail adresa nije sačuvana
+\item {\bfseries{A4\+:}} Korisnik je uneo neispravan link ka repozitorijumu, korisniku se prikazuje greška i adresa servera nije sačuvana
+\end{DoxyItemize}
+\item {\bfseries{Podtokovi\+:}} /
+\item {\bfseries{Specijalni zahtevi\+:}} /
+\item {\bfseries{Dodatne informacije\+:}} /
+\end{DoxyItemize}
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{sequenceDiagram}
+\DoxyCodeLine{    actor Korisnik}
+\DoxyCodeLine{    activate Korisnik}
+\DoxyCodeLine{    Korisnik -\/>>+ RepoConfigWindow: 1. Otvaranje prikaza za podešavanje repozitorijuma}
+\DoxyCodeLine{}
+\DoxyCodeLine{    loop}
+\DoxyCodeLine{        opt Podešavanje korisničkog imena}
+\DoxyCodeLine{            RepoConfigWindow -\/>>+ Repository: 2. Podešavanje korisničkog imena}
+\DoxyCodeLine{            alt korisničko ime je validno}
+\DoxyCodeLine{                Repository -\/-\/>> RepoConfigWindow: 3. Korisničko ime je sačuvano}
+\DoxyCodeLine{            else korisničko ime nije validno}
+\DoxyCodeLine{                Repository -\/-\/>>-\/ RepoConfigWindow: 4. Korisniku se prikazuje greška i korisničko ime nije sačuvano}
+\DoxyCodeLine{            end}
+\DoxyCodeLine{        end}
+\DoxyCodeLine{}
+\DoxyCodeLine{        opt Podešavanje e-\/mail adrese}
+\DoxyCodeLine{            RepoConfigWindow -\/>>+ Repository: 5. Podešavanje e-\/mail adrese}
+\DoxyCodeLine{            alt E-\/mail adresa je validna}
+\DoxyCodeLine{                Repository -\/-\/>> RepoConfigWindow: 6. E-\/mail adresa je sačuvana}
+\DoxyCodeLine{            else E-\/mail adresa nije validna}
+\DoxyCodeLine{                Repository -\/-\/>>-\/ RepoConfigWindow: 7. Korisniku se prikazuje greška i e-\/mail adresa nije sačuvana}
+\DoxyCodeLine{            end}
+\DoxyCodeLine{        end}
+\DoxyCodeLine{}
+\DoxyCodeLine{        opt podešavanje linka servera}
+\DoxyCodeLine{            RepoConfigWindow -\/>>+ Repository: 8. Podešavanje linka servera}
+\DoxyCodeLine{            alt Link je validan}
+\DoxyCodeLine{                Repository -\/-\/>> RepoConfigWindow: 9. Adresa servera je sačuvana}
+\DoxyCodeLine{            else Link nije validan}
+\DoxyCodeLine{                Repository -\/-\/>>-\/ RepoConfigWindow: 10. Korisniku se prikazuje greška i adresa servera nije sačuvana}
+\DoxyCodeLine{            end}
+\DoxyCodeLine{        end}
+\DoxyCodeLine{    end}
+\DoxyCodeLine{}
+\DoxyCodeLine{    RepoConfigWindow -\/-\/>>-\/ Korisnik: 11. Zatvaranje prikaza za podešavanje repozitorijuma}
+\DoxyCodeLine{    deactivate Korisnik}
+
+\end{DoxyCode}
+\hypertarget{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md12}{}\doxysubsection{Izvršavanje Git komandi}\label{md__home_toto__desktop__git_mosaic__git_mosaic_docs_specification_autotoc_md12}
+
+\begin{DoxyItemize}
+\item {\bfseries{Kratak opis\+:}} Interaktivno izvršavanje Git komandi
+\item {\bfseries{Akteri\+:}} Korisnik
+\item {\bfseries{Preduslovi\+:}} Prikazan prozor sa iscrtanim Git stablom
+\item {\bfseries{Postuslovi\+:}} Efekat interaktivnog izvršavanja komandi je isti kao i kod klasičnih Git komandi
+\item {\bfseries{Osnovni tok\+:}}
+\begin{DoxyItemize}
+\item 1. Komande koje se odnose na grane
+\begin{DoxyItemize}
+\item 1.\+1. Prevlačenjem poslednjeg čvora sa grane A na poslednji čvor grane B korisniku se prikazuju 3 polja\+:
+\begin{DoxyItemize}
+\item 1.\+1.\+1. merge -\/ realizuje se merge sa grane A na granu B
+\item 1.\+1.\+2. rebase -\/ realizuje se rebase grana A i B na B
+\item 1.\+1.\+3. cancel -\/ korak 1.
+\end{DoxyItemize}
+\item 1.\+2. checkout -\/ kliklom na granu A, pozicioniramo se na nju
+\end{DoxyItemize}
+\item 2. Komande koje se odnose na čvorove koje predstavljaju commit
+\begin{DoxyItemize}
+\item 2.\+1. Klikom na čvor prikazuje se prozor sa 2 polja\+:
+\begin{DoxyItemize}
+\item 2.\+1.\+1. git-\/revert -\/ izvršava se komanda git-\/revert
+\item 2.\+1.\+2. git commit --amend -\/ izvršava se komanda git commit --amend
+\item 2.\+1.\+3. cancel -\/ korak 1
+\end{DoxyItemize}
+\item 2.\+2. Prelaskom kursora preko čvora, korisniku se prikazuju osnovne informacije o komitu
+\end{DoxyItemize}
+\item 3. Komande vezane za fajlove
+\begin{DoxyItemize}
+\item 3.\+1. Klikom na fajl korisniku se prikazuju 2 polja\+:
+\begin{DoxyItemize}
+\item 3.\+1. git-\/add -\/ dodavanje fajla u staging area-\/u
+\item 3.\+2. cancel -\/ korak 1
+\end{DoxyItemize}
+\end{DoxyItemize}
+\item 4. Korisnik ima opciju da klikne na dugme \char`\"{}\+Commit\char`\"{}
+\begin{DoxyItemize}
+\item 4.\+1. Ako je pritisnuto dugme, prikazuje se prozor sa mogućnostima za\+:
+\begin{DoxyItemize}
+\item 4.\+1.\+1. unos grane -\/ korisnik unosi granu na kojoj želi taj komit
+\item 4.\+1.\+2. zadavanje poruke -\/ korisnik unosi poruku o komitu
+\item 4.\+1.\+3. cancel -\/ korak 1
+\end{DoxyItemize}
+\end{DoxyItemize}
+\end{DoxyItemize}
+\item {\bfseries{Alternativni tokovi\+:}}
+\begin{DoxyItemize}
+\item {\bfseries{A1\+:}} Neočekivani izlazak iz programa\+: Ukoliko korisnik neočekivano izađe iz aplikacije, sve promene će biti sačuvane i zatvoriće se svi prozori.
+\end{DoxyItemize}
+\item {\bfseries{Podtokovi\+:}} /
+\item {\bfseries{Specijalni zahtevi\+:}} /
+\item {\bfseries{Dodatne informacije\+:}} /
+\end{DoxyItemize}
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{sequenceDiagram}
+\DoxyCodeLine{}
+\DoxyCodeLine{    actor Korisnik}
+\DoxyCodeLine{    participant GitViewWindow}
+\DoxyCodeLine{    participant GitTreeScene}
+\DoxyCodeLine{    participant GitFilesView}
+\DoxyCodeLine{}
+\DoxyCodeLine{    activate GitViewWindow}
+\DoxyCodeLine{    activate Korisnik}
+\DoxyCodeLine{    Korisnik -\/>> GitViewWindow: 1. Prikaz datog repozitorijuma}
+\DoxyCodeLine{}
+\DoxyCodeLine{}
+\DoxyCodeLine{    loop}
+\DoxyCodeLine{        activate GitTreeScene}
+\DoxyCodeLine{        opt Korisnik bira komandu}
+\DoxyCodeLine{            opt Korisnik bira komandu za granu}
+\DoxyCodeLine{                GitViewWindow -\/>> GitTreeScene: 2. Komande za grane}
+\DoxyCodeLine{                alt Korisnik prevlači poslednji čvor}
+\DoxyCodeLine{                    opt}
+\DoxyCodeLine{                        GitTreeScene -\/>> GitTreeScene: 3. merge}
+\DoxyCodeLine{                    end}
+\DoxyCodeLine{                    opt}
+\DoxyCodeLine{                        GitTreeScene -\/>> GitTreeScene: 4. rebase}
+\DoxyCodeLine{                    end}
+\DoxyCodeLine{                    opt}
+\DoxyCodeLine{                        GitTreeScene -\/>> GitTreeScene: 5. cancel}
+\DoxyCodeLine{                    end}
+\DoxyCodeLine{                else Korisnik koristi checkout}
+\DoxyCodeLine{                GitTreeScene -\/>> GitTreeScene: 6. checkout}
+\DoxyCodeLine{                end}
+\DoxyCodeLine{            end}
+\DoxyCodeLine{}
+\DoxyCodeLine{            opt Korisnik bira komandu za čvor}
+\DoxyCodeLine{                alt}
+\DoxyCodeLine{                    GitViewWindow -\/>> GitTreeScene: 7. Klik na čvor}
+\DoxyCodeLine{                    opt}
+\DoxyCodeLine{                        GitTreeScene -\/>> GitTreeScene: 8. git-\/revert}
+\DoxyCodeLine{                    end}
+\DoxyCodeLine{                    opt}
+\DoxyCodeLine{                        GitTreeScene -\/>> GitTreeScene: 9. git commit -\/-\/amend}
+\DoxyCodeLine{                    end}
+\DoxyCodeLine{                    opt}
+\DoxyCodeLine{                        GitTreeScene -\/>> GitTreeScene: 10. cancel}
+\DoxyCodeLine{                    end}
+\DoxyCodeLine{                else Prelazak preko čvora}
+\DoxyCodeLine{                    GitTreeScene -\/>> GitTreeScene: 11. Prikaz informacija o komitu}
+\DoxyCodeLine{                end}
+\DoxyCodeLine{}
+\DoxyCodeLine{            end}
+\DoxyCodeLine{}
+\DoxyCodeLine{            opt Korisnik ima opciju da klikne na dugme "{}Commit"{}}
+\DoxyCodeLine{                opt pritisnuto je dugme}
+\DoxyCodeLine{                    GitTreeScene -\/>> GitTreeScene: 12. Dodata je grana na kojoj želimo taj komit i njegova poruka}
+\DoxyCodeLine{                end}
+\DoxyCodeLine{            end}
+\DoxyCodeLine{}
+\DoxyCodeLine{            deactivate GitTreeScene}
+\DoxyCodeLine{}
+\DoxyCodeLine{            opt Komande vezane za fajlove}
+\DoxyCodeLine{                activate GitFilesView}
+\DoxyCodeLine{                opt Klik na fajl}
+\DoxyCodeLine{                    opt klik na polje za dodavanje}
+\DoxyCodeLine{                        GitFilesView -\/>> GitFilesView: 13. git-\/add -\/ dodavanje fajla u staging area-\/u}
+\DoxyCodeLine{                    end}
+\DoxyCodeLine{                    opt klik na cancel}
+\DoxyCodeLine{                        GitFilesView -\/-\/>> GitViewWindow: 14. Klik na cancel}
+\DoxyCodeLine{                    end}
+\DoxyCodeLine{                end}
+\DoxyCodeLine{                deactivate GitFilesView}
+\DoxyCodeLine{            end}
+\DoxyCodeLine{}
+\DoxyCodeLine{}
+\DoxyCodeLine{}
+\DoxyCodeLine{        end}
+\DoxyCodeLine{}
+\DoxyCodeLine{    end}
+\DoxyCodeLine{    GitViewWindow -\/-\/>> Korisnik: 15. Povratak}
+\DoxyCodeLine{    deactivate GitViewWindow}
+\DoxyCodeLine{    deactivate Korisnik}
+
+\end{DoxyCode}
+ 

@@ -1,0 +1,73 @@
+\hypertarget{classgit_1_1_branch}{}\doxysection{git\+::Branch Class Reference}
+\label{classgit_1_1_branch}\index{git::Branch@{git::Branch}}
+
+
+Inheritance diagram for git\+::Branch\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=149pt]{classgit_1_1_branch__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for git\+::Branch\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=149pt]{classgit_1_1_branch__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structgit_1_1_branch_1_1merge__options}{merge\+\_\+options}}
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\Hypertarget{classgit_1_1_branch_aa7e6c62ce19f2460527b2a29c56a77f2}\label{classgit_1_1_branch_aa7e6c62ce19f2460527b2a29c56a77f2}} 
+{\bfseries Branch} (const \mbox{\hyperlink{classgit_1_1_branch}{Branch}} \&other)=delete
+\item 
+\mbox{\Hypertarget{classgit_1_1_branch_a4c67b089575d7ed41694daf6ba4b8905}\label{classgit_1_1_branch_a4c67b089575d7ed41694daf6ba4b8905}} 
+{\bfseries Branch} (\mbox{\hyperlink{classgit_1_1_branch}{Branch}} \&\&other) noexcept=delete
+\item 
+\mbox{\Hypertarget{classgit_1_1_branch_ae2c66eeca986567076bdb49b8df15c36}\label{classgit_1_1_branch_ae2c66eeca986567076bdb49b8df15c36}} 
+\mbox{\hyperlink{classgit_1_1_branch}{Branch}} \& {\bfseries operator=} (const \mbox{\hyperlink{classgit_1_1_branch}{Branch}} \&other)=delete
+\item 
+\mbox{\Hypertarget{classgit_1_1_branch_a7922dd54d5d6f369afb25a622cbafdfe}\label{classgit_1_1_branch_a7922dd54d5d6f369afb25a622cbafdfe}} 
+\mbox{\hyperlink{classgit_1_1_branch}{Branch}} \& {\bfseries operator=} (\mbox{\hyperlink{classgit_1_1_branch}{Branch}} \&\&other) noexcept=delete
+\item 
+\mbox{\Hypertarget{classgit_1_1_branch_afaece7aa1c27258cda8d287a62764a53}\label{classgit_1_1_branch_afaece7aa1c27258cda8d287a62764a53}} 
+std\+::string {\bfseries get\+Name} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_branch_a02afc038bbf2961cd4f33549a2040fa6}\label{classgit_1_1_branch_a02afc038bbf2961cd4f33549a2040fa6}} 
+\mbox{\hyperlink{classgit_1_1_repository}{Repository}} $\ast$ {\bfseries get\+Repository} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_branch_a0b214f1b3bea9f1e836cfd8f39cb8681}\label{classgit_1_1_branch_a0b214f1b3bea9f1e836cfd8f39cb8681}} 
+\mbox{\hyperlink{classgit_1_1_commit}{Commit}} $\ast$ {\bfseries get\+Last\+Commit} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_branch_a0d9f43958cf929ca6ca4ce3f18cdaed0}\label{classgit_1_1_branch_a0d9f43958cf929ca6ca4ce3f18cdaed0}} 
+void {\bfseries merge} (const std\+::string \&merging\+Branch, bool create\+Commit) const
+\item 
+\mbox{\Hypertarget{classgit_1_1_branch_aba8a69dcd7e9bf686d2e25e8004393b0}\label{classgit_1_1_branch_aba8a69dcd7e9bf686d2e25e8004393b0}} 
+void {\bfseries rebase} (const \mbox{\hyperlink{classgit_1_1_branch}{Branch}} $\ast$target\+Branch) const
+\item 
+\mbox{\Hypertarget{classgit_1_1_branch_ae9ff4f2cec3ca116c8a50ceb7dc4745f}\label{classgit_1_1_branch_ae9ff4f2cec3ca116c8a50ceb7dc4745f}} 
+void {\bfseries checkout} () const
+\end{DoxyCompactItemize}
+\doxysubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\Hypertarget{classgit_1_1_branch_ae8513da72173744ede22d8a2b35a121f}\label{classgit_1_1_branch_ae8513da72173744ede22d8a2b35a121f}} 
+static std\+::vector$<$ std\+::unique\+\_\+ptr$<$ \mbox{\hyperlink{classgit_1_1_branch}{Branch}} $>$ $>$ {\bfseries get\+All\+Branches} (\mbox{\hyperlink{classgit_1_1_repository}{Repository}} $\ast$repo)
+\end{DoxyCompactItemize}
+\doxysubsection*{Additional Inherited Members}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+git/\+Branch/Branch.\+hpp\item 
+git/\+Branch/Branch.\+cpp\end{DoxyCompactItemize}

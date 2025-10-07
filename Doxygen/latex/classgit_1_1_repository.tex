@@ -1,0 +1,134 @@
+\hypertarget{classgit_1_1_repository}{}\doxysection{git\+::Repository Class Reference}
+\label{classgit_1_1_repository}\index{git::Repository@{git::Repository}}
+
+
+Inheritance diagram for git\+::Repository\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=168pt]{classgit_1_1_repository__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for git\+::Repository\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=168pt]{classgit_1_1_repository__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_ad3ebf8c79646e7faec31c66254d8a628}\label{classgit_1_1_repository_ad3ebf8c79646e7faec31c66254d8a628}} 
+{\bfseries Repository} (const std\+::string \&path)
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_a746ba998c54e266aa75f093c6bcd3ec4}\label{classgit_1_1_repository_a746ba998c54e266aa75f093c6bcd3ec4}} 
+{\bfseries Repository} (const \mbox{\hyperlink{classgit_1_1_repository}{Repository}} \&other)=delete
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_af5ce4e38fc315da7f78e2fa114494431}\label{classgit_1_1_repository_af5ce4e38fc315da7f78e2fa114494431}} 
+{\bfseries Repository} (\mbox{\hyperlink{classgit_1_1_repository}{Repository}} \&\&other)=delete
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_ab0df311845b2b908776862afce03af62}\label{classgit_1_1_repository_ab0df311845b2b908776862afce03af62}} 
+\mbox{\hyperlink{classgit_1_1_repository}{Repository}} \& {\bfseries operator=} (const \mbox{\hyperlink{classgit_1_1_repository}{Repository}} \&other)=delete
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_a4059d977406201a8a3773883ac2ebb51}\label{classgit_1_1_repository_a4059d977406201a8a3773883ac2ebb51}} 
+\mbox{\hyperlink{classgit_1_1_repository}{Repository}} \& {\bfseries operator=} (\mbox{\hyperlink{classgit_1_1_repository}{Repository}} \&\&other)=delete
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_ab066f447c457a4b7308cf72af3851fcd}\label{classgit_1_1_repository_ab066f447c457a4b7308cf72af3851fcd}} 
+const \mbox{\hyperlink{classgit_1_1_directory}{Directory}} \& {\bfseries get\+Directory} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_ad41c77d8ec1cdda9d1f1943647f8f709}\label{classgit_1_1_repository_ad41c77d8ec1cdda9d1f1943647f8f709}} 
+std\+::map$<$ std\+::string, File\+::\+Status $>$ {\bfseries get\+File\+Statuses} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_a991e223e587e85089151475a7a4c00b7}\label{classgit_1_1_repository_a991e223e587e85089151475a7a4c00b7}} 
+std\+::vector$<$ std\+::string $>$ {\bfseries get\+Deleted\+Files} ()
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_ad38b956e15d0abf7ae0272c39bdac1cc}\label{classgit_1_1_repository_ad38b956e15d0abf7ae0272c39bdac1cc}} 
+const std\+::vector$<$ std\+::unique\+\_\+ptr$<$ \mbox{\hyperlink{classgit_1_1_branch}{Branch}} $>$ $>$ \& {\bfseries get\+Branches} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_a9b82dd4fd9cff02ee8975a2b484d9f67}\label{classgit_1_1_repository_a9b82dd4fd9cff02ee8975a2b484d9f67}} 
+\mbox{\hyperlink{classgit_1_1_commit}{Commit}} $\ast$ {\bfseries get\+Initial\+Commit} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_afca11b9b49150aaf3539a88805644e01}\label{classgit_1_1_repository_afca11b9b49150aaf3539a88805644e01}} 
+std\+::map$<$ std\+::string, std\+::unique\+\_\+ptr$<$ \mbox{\hyperlink{classgit_1_1_commit}{Commit}} $>$ $>$ \& {\bfseries get\+Commits} ()
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_a6865581742369ab15a7301c358a8b7e5}\label{classgit_1_1_repository_a6865581742369ab15a7301c358a8b7e5}} 
+\mbox{\hyperlink{classgit_1_1_author}{Author}} {\bfseries get\+Author} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_a8f3beeb12ebeeee2252fffcec011dfb0}\label{classgit_1_1_repository_a8f3beeb12ebeeee2252fffcec011dfb0}} 
+\mbox{\hyperlink{classgit_1_1_repository_config}{Repository\+Config}} $\ast$ {\bfseries get\+Config} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_a3c3e40b802a6cb3dec03007e6a6af035}\label{classgit_1_1_repository_a3c3e40b802a6cb3dec03007e6a6af035}} 
+\mbox{\hyperlink{classgit_1_1_commit}{Commit}} $\ast$ {\bfseries find\+Commit\+By\+Oid} (const std\+::string \&oid) const
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_a21796963d9e221ab12a715ce98c29a59}\label{classgit_1_1_repository_a21796963d9e221ab12a715ce98c29a59}} 
+\mbox{\hyperlink{classgit_1_1_commit}{Commit}} $\ast$ {\bfseries find\+Current\+Head} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_a5691567a023fde86f01911e894fdc712}\label{classgit_1_1_repository_a5691567a023fde86f01911e894fdc712}} 
+\mbox{\hyperlink{classgit_1_1_branch}{Branch}} $\ast$ {\bfseries find\+Current\+Branch} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_a5022c9ae5924a3f4155c5ea67b979f02}\label{classgit_1_1_repository_a5022c9ae5924a3f4155c5ea67b979f02}} 
+\mbox{\hyperlink{classgit_1_1_branch}{Branch}} $\ast$ {\bfseries add\+Branch} (const std\+::string \&branch\+Name)
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_abe88f8d0684166dda98d56e48ad7b1c7}\label{classgit_1_1_repository_abe88f8d0684166dda98d56e48ad7b1c7}} 
+void {\bfseries add} (const \mbox{\hyperlink{classgit_1_1_file}{File}} $\ast$file) const
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_a3ed2ea04b10ec5b7551a674c1f993850}\label{classgit_1_1_repository_a3ed2ea04b10ec5b7551a674c1f993850}} 
+void {\bfseries commit} (const std\+::string \&message, const \mbox{\hyperlink{classgit_1_1_author}{Author}} \&author)
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_a30716664c55a2391ca57a88d377d5918}\label{classgit_1_1_repository_a30716664c55a2391ca57a88d377d5918}} 
+void {\bfseries push} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_aa778d1f26eebd88d054c53f9206ba4e4}\label{classgit_1_1_repository_aa778d1f26eebd88d054c53f9206ba4e4}} 
+void {\bfseries pull} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_a4167e07e206e7cfb6312051c6f1340b4}\label{classgit_1_1_repository_a4167e07e206e7cfb6312051c6f1340b4}} 
+void {\bfseries stash\+Push} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_ad9b8a381bd8708b3f4b6cca49f8a696f}\label{classgit_1_1_repository_ad9b8a381bd8708b3f4b6cca49f8a696f}} 
+void {\bfseries stash\+Pop} () const
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_af59753ff079eee705cc6b42bca09e496}\label{classgit_1_1_repository_af59753ff079eee705cc6b42bca09e496}} 
+void {\bfseries update\+Files} ()
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_a35e3855b3895bef2827826a7be5d7d5e}\label{classgit_1_1_repository_a35e3855b3895bef2827826a7be5d7d5e}} 
+void {\bfseries update\+Commits} ()
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_ab7a049a6ae9c4a302340a210240513ab}\label{classgit_1_1_repository_ab7a049a6ae9c4a302340a210240513ab}} 
+void {\bfseries update\+File\+Status} ()
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_ac656a5120523e05e3bec3726a1fc406c}\label{classgit_1_1_repository_ac656a5120523e05e3bec3726a1fc406c}} 
+void {\bfseries add\+File\+Callback} (const File\+Callback \&callback)
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_a390ca0c2311531b828c9e01dfef571e1}\label{classgit_1_1_repository_a390ca0c2311531b828c9e01dfef571e1}} 
+void {\bfseries add\+Git\+Callback} (const Git\+Callback \&callback)
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_ad71d86a46c1924f1f850a82b6344c2d1}\label{classgit_1_1_repository_ad71d86a46c1924f1f850a82b6344c2d1}} 
+void {\bfseries loop} ()
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_af7a62a758ce94183787f50cf2edd1323}\label{classgit_1_1_repository_af7a62a758ce94183787f50cf2edd1323}} 
+void {\bfseries stop} ()
+\end{DoxyCompactItemize}
+\doxysubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_a065c36de4280d4b4b0dad455d1db41da}\label{classgit_1_1_repository_a065c36de4280d4b4b0dad455d1db41da}} 
+static void {\bfseries add\+Credentials\+Callback} (const Credentials\+Callback \&callback)
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_ac5ae6b971673460277a4b26edfe637c3}\label{classgit_1_1_repository_ac5ae6b971673460277a4b26edfe637c3}} 
+static std\+::string {\bfseries clone\+Repository} (const std\+::string \&url, const std\+::string \&path)
+\item 
+\mbox{\Hypertarget{classgit_1_1_repository_acdde7b54082040698aa7212132fcd5f0}\label{classgit_1_1_repository_acdde7b54082040698aa7212132fcd5f0}} 
+static std\+::string {\bfseries new\+Repository} (const std\+::string \&path)
+\end{DoxyCompactItemize}
+\doxysubsection*{Additional Inherited Members}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+git/\+Repository/Repository.\+hpp\item 
+git/\+Repository/Repository.\+cpp\end{DoxyCompactItemize}
