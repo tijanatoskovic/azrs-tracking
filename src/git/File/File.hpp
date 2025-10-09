@@ -17,7 +17,6 @@ namespace git {
 
         std::string getPath() const;
         std::string getName() const;
-        std::string getParent() const;
 
         bool operator<(const File &other) const;
 

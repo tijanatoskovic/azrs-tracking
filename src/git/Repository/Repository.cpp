@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <ranges>
+#include <numeric>
 
 #include "git/git.hpp"
 
@@ -20,11 +21,13 @@ void git::Repository::updateCommits() {
     _branches.clear();
     _branches = Branch::getAllBranches(this);
 
-    for (const auto &commit : _allCommits | std::views::values) {
-        if (commit->getParents().empty()) {
-            _initialCommit = commit.get();
-            break;
-        }
+    auto it = std::find_if(_allCommits.begin(), _allCommits.end(),
+                             [](const auto& commitPair) {
+                               return commitPair.second->getParents().empty();
+                           });
+
+    if (it != _allCommits.end()) {
+        _initialCommit = it->second.get();
     }
 }
 
@@ -385,10 +388,11 @@ void git::Repository::stashPush() const {
     }
     defer([&head] { git_reference_free(head); });
 
-    std::string stashMessage = "WIP on " + currentBranch + ": ";
-    for (const auto &file : modifiedFiles) {
-        stashMessage += file + " ";
-    }
+    std::string stashMessage = "WIP on " + currentBranch + ": " +
+                               std::accumulate(modifiedFiles.begin(), modifiedFiles.end(), std::string(),
+                                               [](const std::string& a, const std::string& b) {
+                                                   return a + (a.empty() ? "" : " ") + b;
+                                               });
 
     git_signature *signature = nullptr;
     check(git_signature_now(&signature, "Your Name", "your.email@example.com"),
@@ -468,7 +472,7 @@ git::Branch *git::Repository::findCurrentBranch() const {
 
     // provera da li referenca počinje sa "refs/heads/"
     const std::string prefix = "refs/heads/";
-    if (fullRefName.find(prefix) != 0) {
+    if (fullRefName.starts_with(prefix) != 0) {
         return nullptr;
     }
 

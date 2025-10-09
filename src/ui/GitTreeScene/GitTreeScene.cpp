@@ -94,9 +94,11 @@ std::vector<GitTreeScene::Node> GitTreeScene::calculatePositions() const {
 
         std::vector<int> parents;
         parents.reserve(parents.size());
-        for (const auto &parent : currNode->getParents()) {
-            parents.push_back(position[parent->getHash()].y());
-        }
+        std::transform(currNode->getParents().begin(), currNode->getParents().end(),
+                       std::back_inserter(parents),
+                       [&position](const auto& parent) {
+                           return position[parent->getHash()].y();
+                       });
 
         nodes.push_back({.commit = currNode, .position = position[currHash], .parents = parents});
     }
@@ -120,7 +122,7 @@ void GitTreeScene::draw() {
         pointedByBranch[branch->getLastCommit()->getHash()].push_back(branch.get());
     }
 
-    for (const auto &[commit, position, parents] : nodes) {
+    for (const auto &[_, position, parents] : nodes) {
         for (const auto parent : parents) {
             const auto parentPosition = nodes[parent].position;
             const auto maxX           = std::max(parentPosition.x(), position.x());

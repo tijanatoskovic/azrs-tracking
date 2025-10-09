@@ -25,7 +25,7 @@ GitTreeNode::GitTreeNode(git::Commit *commit, const QPoint position, const QColo
                          QGraphicsItem *parent)
     : GitTreeNode(commit, position.x(), position.y(), color, head, parent) {}
 
-git::Commit *GitTreeNode::getCommit() const {
+[[maybe_unused]] git::Commit *GitTreeNode::getCommit() const {
     return _commit;
 }
 
